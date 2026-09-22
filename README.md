@@ -8,11 +8,14 @@
 
 ---
 
+> 🆕 **第一次用這個專案？** 直接看 [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) ——
+> 從安裝到拿到資料的逐步流程，每一步都寫了「該看到什麼」。下面是給熟手的速查。
+
 ## 三行開始
 
 ```bash
-pip install -e .
-twdata all --from 2020-01-01
+pip install -e ".[dev]"
+twdata all --from 2021-09-01 --wait-quota
 ```
 
 第二行會做完這些事:抓名冊 → 逐交易日抓全市場行情 → 抓除權息 → 抓處置股 →
