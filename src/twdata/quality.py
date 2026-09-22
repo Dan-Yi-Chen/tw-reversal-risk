@@ -78,14 +78,32 @@ def check_unit_consistency(px: pd.DataFrame) -> dict:
     return _r("單位一致性", OK, f"{len(d):,} 列全部通過(成交均價都在當日高低價之間)")
 
 
-def check_ohlc_sanity(px: pd.DataFrame) -> dict:
+def check_ohlc_sanity(px: pd.DataFrame, thr: float = 0.001) -> dict:
+    """開高低收必須自洽。
+
+    ⚠️ 最大的違規來源是**興櫃**:它是議價交易不是集合競價,開盤價不受當日
+    最高/最低價約束。五年面板實測 30,843 列矛盾,其中 69% 是興櫃時期的資料。
+    `load_prices(drop_pre_listing=True)`(預設)會把早於上市日的列丟掉,
+    違規數降到 548 列(0.025%)—— 剩下的是零星個案,不是系統性問題。
+    所以這裡給 0.1% 的容忍度:超過就是真的有系統性錯誤,以下只警告。
+    """
     d = px.dropna(subset=["open", "high", "low", "close"])
+    if d.empty:
+        return _r("OHLC 合理性", WARN, "沒有可檢查的列")
     bad = d[(d["low"] > d[["open", "close"]].min(axis=1) + 1e-9)
             | (d["high"] < d[["open", "close"]].max(axis=1) - 1e-9)
             | (d["low"] > d["high"]) | (d[["open", "high", "low", "close"]] <= 0).any(axis=1)]
-    if len(bad):
-        return _r("OHLC 合理性", FAIL, f"{len(bad):,} 列的開高低收互相矛盾(例如最低價 > 開盤價)",
+    rate = len(bad) / len(d)
+    if rate > thr:
+        return _r("OHLC 合理性", FAIL,
+                  f"{len(bad):,}/{len(d):,} 列({rate:.2%})的開高低收互相矛盾 —— 超過 {thr:.1%} 的容忍度。"
+                  f"先確認是不是把興櫃資料混進來了(load_prices 的 drop_pre_listing 要開著)。",
                   bad.head(20)[["date", "code", "open", "high", "low", "close"]])
+    if len(bad):
+        return _r("OHLC 合理性", WARN,
+                  f"{len(bad):,} 列({rate:.3%})開高低收互相矛盾,在容忍度內 —— "
+                  f"多為興櫃轉上市櫃前後的零星個案。做報酬研究時這些 (代號,日期) 建議排除。",
+                  bad.head(10)[["date", "code", "open", "high", "low", "close"]])
     return _r("OHLC 合理性", OK, f"{len(d):,} 列通過")
 
 

@@ -52,7 +52,7 @@ def load_margin(start=None, end=None, *, codes=None) -> pd.DataFrame:
 def load_prices(start=None, end=None, *, codes=None, markets=None,
                 adjust: bool = True, drop_disposed: bool = False,
                 common_only: bool = True, source: str | None = None,
-                with_margin: bool = False) -> pd.DataFrame:
+                with_margin: bool = False, drop_pre_listing: bool = True) -> pd.DataFrame:
     """讀價格。
 
     adjust=True     套除權息還原(見 corporate_actions);會多出 adj_* 欄,原始價保留不動
@@ -61,6 +61,18 @@ def load_prices(start=None, end=None, *, codes=None, markets=None,
     source          None = 全部(FinMind 為主、證交所直連補洞);也可指定 "finmind" / "twse"
                     只想用單一來源做穩健性檢查時才需要指定
     with_margin     True = 併入融資融券(含 margin_util = 融資餘額/限額)
+    drop_pre_listing 預設 True = 丟掉早於「上市/上櫃日」的列。
+
+        🔴 這些列幾乎全是**興櫃時期**的資料。FinMind 給的是一檔股票的完整歷史,
+        包含它還在興櫃的那段;而興櫃是**議價交易**不是集合競價 ——
+        開盤價不受當日最高/最低價約束、也不遵守跳動單位。
+        實測:五年面板裡有 30,843 列開高低收互相矛盾(例如開盤價低於最低價),
+        其中 21,338 列(69%)是興櫃,其餘多半是「現在在上櫃、五年前還在興櫃」的股票。
+
+        本專案的範圍是**上市 / 上櫃 / 創新板**,不含興櫃,所以預設丟掉。
+        要研究興櫃就設 False,但**不要拿興櫃的價格去算一般的報酬或波動特徵** ——
+        它的價格形成機制不一樣。
+        ⚠️ 已下市而不在名冊裡的股票沒有上市日,一律保留(不會被這個選項丟掉)。
     """
     files = sorted(C.TIDY.glob("prices_*.parquet"))
     if not files:
@@ -92,6 +104,15 @@ def load_prices(start=None, end=None, *, codes=None, markets=None,
         if u is not None and "is_common_stock" in u:
             keep = set(u.loc[u["is_common_stock"].fillna(True), "code"])
             px = px[px["code"].isin(keep)]
+
+    if drop_pre_listing:
+        u = load_table("universe")
+        if u is not None and "listing_date" in u:
+            ld = u.dropna(subset=["listing_date"]).set_index("code")["listing_date"]
+            cutoff = px["code"].map(ld)
+            # 沒有上市日的(已下市、不在名冊)一律保留 —— NaT 比較會是 False,自然留下
+            pre = cutoff.notna() & (px["date"] < cutoff)
+            px = px[~pre]
 
     px = px.sort_values(["code", "date"]).reset_index(drop=True)
 
