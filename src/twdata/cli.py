@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import sys
+import time
 
 from . import config as C
 
@@ -48,6 +49,9 @@ def main(argv=None) -> int:
         if name in ("fetch", "all"):
             p.add_argument("--keep-all", action="store_true",
                            help="連 ETF/權證都存(預設只存 4 位數代號的普通股,省 10 倍空間)")
+        if name in ("fetch-finmind", "margin", "all"):
+            p.add_argument("--wait-quota", action="store_true",
+                           help="撞到 FinMind 額度上限時自動等一小時再續抓(全市場五年建議開)")
     args = ap.parse_args(argv)
 
     if args.home:
@@ -67,16 +71,33 @@ def main(argv=None) -> int:
     from . import corporate_actions, disposition, finmind_source, prices, quality, universe
 
     def do_finmind(kind: str) -> int:
-        """FinMind 逐檔抓。碰到額度上限就乾淨地停下來並告訴使用者怎麼續。"""
+        """FinMind 逐檔抓。碰到額度上限就乾淨地停下來,或(--wait-quota)自己等到額度恢復再續。
+
+        免費 token 的額度是 600 次/小時。全市場 2,000 檔 × 價格+融資 = 4,000 次請求,
+        所以一定會撞好幾次 —— 這是正常流程,不是錯誤。因為每次都從斷點續,
+        撞 N 次的總時間就是 N 小時,中間不需要人顧。
+        """
         fn = finmind_source.fetch_prices if kind == "price" else finmind_source.fetch_margin
-        try:
-            s = fn(start, end, force=force)
-        except finmind_source.RateLimited as e:
-            print(f"\n⏸  {e}")
-            return 2
-        print(f"  完成:新抓 {s['fetched']:,} 檔 · 跳過 {s['skipped']:,} · "
-              f"無資料 {s['empty']:,} · 共 {s['rows']:,} 列")
-        return 0
+        wait = getattr(args, "wait_quota", False)
+        round_no = 0
+        while True:
+            round_no += 1
+            try:
+                s = fn(start, end, force=force)
+            except finmind_source.RateLimited as e:
+                if not wait:
+                    print(f"\n⏸  {e}")
+                    print("   (加 --wait-quota 可以讓它自己等額度恢復後續抓,不用你重跑)")
+                    return 2
+                mins = 61
+                print(f"\n⏳ 第 {round_no} 輪撞到額度上限,等 {mins} 分鐘後自動續抓…"
+                      f"(已抓到的都存好了,可以安心放著)", flush=True)
+                time.sleep(mins * 60)
+                continue
+            print(f"  完成:新抓 {s['fetched']:,} 檔 · 跳過 {s['skipped']:,} · "
+                  f"無資料 {s['empty']:,} · 共 {s['rows']:,} 列"
+                  + (f" · 共 {round_no} 輪" if round_no > 1 else ""))
+            return 0
 
     def do_universe():
         for mkt in ("TWSE", "TPEX"):
