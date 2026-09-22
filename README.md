@@ -70,14 +70,27 @@ data/
 | 指令 | 做什麼 |
 |---|---|
 | `twdata universe` | 抓上市/上櫃名冊(含上市日、創新板判別) |
-| `twdata fetch --from 2020-01-01` | 逐交易日抓全市場行情 |
+| `twdata fetch --from 2020-01-01` | 逐交易日抓全市場行情(證交所直連,**備援與交叉驗證**) |
+| `twdata fetch-finmind --from 2020-01-01` | 抓日行情(**FinMind,主要來源**) |
+| `twdata margin --from 2020-01-01` | 抓融資融券(FinMind) |
 | `twdata corp-actions --from 2020-01` | 抓除權息(還原價要用) |
 | `twdata disposition --from 2020-01` | 抓處置股 |
-| `twdata build` | raw → tidy parquet |
+| `twdata build` | raw → tidy parquet(含兩來源交叉比對) |
 | `twdata doctor` | 品質檢查,有問題回 exit 1 |
 | `twdata all --from 2020-01-01` | 以上全部 |
 
 加 `--force` 會重抓已經存在的檔案。平常不需要。
+
+### 為什麼 `all` 會先跑證交所那條
+
+FinMind 免費方案**不能按日期查全市場**,只能逐檔查 —— 而逐檔查就需要一份代號清單。
+如果那份清單是「今天還在市的股票」,**存活者偏誤就整個回來了**。
+所以 `all` 先用證交所的逐日快照建出「哪些代號在哪些日子存在過」(含已下市),
+再拿那份清單去 FinMind 抓。順序不能顛倒。
+
+> FinMind 免費帳號有每小時請求上限。碰到上限時程式會**乾淨地停下來**並告訴你怎麼續 ——
+> 已經抓到的都存好了,重跑同一個指令會從斷點繼續。
+> 免費註冊一個 token 放進環境變數 `FINMIND_TOKEN` 可以拉高額度。
 
 ---
 
@@ -117,18 +130,34 @@ data/
 
 ## 資料來源
 
-全部是官方公開端點,免費、不需要 API key、也不需要爬蟲繞過任何東西:
+全部免費、不需付費方案、不需繞過任何限制:
 
-| 用途 | 端點 |
-|---|---|
-| 上市日行情 | `twse.com.tw/rwd/zh/afterTrading/MI_INDEX` |
-| 上櫃日行情 | `tpex.org.tw/www/zh-tw/afterTrading/otc` |
-| 名冊 / 上市日 / 創新板 | `isin.twse.com.tw/isin/C_public.jsp` |
-| 除權息(上市) | `twse.com.tw/rwd/zh/exRight/TWT49U` |
-| 除權息(上櫃) | `tpex.org.tw/www/zh-tw/bulletin/exDailyQ` |
-| 處置股 | `twse.com.tw/rwd/zh/announcement/punish` |
+| 用途 | 來源 | 端點 / 套件 |
+|---|---|---|
+| **日開高低收量(主)** | FinMind v2.0.10 | `taiwan_stock_daily` |
+| **融資融券** | FinMind | `taiwan_stock_margin_purchase_short_sale` |
+| 日行情(備援/交叉驗證) | TWSE | `twse.com.tw/rwd/zh/afterTrading/MI_INDEX` |
+| 日行情(備援/交叉驗證) | TPEx | `tpex.org.tw/www/zh-tw/afterTrading/otc` |
+| 名冊 / 上市日 / 創新板 | TWSE | `isin.twse.com.tw/isin/C_public.jsp` |
+| 除權息(上市) | TWSE | `twse.com.tw/rwd/zh/exRight/TWT49U` |
+| 除權息(上櫃) | TPEx | `tpex.org.tw/www/zh-tw/bulletin/exDailyQ` |
+| 處置股 | TWSE | `twse.com.tw/rwd/zh/announcement/punish` |
 
-⚠️ 請**不要**把請求間隔調低或改成平行抓取。這是政府網站,被擋掉是整組人一起沒資料。
+FinMind 本身也是彙整自證交所與櫃買,所以兩條路最終指向同一批公開資料 ——
+這正是拿它們互相驗證有意義的原因。
+
+### 正式文件可以這樣寫
+
+> 本研究之股價資料以 FinMind(開源台灣金融資料 API,Python 套件 v2.0.10,
+> https://github.com/FinMind/FinMind ,擷取日期 2026-09-22)為主要來源,
+> 取得上市與上櫃個股之日頻開高低收與成交量,並輔以融資融券餘額。
+> FinMind 本身彙整自臺灣證券交易所與證券櫃檯買賣中心之公開資料。
+> 為補足其免費方案未涵蓋之項目,另自臺灣證券交易所股份有限公司(TWSE)與
+> 財團法人中華民國證券櫃檯買賣中心(Taipei Exchange, TPEx)直接擷取每日收盤行情、
+> 除權除息計算結果表、處置有價證券公告與證券國際辨識號碼名冊,並以兩來源交叉驗證。
+
+⚠️ 請**不要**把請求間隔調低或改成平行抓取。這是政府網站與免費 API,
+被擋掉是整組人一起沒資料。
 
 ---
 

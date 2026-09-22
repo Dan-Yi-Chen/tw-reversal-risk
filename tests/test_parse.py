@@ -91,6 +91,20 @@ class TestAdjustmentFactor:
         # 第二次之前(= 兩次之間)只吃到後面那一次
         assert adj.loc[1, "cum_factor"] == pytest.approx(0.8)
 
+    def test_no_events_for_requested_codes_returns_empty_not_crash(self):
+        """查的幾檔剛好都沒有除權息時要回空表,不可以炸。
+
+        真的踩過:`pd.concat([])` 丟 "No objects to concatenate",
+        而觸發條件只是「使用者只查兩檔、而那兩檔在抓到的區間內沒配息」—— 很常見。
+        """
+        adj = adjustment_table(self._events(), codes=["9999"])
+        assert adj.empty
+        assert list(adj.columns) == ["code", "ex_date", "cum_factor"]
+
+    def test_empty_event_table_returns_empty(self):
+        adj = adjustment_table(pd.DataFrame(columns=["code", "ex_date", "factor"]))
+        assert adj.empty
+
     def test_latest_prices_are_untouched(self):
         """最近一次除權息之後的價格乘數必須是 1.0 —— 還原後最新價要等於真實市價,
         才對得上看盤軟體。"""

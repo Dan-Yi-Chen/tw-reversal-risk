@@ -35,14 +35,32 @@ def load_universe(common_only: bool = True) -> pd.DataFrame:
     return u.reset_index(drop=True)
 
 
+def load_margin(start=None, end=None, *, codes=None) -> pd.DataFrame:
+    """融資融券餘額。`margin_util`(融資餘額 ÷ 融資限額)已對股本正規化,比絕對餘額好用。"""
+    m = load_table("margin")
+    if m is None or m.empty:
+        raise FileNotFoundError("還沒有融資融券資料,先跑 `twdata margin` 再 `twdata build`")
+    if start is not None:
+        m = m[m["date"] >= pd.Timestamp(start)]
+    if end is not None:
+        m = m[m["date"] <= pd.Timestamp(end)]
+    if codes is not None:
+        m = m[m["code"].isin({str(c).strip() for c in codes})]
+    return m.reset_index(drop=True)
+
+
 def load_prices(start=None, end=None, *, codes=None, markets=None,
                 adjust: bool = True, drop_disposed: bool = False,
-                common_only: bool = True) -> pd.DataFrame:
+                common_only: bool = True, source: str | None = None,
+                with_margin: bool = False) -> pd.DataFrame:
     """讀價格。
 
     adjust=True     套除權息還原(見 corporate_actions);會多出 adj_* 欄,原始價保留不動
     drop_disposed   True = 丟掉處置公告期間的列。預設 False(**標記優於刪除**)
     common_only     只留普通股(含創新板),排除 ETF / 權證 / 存託憑證
+    source          None = 全部(FinMind 為主、證交所直連補洞);也可指定 "finmind" / "twse"
+                    只想用單一來源做穩健性檢查時才需要指定
+    with_margin     True = 併入融資融券(含 margin_util = 融資餘額/限額)
     """
     files = sorted(C.TIDY.glob("prices_*.parquet"))
     if not files:
@@ -61,6 +79,13 @@ def load_prices(start=None, end=None, *, codes=None, markets=None,
         px = px[px["code"].isin({str(c).strip() for c in codes})]
     if markets is not None:
         px = px[px["market"].isin(set(markets))]
+    if source is not None:
+        if "source" not in px.columns:
+            raise KeyError("這份資料沒有 source 欄(build 版本太舊),重跑 `twdata build`")
+        avail = sorted(px["source"].dropna().unique())
+        px = px[px["source"] == source]
+        if px.empty:
+            raise ValueError(f"來源 {source!r} 在這個範圍內沒有資料;這份資料裡有的來源是 {avail}")
 
     if common_only:
         u = load_table("universe")
@@ -95,10 +120,22 @@ def load_prices(start=None, end=None, *, codes=None, markets=None,
     if dp is not None and not dp.empty:
         flag = dp[["code", "date", "disp_announced"]]
         px = px.merge(flag, on=["code", "date"], how="left")
-        px["disp_announced"] = px["disp_announced"].fillna(False).astype(bool)
+        # `.fillna(False)` 在 object 欄上是 pandas 3.0 的棄用路徑;`.eq(True)` 直接產生
+        # 純 bool 欄,NaN 自然變 False,沒有 downcasting 警告。
+        px["disp_announced"] = px["disp_announced"].eq(True)
         if drop_disposed:
             px = px[~px["disp_announced"]].reset_index(drop=True)
     else:
         px["disp_announced"] = False
+
+    if with_margin:
+        m = load_table("margin")
+        if m is None or m.empty:
+            raise FileNotFoundError(
+                "要求 with_margin=True 但沒有融資融券資料,先跑 `twdata margin` 再 `twdata build`")
+        px = px.merge(m, on=["code", "date"], how="left")
+        # ⚠️ 融資融券是**當日盤後**公布的。拿它當隔日的特徵沒問題,
+        #    但不要拿同一天的融資去解釋同一天的報酬 —— 那是前視。
+        px = px.sort_values(["code", "date"]).reset_index(drop=True)
 
     return px

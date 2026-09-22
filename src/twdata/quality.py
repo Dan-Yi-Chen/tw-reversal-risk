@@ -177,6 +177,37 @@ def check_unexplained_gaps(px: pd.DataFrame, events: pd.DataFrame, thr: float = 
     return _r("無法解釋的跳空", OK, f"沒有超過 ±{thr:.0%} 的無事件跳空")
 
 
+def check_source_mixing(px: pd.DataFrame) -> dict:
+    """★ 同一份面板混用兩個來源時,成交量的口徑會不一致。
+
+    2026-09-22 實測:FinMind 與證交所直連的**開高低收 100% 相同**,
+    但**成交量在上櫃股票上差 5.7~13.7%,且 FinMind 一律較大**。
+
+    原因:櫃買的端點(標題自己寫「不含定價」)給的是**整股**成交量 ——
+    數字全是 1000 的倍數 —— 不含零股與定價交易;FinMind 的來源含。
+    上市股票兩邊則完全一致。
+
+    所以「上市用 A 來源、上櫃用 B 來源」會做出一個**跨市場口徑不一致的成交量欄位**,
+    而價格欄位完全正常 —— 這種錯誤用肉眼永遠看不出來。
+
+    結論:量能類特徵要嘛全部用同一個來源,要嘛在模型裡放 `source` 當控制變數。
+    """
+    if "source" not in px.columns:
+        return _r("來源混用", WARN, "這份資料沒有 source 欄(build 版本太舊)")
+    n_src = px.groupby("market")["source"].nunique(dropna=False)
+    mixed = n_src[n_src > 1]
+    share = px["source"].value_counts(normalize=True).to_dict()
+    txt = " · ".join(f"{k} {100*v:.1f}%" for k, v in share.items())
+    if len(mixed) == 0:
+        return _r("來源混用", OK, f"每個市場只用一個來源({txt})")
+    return _r("來源混用", WARN,
+              f"{list(mixed.index)} 這些市場混用了多個來源({txt})。"
+              f"⚠️ 開高低收沒問題(兩邊實測 100% 相同),但**成交量口徑不同** —— "
+              f"櫃買端點只給整股(不含零股/定價),FinMind 含,實測差 5.7~13.7%。"
+              f"做量能特徵時要嘛統一來源,要嘛把 source 放進模型當控制變數。",
+              px.groupby(["market", "source"]).size().rename("列數").reset_index())
+
+
 def check_freshness(px: pd.DataFrame) -> dict:
     """新鮮度看**資料真正的最後一天**,不是看檔案的修改時間。
 
@@ -227,6 +258,7 @@ def doctor(log=print) -> int:
         check_before_listing(px, uni),
         check_stale_fill(px),
         check_unexplained_gaps(px, ev),
+        check_source_mixing(px),
         check_freshness(px),
     ]
     icon = {OK: "✅", WARN: "⚠️ ", FAIL: "❌"}

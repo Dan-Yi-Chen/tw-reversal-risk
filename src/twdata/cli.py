@@ -34,7 +34,10 @@ def main(argv=None) -> int:
 
     for name, helptext in [("universe", "抓名冊"), ("build", "raw → tidy"), ("doctor", "品質檢查")]:
         sub.add_parser(name, help=helptext)
-    for name, helptext in [("fetch", "抓逐日行情"), ("corp-actions", "抓除權息"),
+    for name, helptext in [("fetch", "抓逐日行情(證交所直連,備援/交叉驗證)"),
+                           ("fetch-finmind", "抓日行情(FinMind,主要來源)"),
+                           ("margin", "抓融資融券(FinMind)"),
+                           ("corp-actions", "抓除權息"),
                            ("disposition", "抓處置股"), ("all", "全部跑一遍")]:
         p = sub.add_parser(name, help=helptext)
         p.add_argument("--from", dest="start", default="2020-01-01", help="起始日 YYYY-MM-DD(預設 2020-01-01)")
@@ -59,7 +62,19 @@ def main(argv=None) -> int:
     keep_all = getattr(args, "keep_all", False)
 
     from . import build as build_mod
-    from . import corporate_actions, disposition, prices, quality, universe
+    from . import corporate_actions, disposition, finmind_source, prices, quality, universe
+
+    def do_finmind(kind: str) -> int:
+        """FinMind 逐檔抓。碰到額度上限就乾淨地停下來並告訴使用者怎麼續。"""
+        fn = finmind_source.fetch_prices if kind == "price" else finmind_source.fetch_margin
+        try:
+            s = fn(start, end, force=force)
+        except finmind_source.RateLimited as e:
+            print(f"\n⏸  {e}")
+            return 2
+        print(f"  完成:新抓 {s['fetched']:,} 檔 · 跳過 {s['skipped']:,} · "
+              f"無資料 {s['empty']:,} · 共 {s['rows']:,} 列")
+        return 0
 
     def do_universe():
         for mkt in ("TWSE", "TPEX"):
@@ -81,6 +96,10 @@ def main(argv=None) -> int:
         do_universe()
     elif args.cmd == "fetch":
         return 1 if do_fetch() else 0
+    elif args.cmd == "fetch-finmind":
+        return do_finmind("price")
+    elif args.cmd == "margin":
+        return do_finmind("margin")
     elif args.cmd == "corp-actions":
         corporate_actions.fetch_range(start, end, force=force)
     elif args.cmd == "disposition":
@@ -91,7 +110,12 @@ def main(argv=None) -> int:
         return quality.doctor()
     elif args.cmd == "all":
         do_universe()
+        # 證交所逐日快照要先跑 —— FinMind 的代號清單從它來(那份才含已下市公司)
         nfail = do_fetch()
+        print("[抓取] FinMind 日行情(主要來源)")
+        rc_p = do_finmind("price")
+        print("[抓取] FinMind 融資融券")
+        rc_m = do_finmind("margin")
         print("[抓取] 除權息")
         corporate_actions.fetch_range(start, end, force=force)
         print("[抓取] 處置股")
@@ -99,6 +123,8 @@ def main(argv=None) -> int:
         print("[build]")
         build_mod.build_all()
         rc = quality.doctor()
+        if rc_p == 2 or rc_m == 2:
+            print("⏸  FinMind 額度用完,已抓到的都 build 好了。等額度恢復重跑同一個指令會續抓。")
         return rc or (1 if nfail else 0)
     return 0
 

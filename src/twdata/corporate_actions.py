@@ -117,9 +117,16 @@ def adjustment_table(events: pd.DataFrame, codes=None) -> pd.DataFrame:
     回傳 (code, ex_date, cum_factor):把 `ex_date` **之前**(不含當天)的價格乘上 cum_factor
     就得到還原價。最後一段(最近一次除權息之後)的乘數是 1.0,所以最新價格不會被動到。
     """
+    empty = pd.DataFrame({"code": pd.Series(dtype="object"),
+                          "ex_date": pd.Series(dtype="datetime64[ns]"),
+                          "cum_factor": pd.Series(dtype="float64")})
     if events.empty:
-        return pd.DataFrame(columns=["code", "ex_date", "cum_factor"])
+        return empty
     ev = events if codes is None else events[events["code"].isin(set(codes))]
+    if ev.empty:
+        # 這幾檔在已抓到的區間內沒有除權息 —— 正常情況(不是錯誤)。
+        # 回空表讓 merge_asof 把還原乘數填 1.0,不要讓 pd.concat([]) 炸掉。
+        return empty
     out = []
     for code, g in ev.sort_values("ex_date").groupby("code", sort=False):
         f = g["factor"].to_numpy()

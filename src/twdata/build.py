@@ -43,11 +43,66 @@ def _records_to_frame(market: str) -> pd.DataFrame:
                                        "close", "volume_shares", "turnover_twd", "trades"])
 
 
+def _cross_check(fm: pd.DataFrame, tw: pd.DataFrame, log=print) -> pd.DataFrame:
+    """兩個來源在重疊的 (日期,代號) 上對不對得起來。
+
+    這不是形式主義。雙來源交叉比對在本專案已經抓到過一個真 bug
+    (ETF 被誤判成下市股),那個 bug 單看一個來源永遠發現不了。
+    """
+    m = fm.merge(tw, on=["date", "code"], suffixes=("_fm", "_tw"))
+    if m.empty:
+        log("  [交叉比對] 兩來源沒有重疊區間,略過")
+        return m
+    rows = []
+    for c in ("open", "high", "low", "close", "volume_shares"):
+        a, b = m[f"{c}_fm"].astype("float64"), m[f"{c}_tw"].astype("float64")
+        both = a.notna() & b.notna()
+        if not both.any():
+            continue
+        diff = (a[both] - b[both]).abs()
+        rel = diff / b[both].abs().where(b[both].abs() > 0)
+        rows.append({"欄位": c, "可比列數": int(both.sum()),
+                     "完全相同": float((diff == 0).mean()),
+                     "相對差 >0.1%": float((rel > 0.001).mean()),
+                     "最大相對差": float(rel.max()) if len(rel) else 0.0})
+    rep = pd.DataFrame(rows)
+    log(f"  [交叉比對] FinMind vs 證交所直連,重疊 {len(m):,} 列")
+    for r in rows:
+        flag = "✅" if r["完全相同"] > 0.999 else ("⚠️ " if r["相對差 >0.1%"] < 0.01 else "🔴")
+        log(f"    {flag} {r['欄位']:<14} 完全相同 {100*r['完全相同']:6.2f}% · "
+            f"差異>0.1% {100*r['相對差 >0.1%']:5.2f}% · 最大相對差 {r['最大相對差']:.4g}")
+    return rep
+
+
 def build_prices(log=print) -> pd.DataFrame:
-    parts = [f for f in (_records_to_frame("TWSE"), _records_to_frame("TPEX")) if not f.empty]
-    if not parts:
-        raise RuntimeError("raw 裡沒有任何價格快照,先跑 `twdata fetch`")
-    df = pd.concat(parts, ignore_index=True)
+    from . import finmind_source
+
+    tw = pd.concat([f for f in (_records_to_frame("TWSE"), _records_to_frame("TPEX")) if not f.empty],
+                   ignore_index=True) if any(C.RAW_TWSE.rglob("*.json.gz")) or any(C.RAW_TPEX.rglob("*.json.gz")) \
+        else pd.DataFrame(columns=["date", "code", "market", "open", "high", "low", "close",
+                                   "volume_shares", "turnover_twd", "trades"])
+    if not tw.empty:
+        tw["source"] = "twse"
+    fm = finmind_source.build_prices()
+
+    if fm.empty and tw.empty:
+        raise RuntimeError("raw 裡沒有任何價格資料,先跑 `twdata fetch-finmind` 或 `twdata fetch`")
+
+    if not fm.empty and not tw.empty:
+        _cross_check(fm, tw, log=log)
+        # FinMind 是主要來源;證交所直連補它沒有的 (日期,代號)
+        key_fm = set(zip(fm["date"], fm["code"]))
+        fill = tw[[(d, c) not in key_fm for d, c in zip(tw["date"], tw["code"])]]
+        log(f"  [來源] FinMind {len(fm):,} 列(主) + 證交所直連補 {len(fill):,} 列")
+        df = pd.concat([fm, fill], ignore_index=True)
+    else:
+        df = fm if not fm.empty else tw
+        log(f"  [來源] 只有 {'FinMind' if not fm.empty else '證交所直連'} · {len(df):,} 列")
+
+    # FinMind 不分市場別 → 從證交所那邊或名冊補
+    if df["market"].isna().any() and not tw.empty:
+        mk = tw.drop_duplicates("code").set_index("code")["market"]
+        df["market"] = df["market"].fillna(df["code"].map(mk))
 
     n0 = len(df)
     # 同一 (日期, 代號) 只能有一列。轉板的當天有可能兩市場都出現 —— 保留成交量大的那筆。
@@ -114,4 +169,14 @@ def build_all(log=print) -> dict:
     dp.to_parquet(C.TIDY / "disposition.parquet", index=False)
     log(f"  [寫出] disposition.parquet · {len(dp):,} 個(代號×日)")
 
-    return {"prices": len(px), "corp_actions": len(ev), "disposition": len(dp)}
+    log("[build] 融資融券…")
+    from . import finmind_source
+    mg = finmind_source.build_margin()
+    mg.to_parquet(C.TIDY / "margin.parquet", index=False)
+    if len(mg):
+        cov = mg["margin_util"].notna().mean() if "margin_util" in mg else 0.0
+        log(f"  [寫出] margin.parquet · {len(mg):,} 個(代號×日) · 融資使用率可算 {100*cov:.1f}%")
+    else:
+        log("  [寫出] margin.parquet · 0 列(還沒抓,跑 `twdata margin`)")
+
+    return {"prices": len(px), "corp_actions": len(ev), "disposition": len(dp), "margin": len(mg)}
