@@ -101,3 +101,22 @@ def test_schema_doc_is_in_sync():
     assert p.exists(), "docs/SCHEMA.md 不存在,跑 `twdata schema`"
     assert p.read_text(encoding="utf-8").strip() == schema.schema_markdown().strip(), \
         "docs/SCHEMA.md 與 schema.py 不一致,跑 `twdata schema` 同步"
+
+
+class TestNonPositivePrices:
+    """價格 0 不是價格。
+
+    FinMind 在「當天只有零股成交」的日子會回 OHLC = 0.0(實測一年 40 列)。
+    留著 0 的話報酬率會算出 −100%,是會直接汙染整份研究的那種錯,
+    而且它長得像正常數字,不會丟例外。
+    """
+
+    def test_zero_price_must_not_survive_build(self):
+        from twdata import load_prices
+        try:
+            px = load_prices(adjust=False, common_only=False)
+        except FileNotFoundError:
+            pytest.skip("本機還沒有資料,跳過(CI 不抓資料)")
+        cols = ["open", "high", "low", "close"]
+        bad = px[(px[cols] <= 0).any(axis=1)]
+        assert len(bad) == 0, f"有 {len(bad)} 列價格 ≤0,應該在 build 時轉成缺值"

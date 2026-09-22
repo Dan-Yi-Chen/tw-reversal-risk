@@ -111,6 +111,19 @@ def build_prices(log=print) -> pd.DataFrame:
     if len(df) < n0:
         log(f"  [去重] (日期,代號) 重複 {n0 - len(df):,} 列(多半是轉板當天),保留成交量大的")
 
+    # 🔴 非正數的價格**不是價格**,一律轉成缺值。
+    #    FinMind 在「當天只有零股成交、沒有整股成交價」的日子會回 OHLC = 0.0
+    #    (實測 40 列,成交量 3~6,677 股,中位 174 股 = 不到一張)。
+    #    留著 0 的話報酬率會算出 −100%,是會直接汙染整個研究的那種錯。
+    #    ⚠️ 已確認這些 (日期,代號) 在證交所那邊也沒有價格 —— 不是 FinMind 漏抓,
+    #       是那天真的沒有整股成交。所以**保留這一列與成交量**(零股交易是真的發生了),
+    #       只把價格留空 —— NaN 會在報酬計算裡正確傳播,0 不會。
+    px_cols = ["open", "high", "low", "close"]
+    nonpos = (df[px_cols] <= 0).any(axis=1)
+    if nonpos.any():
+        log(f"  [清理] {int(nonpos.sum()):,} 列的價格 ≤0(只有零股成交的日子)→ 轉成缺值,成交量保留")
+        df.loc[nonpos, px_cols] = df.loc[nonpos, px_cols].where(df.loc[nonpos, px_cols] > 0)
+
     # 完全沒有成交的列(成交量 0 且沒有價格)不是資料,是佔位 → 丟掉,**但不要補值**
     no_trade = (df["volume_shares"].fillna(0) == 0) & df["close"].isna()
     if no_trade.any():
