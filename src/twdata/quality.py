@@ -201,7 +201,12 @@ def check_coverage(px: pd.DataFrame, uni: pd.DataFrame) -> dict:
     parts = [f"{n_days:,} 個交易日 · {n_codes:,} 檔曾經出現 · 最後一天 {len(last_day):,} 檔有成交"]
     if uni is not None and "is_listed_now" in uni:
         delisted = int((~uni["is_listed_now"].fillna(True)).sum())
-        parts.append(f"其中 {delisted:,} 檔已下市/轉板(歷史保留,這就是沒有存活者偏誤的證據)")
+        if delisted:
+            parts.append(f"其中 {delisted:,} 檔已不在交易所名冊(下市,歷史保留)")
+        else:
+            # 抓的區間短就不會有下市股。**不要把「沒偵測到」講成「沒有偏誤」** ——
+            # 沒有存活者偏誤是來自「逐日快照」這個抓法,不是來自這個計數。
+            parts.append("這段期間沒有偵測到下市股(區間短時屬正常)")
     if uni is not None and "is_innovation_board" in uni:
         parts.append(f"創新板 {int(uni['is_innovation_board'].fillna(False).sum()):,} 檔")
     return _r("覆蓋率", OK, " · ".join(parts))

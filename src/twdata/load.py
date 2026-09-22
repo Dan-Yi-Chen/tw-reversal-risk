@@ -95,7 +95,7 @@ def load_prices(start=None, end=None, *, codes=None, markets=None,
     if dp is not None and not dp.empty:
         flag = dp[["code", "date", "disp_announced"]]
         px = px.merge(flag, on=["code", "date"], how="left")
-        px["disp_announced"] = px["disp_announced"].fillna(False)
+        px["disp_announced"] = px["disp_announced"].fillna(False).astype(bool)
         if drop_disposed:
             px = px[~px["disp_announced"]].reset_index(drop=True)
     else:

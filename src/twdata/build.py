@@ -83,17 +83,24 @@ def build_all(log=print) -> dict:
 
     log("[build] 名冊…")
     try:
-        u = universe.build_universe()
+        # 🔴 名冊要存**全部證券**(ETF、存託憑證、受益證券都留),只用 is_common_stock 標記。
+        #    早期版本這裡只存普通股,結果 0050 這類四位數代號的 ETF 進得了價格層、
+        #    卻不在名冊裡,兩邊相減就被誤判成「已下市」—— doctor 還據此印出
+        #    「這就是沒有存活者偏誤的證據」,是假的。判斷下市**必須對照完整名冊**。
+        u = universe.build_universe(common_only=False)
         traded = set(px["code"].unique())
-        # 出現在價格裡但不在最新名冊 = 已下市或轉板。**不刪資料,只標記。**
         u["is_listed_now"] = True
         gone = sorted(traded - set(u["code"]))
         if gone:
             u = pd.concat([u, pd.DataFrame({"code": gone, "is_listed_now": False,
                                             "is_common_stock": True})], ignore_index=True)
-            log(f"  [下市/轉板] {len(gone):,} 檔出現在價格裡但不在最新名冊 —— 已標 is_listed_now=False,歷史保留")
+            log(f"  [下市] {len(gone):,} 檔出現在價格裡但不在交易所名冊 —— 標 is_listed_now=False,歷史保留")
+        else:
+            log("  [下市] 這段期間沒有偵測到下市股(區間太短時本來就會是 0)")
         u.to_parquet(C.TIDY / "universe.parquet", index=False)
-        log(f"  [寫出] universe.parquet · {len(u):,} 檔(含創新板 {int(u.get('is_innovation_board', pd.Series(dtype=bool)).sum()):,})")
+        n_common = int(u["is_common_stock"].fillna(False).sum())
+        n_tib = int(u.get("is_innovation_board", pd.Series(dtype=bool)).fillna(False).sum())
+        log(f"  [寫出] universe.parquet · 全部 {len(u):,} 檔(普通股 {n_common:,} · 創新板 {n_tib:,})")
     except FileNotFoundError as e:
         log(f"  [略過] {e}")
 

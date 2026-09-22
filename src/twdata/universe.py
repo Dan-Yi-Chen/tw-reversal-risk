@@ -113,6 +113,11 @@ def build_universe(*, common_only: bool = True) -> pd.DataFrame:
     u = pd.concat(parts, ignore_index=True)
     u["is_common_stock"] = u["cfi_code"].astype(str).str.upper().str.startswith("ES")
     u["is_innovation_board"] = u["board"].astype(str).str.contains("創新板")
+    # 權證(CFICode RW*)有好幾萬檔,而且代號是 6 碼永遠不會跟 4 位數的股票代號相撞。
+    # 留著只會讓名冊變成一份權證清單,對這個專案沒有用途 → 一律排除。
+    # ⚠️ ETF / 存託憑證 / 受益證券**要留**:它們有四位數代號,判斷「是否已下市」時
+    #    必須拿完整名冊來比,否則 0050 這種會被誤判成下市股(踩過)。
+    u = u[~u["cfi_code"].astype(str).str.upper().str.startswith("RW")].copy()
     if common_only:
         u = u[u["is_common_stock"]].copy()
     u["listing_date"] = pd.to_datetime(u["listing_date"], errors="coerce")
