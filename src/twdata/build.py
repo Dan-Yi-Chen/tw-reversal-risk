@@ -26,7 +26,7 @@ from __future__ import annotations
 import pandas as pd
 
 from . import config as C
-from . import corporate_actions, disposition, prices, universe
+from . import corporate_actions, disposition, prices, schema, universe
 from .parse import to_float, to_int
 
 
@@ -120,6 +120,7 @@ def build_prices(log=print) -> pd.DataFrame:
     for c in ("volume_shares", "turnover_twd", "trades"):
         df[c] = df[c].astype("Int64")
     df = df.sort_values(["date", "code"]).reset_index(drop=True)
+    df = schema.validate(df, schema.PRICES)        # 規格不符就不要寫出去
 
     C.TIDY.mkdir(parents=True, exist_ok=True)
     for year, g in df.groupby(df["date"].dt.year):
@@ -152,6 +153,7 @@ def build_all(log=print) -> dict:
             log(f"  [下市] {len(gone):,} 檔出現在價格裡但不在交易所名冊 —— 標 is_listed_now=False,歷史保留")
         else:
             log("  [下市] 這段期間沒有偵測到下市股(區間太短時本來就會是 0)")
+        u = schema.validate(u, schema.UNIVERSE)
         u.to_parquet(C.TIDY / "universe.parquet", index=False)
         n_common = int(u["is_common_stock"].fillna(False).sum())
         n_tib = int(u.get("is_innovation_board", pd.Series(dtype=bool)).fillna(False).sum())
@@ -160,18 +162,18 @@ def build_all(log=print) -> dict:
         log(f"  [略過] {e}")
 
     log("[build] 除權息…")
-    ev = corporate_actions.build_events()
+    ev = schema.validate(corporate_actions.build_events(), schema.CORP_ACTIONS)
     ev.to_parquet(C.TIDY / "corp_actions.parquet", index=False)
     log(f"  [寫出] corp_actions.parquet · {len(ev):,} 個事件")
 
     log("[build] 處置…")
-    dp = disposition.build_flags()
+    dp = schema.validate(disposition.build_flags(), schema.DISPOSITION)
     dp.to_parquet(C.TIDY / "disposition.parquet", index=False)
     log(f"  [寫出] disposition.parquet · {len(dp):,} 個(代號×日)")
 
     log("[build] 融資融券…")
     from . import finmind_source
-    mg = finmind_source.build_margin()
+    mg = schema.validate(finmind_source.build_margin(), schema.MARGIN)
     mg.to_parquet(C.TIDY / "margin.parquet", index=False)
     if len(mg):
         cov = mg["margin_util"].notna().mean() if "margin_util" in mg else 0.0

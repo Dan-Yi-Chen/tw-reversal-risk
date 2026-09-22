@@ -1,0 +1,103 @@
+"""規格與註冊表的測試 —— 三人協作時,靠機器維持一致性,不要靠自律。"""
+from __future__ import annotations
+
+import pathlib
+
+import pandas as pd
+import pytest
+
+from twdata import registry, schema
+
+
+class TestValidate:
+    def _good_prices(self):
+        return pd.DataFrame({
+            "date": pd.to_datetime(["2026-09-15", "2026-09-15"]),
+            "code": ["2330", "2317"],
+            "market": ["TWSE", "TWSE"],
+            "open": [2405.0, 230.0], "high": [2405.0, 231.0],
+            "low": [2380.0, 229.0], "close": [2385.0, 230.5],
+            "volume_shares": pd.array([15215752, 20000000], dtype="Int64"),
+            "turnover_twd": pd.array([36376152215, 4600000000], dtype="Int64"),
+            "trades": pd.array([84331, 12000], dtype="Int64"),
+            "source": ["finmind", "finmind"],
+        })
+
+    def test_good_frame_passes(self):
+        df = schema.validate(self._good_prices(), schema.PRICES)
+        assert len(df) == 2
+
+    def test_missing_required_column_raises(self):
+        df = self._good_prices().drop(columns=["volume_shares"])
+        with pytest.raises(schema.SchemaError, match="volume_shares"):
+            schema.validate(df, schema.PRICES)
+
+    def test_duplicate_key_raises(self):
+        """🔴 (date, code) 重複必須擋下來 —— 合併多來源時最容易出這個錯,
+        而重複列會讓後面所有 groupby 與 join 安靜地算錯。"""
+        df = pd.concat([self._good_prices().head(1)] * 2, ignore_index=True)
+        with pytest.raises(schema.SchemaError, match="重複"):
+            schema.validate(df, schema.PRICES)
+
+    def test_dtype_is_coerced_not_rejected(self):
+        df = self._good_prices()
+        df["close"] = df["close"].astype("object")
+        out = schema.validate(df, schema.PRICES)
+        assert str(out["close"].dtype) == "float64"
+
+    def test_empty_frame_is_allowed(self):
+        """「還沒抓」跟「抓錯」是兩件事,空表不該被當成規格錯誤。"""
+        assert schema.validate(pd.DataFrame(), schema.PRICES).empty
+
+
+class TestUnitsAreInColumnNames:
+    def test_volume_column_states_its_unit(self):
+        """成交量的欄名一定要帶單位。
+
+        台股最經典的資料事故:成交量在某一天從「股」變成「張」,差 1000 倍,
+        數字看起來完全正常,跨越那一天的量能特徵全壞掉,好幾年後才被發現。
+        欄名裡寫著單位是最便宜的防線。
+        """
+        names = [c.name for c in schema.PRICES.columns]
+        assert "volume_shares" in names
+        assert "volume" not in names          # 沒有單位的裸名不可以存在
+        col = next(c for c in schema.PRICES.columns if c.name == "volume_shares")
+        assert "股" in col.unit
+
+    def test_money_column_states_currency(self):
+        col = next(c for c in schema.PRICES.columns if c.name == "turnover_twd")
+        assert col.unit == "元"
+
+
+class TestRegistry:
+    def test_every_source_is_wired(self):
+        for s in registry.SOURCES:
+            assert callable(s.build), f"{s.name} 的 build 不可呼叫"
+            assert s.fetch is None or callable(s.fetch), f"{s.name} 的 fetch 不可呼叫"
+            assert s.table.name in schema.ALL_TABLES, f"{s.name} 產生的表沒註冊進 ALL_TABLES"
+
+    def test_names_unique(self):
+        names = [s.name for s in registry.SOURCES]
+        assert len(names) == len(set(names))
+
+    def test_twse_snapshot_runs_before_finmind(self):
+        """🔴 順序不能顛倒。
+
+        FinMind 免費版只能逐檔查,代號清單必須來自證交所的逐日快照(含已下市公司)。
+        先跑 FinMind 的話它會退用「今天還在市的股票」,存活者偏誤就整個回來了 ——
+        而漏掉的正好是跌到下市的那批,對「下行風險」這個題目是致命的。
+        """
+        order = {s.name: s.order for s in registry.SOURCES}
+        assert order["fetch"] < order["fetch-finmind"]
+        assert order["fetch"] < order["margin"]
+
+
+def test_schema_doc_is_in_sync():
+    """docs/SCHEMA.md 必須跟 schema.py 一致(改了規格要跑 `twdata schema`)。
+
+    這條在 CI 也會跑。規格只有一個正本這件事要靠機器維持,靠自律一定會失守。
+    """
+    p = pathlib.Path(__file__).resolve().parents[1] / "docs" / "SCHEMA.md"
+    assert p.exists(), "docs/SCHEMA.md 不存在,跑 `twdata schema`"
+    assert p.read_text(encoding="utf-8").strip() == schema.schema_markdown().strip(), \
+        "docs/SCHEMA.md 與 schema.py 不一致,跑 `twdata schema` 同步"

@@ -75,9 +75,11 @@ data/
 | `twdata margin --from 2020-01-01` | 抓融資融券(FinMind) |
 | `twdata corp-actions --from 2020-01` | 抓除權息(還原價要用) |
 | `twdata disposition --from 2020-01` | 抓處置股 |
-| `twdata build` | raw → tidy parquet(含兩來源交叉比對) |
+| `twdata build` | raw → tidy parquet(含兩來源交叉比對與規格驗證) |
 | `twdata doctor` | 品質檢查,有問題回 exit 1 |
 | `twdata all --from 2020-01-01` | 以上全部 |
+| `twdata sources` | 列出所有已註冊的資料來源與執行順序 |
+| `twdata schema` | 重新產生 `docs/SCHEMA.md`(改過 schema.py 之後要跑) |
 
 加 `--force` 會重抓已經存在的檔案。平常不需要。
 
@@ -161,11 +163,23 @@ FinMind 本身也是彙整自證交所與櫃買,所以兩條路最終指向同�
 
 ---
 
-## 開發
+## 協作
+
+👉 **動手改之前請讀 [`CONTRIBUTING.md`](CONTRIBUTING.md)。** 裡面有環境設定、資料夾約定、
+命名規則,以及**新增一個資料來源的三步驟**(改 schema → 寫模組 → 註冊,不用動 build 和 cli)。
 
 ```bash
 pip install -e ".[dev]"
 pytest
 ```
 
-`src/twdata/` 裡每個檔案的檔頭都寫了「這個模組在防什麼坑」,改之前先讀。
+三個東西讓三個人不會各做各的:
+
+| 機制 | 在哪 | 管什麼 |
+|---|---|---|
+| **規格唯一正本** | `src/twdata/schema.py` | 所有表的欄位、型別、單位。`build` 會驗證,不合格不寫出 |
+| **來源註冊表** | `src/twdata/registry.py` | 加來源只要加一筆,`build`/`cli`/`all` 自動認得 |
+| **CI** | `.github/workflows/ci.yml` | 每次 push 跑測試 + 檢查 `docs/SCHEMA.md` 有沒有跟 `schema.py` 同步 |
+
+欄位規格看 [`docs/SCHEMA.md`](docs/SCHEMA.md)(自動產生,別手改)。
+`src/twdata/` 每個檔案的檔頭都寫了「這個模組在防什麼坑」,改之前先讀。

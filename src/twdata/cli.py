@@ -32,7 +32,9 @@ def main(argv=None) -> int:
     ap.add_argument("--home", help=f"資料夾位置(預設 {C.HOME};也可用環境變數 TWDATA_HOME)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    for name, helptext in [("universe", "抓名冊"), ("build", "raw → tidy"), ("doctor", "品質檢查")]:
+    for name, helptext in [("universe", "抓名冊"), ("build", "raw → tidy"), ("doctor", "品質檢查"),
+                           ("schema", "重新產生 docs/SCHEMA.md(改過 schema.py 之後要跑)"),
+                           ("sources", "列出所有已註冊的資料來源")]:
         sub.add_parser(name, help=helptext)
     for name, helptext in [("fetch", "抓逐日行情(證交所直連,備援/交叉驗證)"),
                            ("fetch-finmind", "抓日行情(FinMind,主要來源)"),
@@ -91,6 +93,26 @@ def main(argv=None) -> int:
             for f in s["failed"][:10]:
                 print(f"     {f['date']} {f['market']}: {f['error'][:100]}")
         return len(s["failed"])
+
+    if args.cmd == "schema":
+        from pathlib import Path
+        from . import schema as sch
+        p = Path(__file__).resolve().parents[2] / "docs" / "SCHEMA.md"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(sch.schema_markdown(), encoding="utf-8")
+        print(f"  已寫出 {p}(共 {len(sch.ALL_TABLES)} 張表)")
+        print("  ⚠️ 這份是自動產生的,不要手改;改規格請改 src/twdata/schema.py")
+        return 0
+    if args.cmd == "sources":
+        from . import registry
+        print(f"\n  已註冊 {len(registry.SOURCES)} 個來源(`all` 依 order 由小到大執行):\n")
+        print(f"  {'指令':<16}{'順序':>4}  {'產生的表':<14}{'要 token':<9}說明")
+        print("  " + "-" * 82)
+        for s in registry.in_order():
+            print(f"  {s.name:<16}{s.order:>4}  {s.table.name:<14}"
+                  f"{'是' if s.needs_token else '—':<9}{s.desc}")
+        print("\n  新增來源的步驟寫在 CONTRIBUTING.md(三步:schema → 模組 → registry)\n")
+        return 0
 
     if args.cmd == "universe":
         do_universe()
