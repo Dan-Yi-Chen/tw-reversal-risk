@@ -66,13 +66,23 @@ def _is_rate_limit(e: Exception) -> bool:
 
 
 def code_list(log=print) -> list[str]:
-    """要抓哪些代號 —— 優先用逐日快照(含已下市),退路是今天的名冊(有偏誤)。"""
+    """要抓哪些代號 —— 優先用逐日快照(含已下市),退路是今天的名冊(有偏誤)。
+
+    🔴 **兩個市場的快照都要掃**。早期版本只掃 `RAW_TWSE`,結果上櫃專屬的代號
+    (約 800 檔)從來沒進過清單 —— FinMind 不會抓它們,面板裡那些股票只好退回
+    證交所直連那一版,而那一版的成交量口徑不含零股(見 DATA_HAZARDS 第 11 條)。
+    症狀是「上櫃股票的量能系統性偏低」,而價格完全正常,肉眼看不出來。
+    """
     codes: set[str] = set()
-    for p in C.RAW_TWSE.rglob("*.json.gz"):
-        for r in load_gz_json(p)["rows"]:
-            codes.add(str(r["code"]).strip())
+    n_files = 0
+    for base in (C.RAW_TWSE, C.RAW_TPEX):
+        for p in base.rglob("*.json.gz"):
+            n_files += 1
+            for r in load_gz_json(p)["rows"]:
+                codes.add(str(r["code"]).strip())
     if codes:
-        log(f"  [清單] 取自 {len(list(C.RAW_TWSE.rglob('*.json.gz'))):,} 份逐日快照 → {len(codes):,} 檔(含當時在市、現已下市者)")
+        log(f"  [清單] 取自 {n_files:,} 份逐日快照(上市+上櫃)→ {len(codes):,} 檔"
+            f"(含當時在市、現已下市者)")
         return sorted(codes)
     log("  ⚠️  沒有逐日快照,退用 FinMind taiwan_stock_info —— **那是今天的清單,有存活者偏誤**。"
         "建議先跑 `twdata fetch` 產生快照。")

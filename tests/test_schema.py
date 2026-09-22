@@ -120,3 +120,30 @@ class TestNonPositivePrices:
         cols = ["open", "high", "low", "close"]
         bad = px[(px[cols] <= 0).any(axis=1)]
         assert len(bad) == 0, f"有 {len(bad)} 列價格 ≤0,應該在 build 時轉成缺值"
+
+
+class TestCodeListCoversBothMarkets:
+    """🔴 FinMind 的代號清單必須掃**兩個市場**的逐日快照。
+
+    早期版本只掃 RAW_TWSE,結果上櫃專屬代號(實測 756 檔)從來沒進過清單:
+    FinMind 不會抓它們,那些股票只好退回證交所直連那一版,
+    而那一版的成交量不含零股。症狀是「上櫃股票量能系統性偏低」而價格完全正常 ——
+    純粹用眼睛看永遠發現不了。
+    """
+
+    def test_scans_twse_and_tpex(self, tmp_path, monkeypatch):
+        from twdata import config as C
+        from twdata import finmind_source
+        from twdata.net import save_gz_json
+
+        twse, tpex = tmp_path / "twse", tmp_path / "tpex"
+        save_gz_json(twse / "2026" / "2026-09-15.json.gz",
+                     {"rows": [{"code": "2330"}, {"code": "2317"}]})
+        save_gz_json(tpex / "2026" / "2026-09-15.json.gz",
+                     {"rows": [{"code": "6488"}, {"code": "8421"}]})
+        monkeypatch.setattr(C, "RAW_TWSE", twse)
+        monkeypatch.setattr(C, "RAW_TPEX", tpex)
+
+        codes = finmind_source.code_list(log=lambda *a, **k: None)
+        assert set(codes) == {"2330", "2317", "6488", "8421"}, \
+            "上櫃代號沒被掃進來 —— 會導致整個上櫃市場拿到不同口徑的成交量"
