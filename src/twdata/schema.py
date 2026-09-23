@@ -60,7 +60,7 @@ PRICES = Table(
     (
         Column("date", "datetime64[ns]", "", "交易日"),
         Column("code", "object", "", "證券代號(四位數字字串,**只有代號**)"),
-        Column("market", "object", "", "TWSE / TPEX", required=False),
+        Column("market", "object", "", "TWSE / TPEX。**當天**掛牌的市場 —— 上櫃轉上市的股票轉板前是 TPEX", required=False),
         Column("open", "float64", "元", "開盤價(未還原)"),
         Column("high", "float64", "元", "最高價(未還原)"),
         Column("low", "float64", "元", "最低價(未還原)"),
@@ -69,6 +69,9 @@ PRICES = Table(
         Column("turnover_twd", "Int64", "元", "成交金額"),
         Column("trades", "Int64", "筆", "成交筆數", required=False),
         Column("source", "object", "", "finmind / twse。⚠️ 混用來源時成交量口徑會不同"),
+        Column("listed", "boolean", "",
+               "當天是否在交易所的收盤行情裡(= 當天上市櫃)。False = 興櫃時期;"
+               "<NA> = 那天缺交易所快照、判斷不了。load_prices 預設只留 True 與 <NA>"),
     ),
     "日頻行情。**未還原權值** —— 還原在 load_prices(adjust=True) 才套",
 )
@@ -79,7 +82,9 @@ UNIVERSE = Table(
         Column("code", "object", "", "證券代號"),
         Column("name", "object", "", "證券名稱(只在這裡,不要混進 prices)", required=False),
         Column("isin", "object", "", "國際證券辨識號碼", required=False),
-        Column("listing_date", "datetime64[ns]", "", "上市日。⚠️ 轉板股票會早於此日就有成交", required=False),
+        Column("listing_date", "datetime64[ns]", "",
+               "**目前這個掛牌**的上市(櫃)日。🔴 上櫃轉上市、創新板轉板、換發新股後會變成新日期 —— "
+               "**不能拿來判斷某天有沒有上市**,那個看 prices.listed", required=False),
         Column("market", "object", "", "TWSE / TPEX", required=False),
         Column("board", "object", "", "分段(股票 / 創新板 / ETF / 臺灣存託憑證…)", required=False),
         Column("industry", "object", "", "產業別", required=False),

@@ -81,11 +81,11 @@ def check_unit_consistency(px: pd.DataFrame) -> dict:
 def check_ohlc_sanity(px: pd.DataFrame, thr: float = 0.001) -> dict:
     """開高低收必須自洽。
 
-    ⚠️ 最大的違規來源是**興櫃**:它是議價交易不是集合競價,開盤價不受當日
-    最高/最低價約束。五年面板實測 30,843 列矛盾,其中 69% 是興櫃時期的資料。
-    `load_prices(drop_pre_listing=True)`(預設)會把早於上市日的列丟掉,
-    違規數降到 548 列(0.025%)—— 剩下的是零星個案,不是系統性問題。
-    所以這裡給 0.1% 的容忍度:超過就是真的有系統性錯誤,以下只警告。
+    ⚠️ 違規幾乎全部來自**興櫃**:它是議價交易不是集合競價,開盤價不受當日
+    最高/最低價約束。2019-01 ~ 2026-09 面板實測:不分上市櫃狀態時 52,339 列矛盾;
+    舊版照名冊上市日切還剩 1,302 列,而這 1,302 列**全部**是不在當天交易所行情裡的興櫃列。
+    改用交易所逐日快照判定(`load_prices(listed_only=True)`,預設)之後是 **0**。
+    所以這裡出現任何一列都值得查;超過 0.1% 就是系統性錯誤。
     """
     d = px.dropna(subset=["open", "high", "low", "close"])
     if d.empty:
@@ -97,12 +97,13 @@ def check_ohlc_sanity(px: pd.DataFrame, thr: float = 0.001) -> dict:
     if rate > thr:
         return _r("OHLC 合理性", FAIL,
                   f"{len(bad):,}/{len(d):,} 列({rate:.2%})的開高低收互相矛盾 —— 超過 {thr:.1%} 的容忍度。"
-                  f"先確認是不是把興櫃資料混進來了(load_prices 的 drop_pre_listing 要開著)。",
+                  f"先確認是不是把興櫃資料混進來了(load_prices 的 listed_only 要開著)。",
                   bad.head(20)[["date", "code", "open", "high", "low", "close"]])
     if len(bad):
         return _r("OHLC 合理性", WARN,
                   f"{len(bad):,} 列({rate:.3%})開高低收互相矛盾,在容忍度內 —— "
-                  f"多為興櫃轉上市櫃前後的零星個案。做報酬研究時這些 (代號,日期) 建議排除。",
+                  f"濾掉興櫃之後實測應該是 0,出現了就查一下是哪幾檔、哪幾天。"
+                  f"做報酬研究時這些 (代號,日期) 建議排除。",
                   bad.head(10)[["date", "code", "open", "high", "low", "close"]])
     return _r("OHLC 合理性", OK, f"{len(d):,} 列通過")
 
@@ -114,35 +115,42 @@ def check_duplicate_keys(px: pd.DataFrame) -> dict:
     return _r("鍵唯一性", OK, "(日期,代號) 唯一")
 
 
-def check_before_listing(px: pd.DataFrame, uni: pd.DataFrame) -> dict:
-    """名冊上的「上市日」之前就有交易資料 —— 兩種成因,處理方式不同。
+def check_listing_status(allpx: pd.DataFrame, px: pd.DataFrame, uni: pd.DataFrame | None) -> dict:
+    """★ 上市櫃狀態:每一列當天到底有沒有上市櫃。
 
-    1. **轉板**(最常見):股票原本在興櫃或上櫃交易,後來才轉上市。
-       名冊的「上市日」是**轉到現在這個板**的日期,不是它第一天有交易的日期。
-       這種資料是真的,不要刪 —— 但要注意轉板前後的流動性與撮合制度不一樣。
-       實例:8472 在 2026-09-14 上市,但 09-01 起就有成交(轉板前在另一個板)。
-    2. **代號回收重發**:同一個四位數代號在不同年代屬於不同公司。
-       做長歷史研究時這會把兩家公司接成一條假的價格序列。用上市日切開就能避免。
+    判準是 build 時寫進去的 `listed` 欄(交易所當天的收盤行情裡有沒有這一檔),
+    **不是**名冊的上市日 —— 理由與實測見 `build._listing_status` 與 DATA_HAZARDS 第 13 條。
 
-    區分方式:看資料早於上市日多久。幾天到幾個月 = 轉板;跨好幾年 = 代號回收。
+    🔴 這個檢查一定要拿**沒有過濾**的資料(allpx)跟 load_prices 的輸出(px)比。
+       舊版的「上市日」檢查是拿 load_prices 的輸出去對名冊上市日 ——
+       而 load_prices 本來就已經照名冊上市日切過了,所以它**永遠**回報「沒有問題」。
+       那是稽核工具在檢查自己,不是在檢查資料。
     """
-    if uni is None or "listing_date" not in uni:
-        return _r("上市日", WARN, "沒有名冊,略過")
-    m = px.merge(uni[["code", "listing_date"]].dropna(), on="code", how="inner")
-    bad = m[m["date"] < m["listing_date"]].copy()
-    if not len(bad):
-        return _r("上市日", OK, "沒有早於上市日的資料")
-    bad["early_days"] = (bad["listing_date"] - bad["date"]).dt.days
-    per_code = bad.groupby("code")["early_days"].max()
-    n_transfer = int((per_code <= 365).sum())
-    n_recycled = int((per_code > 365).sum())
-    msg = (f"{len(bad):,} 列早於名冊上的上市日,涉及 {len(per_code)} 檔 —— "
-           f"其中 {n_transfer} 檔早不到一年(**轉板**,資料是真的,不要刪)")
-    if n_recycled:
-        msg += (f"、{n_recycled} 檔早超過一年(可能是**代號回收重發**,"
-                f"同代號在不同年代是不同公司,長歷史研究要用上市日切開)")
-    return _r("上市日", WARN, msg,
-              bad.nlargest(12, "early_days")[["date", "code", "listing_date", "early_days", "close"]])
+    if "listed" not in allpx.columns:
+        return _r("上市櫃狀態", FAIL,
+                  "價格表沒有 listed 欄(build 版本太舊)—— 分不出哪些列是興櫃。重跑 `twdata build`")
+    leaked = px[px["listed"].eq(False)]
+    if len(leaked):
+        return _r("上市櫃狀態", FAIL,
+                  f"load_prices 的輸出裡有 {len(leaked):,} 列 listed=False(興櫃時期)—— 濾網沒有生效",
+                  leaked.head(10)[["date", "code", "open", "high", "low", "close"]])
+    off = allpx[allpx["listed"].eq(False)]
+    parts = [f"以交易所逐日快照判定:{len(off):,} 列不在當天的上市櫃行情裡"
+             f"(興櫃時期,{off['code'].nunique():,} 檔)已由 load_prices 排除"]
+    if uni is not None and "listing_date" in uni:
+        first = allpx[allpx["listed"].eq(True)].groupby("code")["date"].min()
+        ld = uni.dropna(subset=["listing_date"]).set_index("code")["listing_date"]
+        later = (ld.reindex(first.index) > first).sum()
+        if later:
+            parts.append(f"名冊上市日晚於實際掛牌的有 {int(later):,} 檔"
+                         f"(上櫃轉上市、創新板轉板、換發新股;照名冊日期切會誤砍它們的歷史)")
+    unk = allpx[allpx["listed"].isna()]
+    if len(unk):
+        days = unk.groupby("date").size().rename("判斷不了的列數").reset_index()
+        return _r("上市櫃狀態", WARN,
+                  " · ".join(parts) + f" · ⚠️ {len(days):,} 天缺交易所快照、{len(unk):,} 列判斷不了"
+                  f"(已保留)—— 用 `twdata fetch --from 那天 --to 那天` 補抓再 build", days.head(20))
+    return _r("上市櫃狀態", OK, " · ".join(parts) + " · 每一列都判得出來")
 
 
 def check_stale_fill(px: pd.DataFrame, min_run: int = 3) -> dict:
@@ -247,7 +255,7 @@ def check_dtypes() -> dict:
         if name == "prices":
             from .load import load_prices
             try:
-                df = load_prices(adjust=False, common_only=False, drop_pre_listing=False).head(1000)
+                df = load_prices(adjust=False, common_only=False, listed_only=False).head(1000)
             except FileNotFoundError:
                 continue
         if df is None or df.empty:
@@ -369,7 +377,11 @@ def check_coverage(px: pd.DataFrame, uni: pd.DataFrame) -> dict:
 def doctor(log=print) -> int:
     """跑全部檢查。回傳 exit code(有 FAIL = 1)。"""
     from .load import load_prices, load_table
-    px = load_prices(adjust=False)
+    allpx = load_prices(adjust=False, listed_only=False)     # 沒過濾的,給上市櫃狀態檢查對照用
+    try:
+        px = load_prices(adjust=False)
+    except KeyError:                                          # 舊版資料沒有 listed 欄
+        px = allpx
     uni = load_table("universe")
     ev = load_table("corp_actions")
     mg = load_table("margin")
@@ -382,7 +394,7 @@ def doctor(log=print) -> int:
         check_unit_consistency(px),
         check_ohlc_sanity(px),
         check_duplicate_keys(px),
-        check_before_listing(px, uni),
+        check_listing_status(allpx, px, uni),
         check_stale_fill(px),
         check_unexplained_gaps(px, ev),
         check_source_mixing(px),

@@ -13,6 +13,7 @@ tidy 層隨時可以砍掉重跑,raw 層不行。所以任何清洗邏輯都寫�
 | `volume_shares` | Int64 | 成交量,單位**股**(不是張)。單位寫進欄名就不會被誤用 |
 | `turnover_twd` | Int64 | 成交金額(元) |
 | `trades` | Int64 | 成交筆數 |
+| `listed` | boolean | 當天是否在交易所的收盤行情裡(= 當天上市櫃)。見 `_listing_status` |
 
 🔴 為什麼是 long format 不是寬表:寬表(日期 × 代號)看起來好用,但欄名就是代號,
    公司改名或同代號重複出現時會安靜地變成兩欄半截資料,而且不會報錯。
@@ -23,6 +24,7 @@ tidy 層隨時可以砍掉重跑,raw 層不行。所以任何清洗邏輯都寫�
 """
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 from . import config as C
@@ -74,6 +76,49 @@ def _cross_check(fm: pd.DataFrame, tw: pd.DataFrame, log=print) -> pd.DataFrame:
     return rep
 
 
+def _listing_status(df: pd.DataFrame, tw: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+    """每一列 (日期,代號) 當天有沒有上市櫃,以及掛在哪個市場。
+
+    🔴 判準是**交易所當天的收盤行情裡有沒有這一檔**(沒成交的佔位列也算,那代表掛牌但沒成交),
+       **不是**名冊的「上市日」。名冊的上市日是「**目前這個掛牌**」開始的日子 ——
+       上櫃轉上市、創新板轉一般板、換發新股之後,都會變成新的日期。
+
+    2026-09-24 實測(2019-01 ~ 2026-09 面板),舊做法「早於名冊上市日就丟掉」兩個方向都錯:
+      · **誤砍**:40 檔普通股被砍掉 35,464 列**真實的**上市櫃交易(17 檔上櫃轉上市,
+        其餘是創新板轉板或換發新股)。40 檔逐一核對過分界那天的名稱:全部是同一家公司
+        (名稱相同或只是更名)、交易連續,**沒有任何一檔是代號回收**。
+      · **漏放**:5 檔的興櫃資料(3,395 列)漏進來 —— 名冊日期太早,或已下市根本沒有日期。
+        開高低收互相矛盾的 1,302 列**全部**落在這 3,395 列裡。
+    快照判準的驗證:在快照裡的 3,328,053 列,收盤價 **100%** 落在台股的合法跳動單位上;
+    不在快照裡的列(興櫃時期)有 6.2% 不在跳動單位上 —— 那是議價交易的價格。
+
+    回傳 (listed, market),都跟 df 同 index:
+      listed  True  = 當天在快照裡
+              False = 當天兩個市場的快照都有,但裡面沒有這一檔 → 不是上市櫃交易(興櫃時期)
+              <NA>  = 當天缺某個市場的快照,**判斷不了**(doctor 會列出是哪幾天)
+      market  當天掛牌的市場。轉板的股票轉板前是 TPEX、轉板後是 TWSE,逐日正確。
+              不在快照裡的列沿用這檔**第一次**出現在快照時的市場(= 它後來掛牌的市場)。
+    """
+    pres = (tw.sort_values("volume_shares", ascending=False, na_position="last")
+              .drop_duplicates(["date", "code"])       # 轉板當天可能兩個市場都有 → 取有成交的
+              [["date", "code", "market"]]
+              .rename(columns={"market": "_snap_mkt"}))
+    days = {m: set(g) for m, g in tw.groupby("market")["date"]}
+    judged_days = days.get("TWSE", set()) & days.get("TPEX", set())
+
+    snap = df[["date", "code"]].merge(pres, on=["date", "code"], how="left")["_snap_mkt"].to_numpy()
+    in_snap = pd.notna(snap)
+    judged = df["date"].isin(judged_days).to_numpy()
+    listed = pd.Series(pd.array(np.where(in_snap, True, np.where(judged, False, None)),
+                                dtype="boolean"), index=df.index)
+
+    first_mkt = pres.sort_values("date").drop_duplicates("code").set_index("code")["_snap_mkt"]
+    market = (pd.Series(snap, index=df.index, dtype="object")
+                .fillna(df["code"].map(first_mkt))
+                .fillna(df["market"]))
+    return listed, market
+
+
 def build_prices(log=print) -> pd.DataFrame:
     from . import finmind_source
 
@@ -98,11 +143,6 @@ def build_prices(log=print) -> pd.DataFrame:
     else:
         df = fm if not fm.empty else tw
         log(f"  [來源] 只有 {'FinMind' if not fm.empty else '證交所直連'} · {len(df):,} 列")
-
-    # FinMind 不分市場別 → 從證交所那邊或名冊補
-    if df["market"].isna().any() and not tw.empty:
-        mk = tw.drop_duplicates("code").set_index("code")["market"]
-        df["market"] = df["market"].fillna(df["code"].map(mk))
 
     n0 = len(df)
     # 同一 (日期, 代號) 只能有一列。轉板的當天有可能兩市場都出現 —— 保留成交量大的那筆。
@@ -129,6 +169,19 @@ def build_prices(log=print) -> pd.DataFrame:
     if no_trade.any():
         log(f"  [清理] 丟掉 {int(no_trade.sum()):,} 列無成交且無價格的佔位列")
         df = df[~no_trade]
+
+    # 上市櫃狀態與市場別:以交易所逐日快照為準(FinMind 不分市場,也分不出興櫃)
+    if not tw.empty:
+        df["listed"], df["market"] = _listing_status(df, tw)
+    else:
+        df["listed"] = pd.array([pd.NA] * len(df), dtype="boolean")
+    n_t, n_f = int(df["listed"].eq(True).sum()), int(df["listed"].eq(False).sum())
+    n_na = int(df["listed"].isna().sum())
+    log(f"  [上市櫃狀態] 以交易所逐日快照判定:上市櫃 {n_t:,} 列 · "
+        f"不在當天行情裡(興櫃時期){n_f:,} 列 · 判斷不了(缺快照){n_na:,} 列")
+    if n_na:
+        log(f"  ⚠️ {df.loc[df['listed'].isna(), 'date'].nunique():,} 天缺交易所快照 —— "
+            f"`twdata fetch` 補抓那幾天再 build;在那之前這些列會被保留(寧可多留也不要誤砍)")
 
     for c in ("volume_shares", "turnover_twd", "trades"):
         df[c] = df[c].astype("Int64")
