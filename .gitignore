@@ -1,0 +1,24 @@
+# 資料不進版控 —— 每個人自己跑 `twdata all` 產生,幾百 MB 推上 GitHub 會很痛苦
+data/
+*.parquet
+*.json.gz
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# 編輯器 / 作業系統
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 資料包(twdata package 產生)不要進版控
+*.zip

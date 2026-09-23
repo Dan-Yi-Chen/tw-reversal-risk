@@ -1,0 +1,12 @@
+# 行尾統一 —— 三個人用不同作業系統時,這個檔決定大家拿到的檔案長什麼樣。
+# 沒有它的話,Windows 組員改完 run.sh 存成 CRLF 推上來,
+# Mac 組員執行就會噴 `$'\r': command not found`。
+
+*           text=auto
+*.sh        text eol=lf
+*.ps1       text eol=crlf
+*.py        text eol=lf
+*.md        text eol=lf
+*.parquet   binary
+*.zip       binary
+*.gz        binary

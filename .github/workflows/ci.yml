@@ -1,0 +1,58 @@
+name: CI
+
+# 三個人同時改一個 repo,CI 的用途是「在別人 pull 到壞掉的 main 之前先擋住」。
+# 這裡**不連外部端點** —— 交易所與 FinMind 都是公開免費服務,
+# 不應該因為我們每次 push 就多打一次。資料抓取由本機執行。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: 安裝
+        run: pip install -e ".[dev]"
+
+      - name: 單元測試
+        run: pytest -q
+
+      - name: 規格文件有沒有跟 schema.py 同步
+        # docs/SCHEMA.md 是自動產生的。有人改了 schema.py 卻忘記跑 `twdata schema`
+        # 就會在這裡被擋下來 —— 規格只有一個正本這件事要靠機器維持,靠自律會失守。
+        run: |
+          python -c "
+          import pathlib, sys
+          from twdata.schema import schema_markdown
+          p = pathlib.Path('docs/SCHEMA.md')
+          want = schema_markdown()
+          if not p.exists():
+              sys.exit('docs/SCHEMA.md 不存在,請跑: twdata schema')
+          if p.read_text(encoding='utf-8').strip() != want.strip():
+              sys.exit('docs/SCHEMA.md 與 schema.py 不一致,請跑: twdata schema')
+          print('規格文件同步 ✅')
+          "
+
+      - name: 註冊表完整性
+        # 每個註冊的來源都要真的有 build 函式、而且 schema 有對應的表
+        run: |
+          python -c "
+          from twdata import registry, schema
+          for s in registry.SOURCES:
+              assert callable(s.build), f'{s.name} 的 build 不可呼叫'
+              assert s.table.name in schema.ALL_TABLES, f'{s.name} 的表沒註冊進 ALL_TABLES'
+              assert s.fetch is None or callable(s.fetch), f'{s.name} 的 fetch 不可呼叫'
+          print(f'{len(registry.SOURCES)} 個來源註冊正常 ✅')
+          "
