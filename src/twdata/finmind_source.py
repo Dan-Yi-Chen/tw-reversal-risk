@@ -81,23 +81,28 @@ def _drop_non_common(codes: set[str], log=print) -> set[str]:
 
     所以「不確定」一律保留,寧可多抓幾檔也不要漏掉輸家。
     """
+    # ① 號段規則:**不需要名冊,無條件先做**。
+    #    台股 ETF / ETN 一律 `00` 開頭,普通股不會 —— 所以即使它已下市、名冊查不到,
+    #    也能安全判定。少了這條,被清算下市的 ETF(如 0054)會因為「不在名冊」
+    #    而被當成下市普通股保留下來。
+    #    🔴 這一步必須在「載入名冊」之前:早期版本把它放在後面,結果名冊載不到時
+    #    提早 return,00 規則根本沒執行 —— 本機有資料所以測試過了,
+    #    CI(乾淨機器)才抓到。組員若先跑 fetch-finmind 再跑 universe 也會中。
+    dropped = sorted(c for c in codes if c.startswith("00"))
+    keep = {c for c in codes if not c.startswith("00")}
+
+    # ② 名冊規則:需要名冊。載不到就只做 ①,並且明說。
     try:
         from . import universe
         roster = universe.build_universe(common_only=False)
     except (FileNotFoundError, OSError):
-        log("  ⚠️  沒有名冊快照,無法排除 ETF —— 先跑 `twdata universe`。這次全抓。")
-        return codes
+        log(f"  ⚠️  沒有名冊快照,只能用號段排除 ETF({len(dropped)} 檔);"
+            f"存託憑證等非 00 開頭的非普通股這次排除不到 —— 先跑 `twdata universe` 再重跑。")
+        return keep
     known = dict(zip(roster["code"].astype(str), roster["is_common_stock"].fillna(False)))
-    keep, dropped = set(), []
-    for c in codes:
-        if c.startswith("00"):
-            # 台股 ETF / ETN 一律 `00` 開頭,普通股不會 —— 所以即使它已下市、
-            # 名冊查不到,也能安全判定。少了這條,被清算下市的 ETF(如 0054)
-            # 會因為「不在名冊」而被當成下市普通股保留下來。
-            dropped.append(c)
-        elif known.get(c, True):        # 不在名冊 → 保留(可能是已下市的普通股)
-            keep.add(c)
-        else:
+    for c in sorted(keep):
+        if not known.get(c, True):      # 在名冊且不是普通股 → 排除;不在名冊 → 保留
+            keep.discard(c)
             dropped.append(c)
     if dropped:
         log(f"  [排除] {len(dropped):,} 檔非普通股(例 {sorted(dropped)[:6]})")

@@ -139,8 +139,31 @@ px_survivor = px[px["code"].isin(alive)]
 ```bash
 pytest                    # 單元測試
 twdata build              # 規格驗證會在這裡擋下不合格的表
-twdata doctor             # 八項資料品質檢查
+twdata doctor             # 資料品質檢查
 ```
+
+### 🔴 推之前先在「沒有資料的環境」再跑一次測試
+
+CI 是在一台**全新、沒有任何資料**的機器上跑的。你本機有 `data/`,
+所以某些測試可能**偷偷依賴了你本機的資料**而你不知道 —— 本機過、CI 掛。
+
+把資料夾指到一個空目錄就能在本機重現 CI:
+
+```powershell
+# Windows
+$env:TWDATA_HOME = "$env:TEMP\twdata_empty"; pytest; Remove-Item Env:TWDATA_HOME
+```
+```bash
+# macOS / Linux
+TWDATA_HOME=$(mktemp -d) pytest
+```
+
+兩種都要過(需要資料的測試會自動 skip,那是正常的)。
+
+> 真實案例:ETF 排除規則有一段「名冊載不到就提早 return」,而那個 return
+> 剛好在 `00` 規則前面。本機有名冊所以測試過了,CI 的乾淨機器上 `00` 規則根本沒執行。
+> 更糟的是這不只是測試問題 —— 組員先跑 `fetch-finmind` 再跑 `universe` 的話,
+> ETF 會被安靜地抓進來。
 
 `doctor` 的 **WARN 不是錯誤**,是「你應該知道的限制」。讀訊息再決定要不要處理。
 **FAIL 才是必須修的。** CI 也會跑 pytest 與規格一致性檢查。
@@ -159,7 +182,7 @@ twdata doctor             # 八項資料品質檢查
 
 ## 遇到怪數字時
 
-先讀 [`docs/DATA_HAZARDS.md`](docs/DATA_HAZARDS.md)。裡面十一條坑有很大機率已經涵蓋你看到的現象。
+先讀 [`docs/DATA_HAZARDS.md`](docs/DATA_HAZARDS.md)。裡面十二條坑有很大機率已經涵蓋你看到的現象。
 
 如果 `doctor` 一次噴出成千上萬個問題:**先懷疑檢查寫錯了,不要馬上相信資料壞了**。
 欄名對錯、型別不合、索引沒對齊,都會讓稽核工具產生大量假象。
