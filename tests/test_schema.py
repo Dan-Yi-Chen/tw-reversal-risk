@@ -147,3 +147,33 @@ class TestCodeListCoversBothMarkets:
         codes = finmind_source.code_list(log=lambda *a, **k: None)
         assert set(codes) == {"2330", "2317", "6488", "8421"}, \
             "上櫃代號沒被掃進來 —— 會導致整個上櫃市場拿到不同口徑的成交量"
+
+
+class TestDelistedEtfNotTreatedAsCommonStock:
+    """🔴 已下市的 ETF 不可以混進普通股面板。
+
+    下市代號不在名冊裡,拿不到 CFICode,所以早期版本把合成列的
+    is_common_stock 寫死成 True —— 結果被清算下市的 ETF(0054)進了普通股面板,
+    而且因為它「不在名冊」,任何名冊型的濾網都攔不到它。
+
+    判準:台股 ETF/ETN 一律 `00` 開頭,普通股不會。
+    ⚠️ 這條規則只能用在 `00` 前綴上,**不可以擴大成「不在名冊就排除」** ——
+    那會把 55 檔真正下市的普通股一起殺掉,也就是存活者偏誤。
+    """
+
+    def test_double_zero_prefix_is_etf(self):
+        from twdata import finmind_source
+        codes = {"0050", "0054", "2330", "6806", "9999"}
+        kept = finmind_source._drop_non_common(codes, log=lambda *a, **k: None)
+        assert "0050" not in kept and "0054" not in kept, "00 開頭的 ETF 應該排除"
+        assert "2330" in kept, "普通股不可以被排除"
+        assert "6806" in kept, "已下市的普通股必須保留(否則就是存活者偏誤)"
+
+    def test_panel_has_no_etf(self):
+        from twdata import load_prices
+        try:
+            px = load_prices(adjust=False)
+        except FileNotFoundError:
+            pytest.skip("本機還沒有資料")
+        etf = sorted(c for c in px["code"].unique() if str(c).startswith("00"))
+        assert not etf, f"面板裡還有 ETF: {etf}"

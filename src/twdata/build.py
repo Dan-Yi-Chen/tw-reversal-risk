@@ -161,8 +161,14 @@ def build_all(log=print) -> dict:
         u["is_listed_now"] = True
         gone = sorted(traded - set(u["code"]))
         if gone:
-            u = pd.concat([u, pd.DataFrame({"code": gone, "is_listed_now": False,
-                                            "is_common_stock": True})], ignore_index=True)
+            # 已下市的代號不在名冊裡,拿不到它的 CFICode,只能從代號號段推。
+            # 台股 **ETF / ETN 一律以 `00` 開頭,普通股不會** —— 所以這個推斷是安全的。
+            # 早期版本把這裡寫死 is_common_stock=True,結果被清算下市的 ETF(0054)
+            # 混進普通股面板,而且因為它「不在名冊」所以任何名冊型的濾網都攔不到。
+            u = pd.concat([u, pd.DataFrame({
+                "code": gone, "is_listed_now": False,
+                "is_common_stock": [not c.startswith("00") for c in gone],
+            })], ignore_index=True)
             log(f"  [下市] {len(gone):,} 檔出現在價格裡但不在交易所名冊 —— 標 is_listed_now=False,歷史保留")
         else:
             log("  [下市] 這段期間沒有偵測到下市股(區間太短時本來就會是 0)")

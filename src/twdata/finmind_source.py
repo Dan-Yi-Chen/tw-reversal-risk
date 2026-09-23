@@ -90,7 +90,12 @@ def _drop_non_common(codes: set[str], log=print) -> set[str]:
     known = dict(zip(roster["code"].astype(str), roster["is_common_stock"].fillna(False)))
     keep, dropped = set(), []
     for c in codes:
-        if known.get(c, True):          # 不在名冊 → True → 保留(可能是已下市的普通股)
+        if c.startswith("00"):
+            # 台股 ETF / ETN 一律 `00` 開頭,普通股不會 —— 所以即使它已下市、
+            # 名冊查不到,也能安全判定。少了這條,被清算下市的 ETF(如 0054)
+            # 會因為「不在名冊」而被當成下市普通股保留下來。
+            dropped.append(c)
+        elif known.get(c, True):        # 不在名冊 → 保留(可能是已下市的普通股)
             keep.add(c)
         else:
             dropped.append(c)
