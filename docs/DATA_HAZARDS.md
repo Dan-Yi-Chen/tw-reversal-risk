@@ -225,6 +225,14 @@ raw 層**一列都不刪** —— 要研究興櫃就 `drop_pre_listing=False`,
 本專案只關掉**這一個欄位檢查**,憑證鏈與主機名照驗(`net.SSL_CTX`)。
 🔴 不要改成 `verify=False` —— 那是把整個 TLS 驗證關掉。
 
-**編碼**:ISIN 名冊頁面是 **cp950**(Big5)不是 UTF-8。
-另外 Windows PowerShell 5.1 的 `Get-Content` 預設也用 cp950,
-讀 UTF-8 中文檔會**靜默漏內容**。本專案所有檔案讀寫都明示 `encoding="utf-8"`。
+**編碼**:三個都會咬人,而且症狀都不像編碼問題。
+
+1. ISIN 名冊頁面是 **cp950**(Big5)不是 UTF-8。用 UTF-8 解會炸或變亂碼。
+2. Windows PowerShell 5.1 的 `Get-Content` 預設也用 cp950,讀 UTF-8 中文檔會**靜默漏內容**。
+3. 🔴 **`.ps1` 腳本檔沒有 UTF-8 BOM 的話,PowerShell 5.1 會用 cp950 解碼整個檔案。**
+   中文註解變亂碼事小,亂碼會**吃掉引號字元**,結果是一堆
+   `Missing ')' in function parameter list` 之類的語法錯誤 ——
+   看起來像程式寫錯,其實是編碼。本專案的 `run.ps1` 存成 **UTF-8 with BOM + CRLF**,
+   改它的時候不要用會去掉 BOM 的編輯器存檔。
+
+本專案所有檔案讀寫都明示 `encoding="utf-8"`。

@@ -7,6 +7,27 @@
 
 ---
 
+## 懶人包：一行跑完
+
+裝好 Python 跟 Git 之後,在專案資料夾開終端機貼這一行:
+
+**Windows**
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run.ps1
+```
+
+**Mac / Linux**
+```bash
+bash run.sh
+```
+
+它會自動做完下面第 1~7 步(建環境、安裝、測試、抓資料、檢查),
+中途卡住會告訴你要做什麼。**可以重複執行** —— 中斷了再跑一次就好,抓過的會跳過。
+
+看不懂它在做什麼、或想自己一步步來,就往下看。
+
+---
+
 ## 第 0 步：你需要什麼
 
 - **Python 3.11 或以上**。在終端機打 `python --version` 確認。

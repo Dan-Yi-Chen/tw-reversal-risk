@@ -1,0 +1,117 @@
+﻿<#
+    一鍵執行(Windows)—— 從零到拿到資料。
+
+    用法:在專案資料夾按右鍵「在終端中開啟」,然後貼這一行:
+
+        powershell -ExecutionPolicy Bypass -File .\run.ps1
+
+    想抓不同的期間:
+
+        powershell -ExecutionPolicy Bypass -File .\run.ps1 -From 2019-01-01
+
+    這支腳本可以**重複執行**。中斷了、電腦重開了,再跑一次就好 ——
+    已經抓到的資料會自動跳過,不會重抓。
+#>
+param(
+    [string]$From = "2021-09-01",
+    [string]$To = "today",
+    [switch]$SkipFetch          # 只重建與檢查,不連網抓資料
+)
+
+$ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
+
+function Step($n, $msg) { Write-Host "`n[$n] $msg" -ForegroundColor Cyan }
+function Ok($msg)       { Write-Host "    OK  $msg" -ForegroundColor Green }
+function Warn($msg)     { Write-Host "    !!  $msg" -ForegroundColor Yellow }
+function Die($msg)      { Write-Host "`n[失敗] $msg`n" -ForegroundColor Red; exit 1 }
+
+Write-Host "===============================================================" -ForegroundColor White
+Write-Host " tw-reversal-risk  台股資料下載" -ForegroundColor White
+Write-Host " 期間 $From -> $To" -ForegroundColor White
+Write-Host "===============================================================" -ForegroundColor White
+
+# ---------------------------------------------------------------- 1. Python
+Step 1 "檢查 Python"
+try { $pv = (python --version 2>&1) } catch { Die "找不到 Python。請到 python.org 安裝,安裝時記得勾「Add Python to PATH」。" }
+if ($pv -notmatch "Python 3\.(1[1-9]|[2-9]\d)") {
+    Die "需要 Python 3.11 以上,目前是 $pv。到 python.org 更新。"
+}
+Ok $pv
+
+# ---------------------------------------------------------------- 2. venv
+Step 2 "建立 / 啟用虛擬環境"
+if (-not (Test-Path ".venv")) {
+    python -m venv .venv
+    if (-not $?) { Die "建立虛擬環境失敗。" }
+    Ok "已建立 .venv"
+} else {
+    Ok "已存在 .venv"
+}
+$py = ".\.venv\Scripts\python.exe"
+if (-not (Test-Path $py)) { Die ".venv 看起來壞了。把 .venv 資料夾刪掉再跑一次這支腳本。" }
+
+# ---------------------------------------------------------------- 3. 安裝
+Step 3 "安裝套件"
+& $py -m pip install -q --upgrade pip
+& $py -m pip install -q -e ".[dev]"
+if ($LASTEXITCODE -ne 0) { Die "安裝失敗。把上面的錯誤訊息貼到群組。" }
+Ok "套件安裝完成"
+
+# ---------------------------------------------------------------- 4. 測試
+Step 4 "跑單元測試(確認程式本身沒壞)"
+& $py -m pytest -q
+if ($LASTEXITCODE -ne 0) { Die "測試沒過。先不要抓資料 —— 把錯誤訊息貼到群組。" }
+Ok "測試全過"
+
+# ---------------------------------------------------------------- 5. token
+Step 5 "檢查 FinMind token"
+$env:FINMIND_TOKEN = [Environment]::GetEnvironmentVariable('FINMIND_TOKEN', 'User')
+if ([string]::IsNullOrWhiteSpace($env:FINMIND_TOKEN)) {
+    Warn "沒有設 FINMIND_TOKEN —— 可以跑,但每小時只能抓 300 次(有 token 是 600 次),會慢一倍。"
+    Warn "設定方式:到 finmindtrade.com 免費註冊拿 token,然後在終端機跑"
+    Warn '    setx FINMIND_TOKEN "你的token"'
+    Warn "設完要關掉終端機重開,再跑一次這支腳本。"
+    Write-Host "    要現在就繼續(用匿名額度)嗎? 按 Enter 繼續,或 Ctrl+C 取消" -ForegroundColor Yellow
+    Read-Host | Out-Null
+} else {
+    Ok "token 已設定(長度 $($env:FINMIND_TOKEN.Length))"
+}
+
+# ---------------------------------------------------------------- 6. 抓資料
+$env:PYTHONUTF8 = 1
+if (-not $SkipFetch) {
+    Step 6 "抓資料(這一步要好幾個小時,可以放著去睡)"
+    Write-Host "    中途看到「撞到額度上限,等 61 分鐘」是正常的,它會自己等。" -ForegroundColor DarkGray
+    Write-Host "    不小心關掉也沒關係,重跑這支腳本會從斷點繼續。" -ForegroundColor DarkGray
+    & $py -u -m twdata.cli all --from $From --to $To --wait-quota
+    if ($LASTEXITCODE -gt 1) { Die "抓取中斷。重跑這支腳本會從斷點繼續。" }
+    Ok "抓取完成"
+} else {
+    Step 6 "略過抓取(-SkipFetch)"
+}
+
+# ---------------------------------------------------------------- 7. 整理 + 檢查
+Step 7 "整理成表格並檢查資料品質"
+& $py -u -m twdata.cli build
+if ($LASTEXITCODE -ne 0) { Die "整理失敗。把錯誤訊息貼到群組。" }
+& $py -u -m twdata.cli doctor
+$doctorRc = $LASTEXITCODE
+
+Write-Host "`n===============================================================" -ForegroundColor White
+if ($doctorRc -eq 0) {
+    Write-Host " 完成。資料可以用了。" -ForegroundColor Green
+    Write-Host ""
+    Write-Host " 在 Python 裡這樣讀:" -ForegroundColor White
+    Write-Host "     from twdata import load_prices" -ForegroundColor Gray
+    Write-Host "     px = load_prices('$From', adjust=True, with_margin=True)" -ForegroundColor Gray
+    Write-Host ""
+    Write-Host " 上面如果有黃色的 WARN,那不是錯誤,是「你該知道的限制」。" -ForegroundColor DarkGray
+    Write-Host " 每一條的訊息都寫了它是什麼意思,開始分析前讀一下。" -ForegroundColor DarkGray
+    Write-Host " 詳細說明:docs\DATA_HAZARDS.md" -ForegroundColor DarkGray
+} else {
+    Write-Host " 資料檢查有 FAIL —— 先不要拿去分析。" -ForegroundColor Red
+    Write-Host " 把上面紅色那幾行貼到群組。" -ForegroundColor Red
+}
+Write-Host "===============================================================`n" -ForegroundColor White
+exit $doctorRc

@@ -231,6 +231,106 @@ def check_source_mixing(px: pd.DataFrame) -> dict:
               px.groupby(["market", "source"]).size().rename("列數").reset_index())
 
 
+def check_dtypes() -> dict:
+    """每張 tidy 表的欄位型別要跟 `schema.py` 的規格一致。
+
+    為什麼要查:型別跑掉通常不會報錯,只會讓行為安靜地變。
+    最典型的是 `code` 從字串變成整數 —— `"0050"` 變成 `50`,
+    之後所有 join 都對不上,而且錯的是「找不到資料」不是「丟例外」。
+    另一個是 `volume_shares` 從 Int64 變成 float64,大數值會開始掉精度。
+    """
+    from . import schema
+    from .load import load_table
+    rows = []
+    for name, table in schema.ALL_TABLES.items():
+        df = load_table(name) if name != "prices" else None
+        if name == "prices":
+            from .load import load_prices
+            try:
+                df = load_prices(adjust=False, common_only=False, drop_pre_listing=False).head(1000)
+            except FileNotFoundError:
+                continue
+        if df is None or df.empty:
+            continue
+        for col in table.columns:
+            if col.name not in df.columns:
+                if col.required:
+                    rows.append({"表": name, "欄位": col.name, "規格": col.dtype, "實際": "(缺欄)"})
+                continue
+            actual = str(df[col.name].dtype)
+            if col.dtype and actual != col.dtype:
+                rows.append({"表": name, "欄位": col.name, "規格": col.dtype, "實際": actual})
+    if rows:
+        bad = pd.DataFrame(rows)
+        return _r("欄位型別", FAIL,
+                  f"{len(rows)} 個欄位的型別與 schema.py 不符 —— 型別跑掉通常不報錯,"
+                  f"只會讓 join 安靜地對不上(例如 code 變成整數後 '0050' → 50)。", bad)
+    return _r("欄位型別", OK, f"{len(schema.ALL_TABLES)} 張表的欄位型別都符合 schema.py")
+
+
+def check_missing_values(px: pd.DataFrame) -> dict:
+    """缺失值比例。**關鍵欄位不允許缺,價格欄位可以少量缺。**
+
+    ⚠️ 這裡刻意分兩級,因為「缺值」在這份資料裡有兩種完全不同的意義:
+      · `date`/`code`/`source` 缺 = 資料壞了,一定是程式錯
+      · `open`/`close` 缺 = 那天只有零股成交,沒有整股價 —— 這是**正確的**表示法,
+        總比填一個 0 進去好(填 0 會算出 −100% 報酬)
+    """
+    key_cols = ["date", "code", "source"]
+    price_cols = ["open", "high", "low", "close"]
+    vol_cols = ["volume_shares", "turnover_twd"]
+    rows = []
+    for c in key_cols + price_cols + vol_cols:
+        if c in px.columns:
+            rate = float(px[c].isna().mean())
+            rows.append({"欄位": c, "缺失率": rate, "缺失列數": int(px[c].isna().sum())})
+    rep = pd.DataFrame(rows)
+    rep["缺失率"] = rep["缺失率"].map(lambda v: f"{100*v:.3f}%")
+
+    bad_key = [r for r in rows if r["欄位"] in key_cols and r["缺失列數"] > 0]
+    if bad_key:
+        return _r("缺失值", FAIL,
+                  f"關鍵欄位有缺值:{', '.join(r['欄位'] for r in bad_key)} —— "
+                  f"這些欄位缺值代表資料層有 bug,不是市場現象。", rep)
+    bad_px = [r for r in rows if r["欄位"] in price_cols and r["缺失列數"] / max(len(px), 1) > 0.05]
+    if bad_px:
+        return _r("缺失值", WARN,
+                  f"價格欄位缺失率超過 5%:{', '.join(r['欄位'] for r in bad_px)} —— "
+                  f"少量缺失是正常的(只有零股成交的日子沒有整股價),但這個比例偏高。", rep)
+    px_rate = max((r["缺失列數"] for r in rows if r["欄位"] in price_cols), default=0) / max(len(px), 1)
+    return _r("缺失值", OK,
+              f"關鍵欄位零缺失;價格欄位最高缺失率 {100*px_rate:.3f}%"
+              f"(只有零股成交的日子,**留空是正確的** —— 填 0 會算出 −100% 報酬)", rep)
+
+
+def check_units(px: pd.DataFrame, mg: pd.DataFrame | None) -> dict:
+    """單位的量級抽查 —— 補在不變量檢查之外的第二道。
+
+    不變量檢查(成交均價落在高低價內)能抓出成交量/金額**互相矛盾**,
+    但如果兩欄一起錯了 1000 倍它就抓不到。這裡直接看**絕對量級**是否合理。
+    """
+    notes, bad = [], False
+    if "volume_shares" in px.columns:
+        med = float(px["volume_shares"].dropna().median())
+        # 台股整股一張 = 1000 股。全市場日成交量中位數落在數萬到數十萬股是合理的;
+        # 若中位數只有幾百,多半是被當成「張」存了。
+        ok = 5_000 <= med <= 5_000_000
+        notes.append(f"成交量中位數 {med:,.0f} 股 {'✓' if ok else '✗ 疑似單位是張不是股'}")
+        bad |= not ok
+    if "close" in px.columns:
+        med = float(px["close"].dropna().median())
+        ok = 1 <= med <= 2000
+        notes.append(f"收盤價中位數 {med:,.2f} 元 {'✓' if ok else '✗'}")
+        bad |= not ok
+    if mg is not None and not mg.empty and "margin_util" in mg.columns:
+        u = mg["margin_util"].dropna()
+        ok = bool(len(u)) and float(u.quantile(0.99)) <= 1.5
+        notes.append(f"融資使用率 p99 {float(u.quantile(0.99)):.3f} {'✓' if ok else '✗ 應 ≤1'}")
+        bad |= not ok
+    msg = " · ".join(notes) if notes else "沒有可檢查的欄位"
+    return _r("單位量級", FAIL if bad else OK, msg)
+
+
 def check_freshness(px: pd.DataFrame) -> dict:
     """新鮮度看**資料真正的最後一天**,不是看檔案的修改時間。
 
@@ -272,9 +372,13 @@ def doctor(log=print) -> int:
     px = load_prices(adjust=False)
     uni = load_table("universe")
     ev = load_table("corp_actions")
+    mg = load_table("margin")
 
     results = [
         check_coverage(px, uni),
+        check_dtypes(),
+        check_missing_values(px),
+        check_units(px, mg),
         check_unit_consistency(px),
         check_ohlc_sanity(px),
         check_duplicate_keys(px),

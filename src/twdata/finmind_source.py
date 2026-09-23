@@ -65,6 +65,40 @@ def _is_rate_limit(e: Exception) -> bool:
     return any(h.lower() in s.lower() for h in _RATE_HINTS)
 
 
+def _drop_non_common(codes: set[str], log=print) -> set[str]:
+    """排除 ETF / 存託憑證 / 受益證券,只留普通股(含創新板)。
+
+    🔴 **判斷規則有一個非對稱性,弄反會出大事:**
+
+        在名冊裡 + 不是普通股(CFI 非 ES*)  → 排除(ETF、TDR、受益證券)
+        在名冊裡 + 是普通股                → 保留
+        **不在名冊裡                       → 保留**
+
+    最後一條是關鍵。名冊是**當下**的在市清單,**已下市的公司不在裡面**。
+    如果把「不在名冊」當成排除條件,就會把所有下市公司一起殺掉 ——
+    那正是存活者偏誤,而且是這個專案最不能犯的錯(我們研究的是下行風險,
+    下市公司就是下行風險實現的極端樣本)。
+
+    所以「不確定」一律保留,寧可多抓幾檔也不要漏掉輸家。
+    """
+    try:
+        from . import universe
+        roster = universe.build_universe(common_only=False)
+    except (FileNotFoundError, OSError):
+        log("  ⚠️  沒有名冊快照,無法排除 ETF —— 先跑 `twdata universe`。這次全抓。")
+        return codes
+    known = dict(zip(roster["code"].astype(str), roster["is_common_stock"].fillna(False)))
+    keep, dropped = set(), []
+    for c in codes:
+        if known.get(c, True):          # 不在名冊 → True → 保留(可能是已下市的普通股)
+            keep.add(c)
+        else:
+            dropped.append(c)
+    if dropped:
+        log(f"  [排除] {len(dropped):,} 檔非普通股(例 {sorted(dropped)[:6]})")
+    return keep
+
+
 def code_list(log=print) -> list[str]:
     """要抓哪些代號 —— 優先用逐日快照(含已下市),退路是今天的名冊(有偏誤)。
 
@@ -81,8 +115,11 @@ def code_list(log=print) -> list[str]:
             for r in load_gz_json(p)["rows"]:
                 codes.add(str(r["code"]).strip())
     if codes:
-        log(f"  [清單] 取自 {n_files:,} 份逐日快照(上市+上櫃)→ {len(codes):,} 檔"
-            f"(含當時在市、現已下市者)")
+        n0 = len(codes)
+        codes = _drop_non_common(codes, log=log)
+        log(f"  [清單] 取自 {n_files:,} 份逐日快照(上市+上櫃)→ {n0:,} 檔 "
+            f"→ 排除 ETF/存託憑證等 {n0 - len(codes):,} 檔 → **{len(codes):,} 檔**"
+            f"(含當時在市、現已下市的普通股)")
         return sorted(codes)
     log("  ⚠️  沒有逐日快照,退用 FinMind taiwan_stock_info —— **那是今天的清單,有存活者偏誤**。"
         "建議先跑 `twdata fetch` 產生快照。")
