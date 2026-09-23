@@ -179,7 +179,7 @@ src/twdata/          共用 · 資料層(已完成)          → 改動走 PR
 src/twrisk/          共用 · 特徵與模型(專題主體)     → 改動走 PR
 notebooks/danny/     個人 · 各自的探索               → 直接推 main
 notebooks/linda/     個人
-notebooks/(第三人)/  個人
+notebooks/brian/     個人
 ```
 
 判斷規則只有一條:**會被別人 import 的程式放共用區、走 PR;只有你自己跑的放個人區、直接推。**
