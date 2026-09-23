@@ -147,6 +147,15 @@ def build_prices(log=print) -> pd.DataFrame:
 
 def build_all(log=print) -> dict:
     C.ensure_dirs()
+    has_raw = any(C.RAW_TWSE.rglob("*.json.gz")) or any((C.RAW / "finmind_price").glob("*.json.gz"))
+    if not has_raw and any(C.TIDY.glob("prices_*.parquet")):
+        # 組員用 `twdata import-data` 匯入的是**已經整理好的** tidy/,沒有 raw/ ——
+        # 這不是錯誤,是正常的分工:只有資料負責人需要 build。
+        # 早期版本這裡會直接丟 RuntimeError,導致 run.ps1 對每個匯入資料的組員都顯示「整理失敗」。
+        log("  [略過] 這台電腦沒有 raw/ 原始資料,但已經有整理好的 tidy/ ——")
+        log("         看起來你是用 `twdata import-data` 匯入的,**不需要 build**,資料可以直接用。")
+        log("         (只有負責抓資料的人需要 build)")
+        return {"skipped": True}
     log("[build] 價格…")
     px = build_prices(log=log)
 

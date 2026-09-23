@@ -19,3 +19,6 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# 資料包(twdata package 產生)不要進版控
+*.zip

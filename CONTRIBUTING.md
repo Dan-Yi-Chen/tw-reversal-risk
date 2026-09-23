@@ -170,13 +170,72 @@ TWDATA_HOME=$(mktemp -d) pytest
 
 ---
 
-## Git
+## 三個人怎麼分工
 
-* 直接推 `main` 就好(三個人的小專案,不需要 PR 流程),但**推之前先 `pytest`**。
+### 資料夾:共用區 vs 個人區
+
+```
+src/twdata/          共用 · 資料層(已完成)          → 改動走 PR
+src/twrisk/          共用 · 特徵與模型(專題主體)     → 改動走 PR
+notebooks/danny/     個人 · 各自的探索               → 直接推 main
+notebooks/linda/     個人
+notebooks/(第三人)/  個人
+```
+
+判斷規則只有一條:**會被別人 import 的程式放共用區、走 PR;只有你自己跑的放個人區、直接推。**
+個人區各寫各的,永遠不會衝突。不要去改別人資料夾裡的檔案。
+
+### 資料:一個人抓,大家共用同一份
+
+**只有負責資料的人跑 `twdata all`。** 其他人匯入他打包的資料:
+
+```bash
+twdata import-data twdata_tidy_2026-09-22.zip
+twdata fingerprint          # 印出指紋,三個人要一樣
+```
+
+為什麼不各抓各的:抓取時間或網路狀況不同,資料會有微小差異。到時候 A 的模型 AUC 0.68、
+B 的 0.66,**你們分不清是模型差異還是資料差異**。
+所以任何「結果對不起來」的討論,**第一步都是先比指紋**。
+
+資料要更新時,由負責的人重抓 → `twdata package` → 丟雲端 → 其他人重新匯入。
+
+### 改共用區:分支 + Pull Request
+
+```bash
+git switch main && git pull              # 開工前:先拿最新的正本
+git switch -c feature/融資使用率         # 開分支,名字描述你在做什麼
+# ... 改程式 ...
+pytest                                   # 本機測試
+git add src/twrisk/features/margin.py
+git commit -m "feat: 融資使用率特徵 —— 已做 point-in-time,只用前一日融資"
+git push -u origin feature/融資使用率
+```
+
+然後到 GitHub 網頁按 **Compare & pull request**,會自動跳出一份檢查清單(改了什麼、跑過哪些測試),
+填完後指定**另一位組員**審查。對方看過按 **Merge**,你的改動就進正本了。
+
+> **為什麼要多一個人看:** 資料錯誤最危險的形式不是壞掉,是看起來沒壞。
+> 這個專案在資料層就抓到過 5 個「數字完全正常、不會報錯、但會讓結論錯掉」的問題 ——
+> 一個人自己寫自己測很難發現,第二雙眼睛是最便宜的防線。
+
+### 改個人區:直接推
+
+```bash
+git add notebooks/你的名字/
+git commit -m "探索:季線以上股票的波動分佈"
+git pull --rebase && git push
+```
+
+### 其他
+
 * commit 訊息寫**為什麼**,不是寫「修改檔案」。
   好例子:`fix: 下市偵測誤把 ETF 當成下市股 —— 名冊只存普通股但價格層濾四位數代號`
-* **不要 commit `data/`**(已 gitignore)、**不要 commit token**。
+* **不要 commit `data/`、`*.zip`、token**(前兩個已 gitignore,token 要靠自己)。
 * 動到 `schema.py` 記得跑 `twdata schema`。
+* 免費的 private repo **沒辦法強制**一定要走 PR,只能靠大家自律。
+  申請 [GitHub Student Developer Pack](https://education.github.com/pack)(學生免費)可以拿到 GitHub Pro,
+  就能在 Settings → Branches 把 `main` 鎖住,強制所有改動都要經過 PR。
 
 ---
 

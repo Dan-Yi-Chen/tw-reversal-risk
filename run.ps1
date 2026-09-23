@@ -5,7 +5,11 @@
 
         powershell -ExecutionPolicy Bypass -File .\run.ps1
 
-    想抓不同的期間:
+    🟢 **組員用這個**(匯入共用資料,10 分鐘搞定,不用抓好幾小時):
+
+        powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\路徑\twdata_tidy_2026-09-22.zip
+
+    負責抓資料的人,想抓不同的期間:
 
         powershell -ExecutionPolicy Bypass -File .\run.ps1 -From 2019-01-01
 
@@ -15,7 +19,8 @@
 param(
     [string]$From = "2021-09-01",
     [string]$To = "today",
-    [switch]$SkipFetch          # 只重建與檢查,不連網抓資料
+    [switch]$SkipFetch,         # 只重建與檢查,不連網抓資料
+    [string]$Import = ""        # 匯入組員分享的資料包(zip),不抓資料
 )
 
 $ErrorActionPreference = "Stop"
@@ -67,7 +72,9 @@ Ok "測試全過"
 # ---------------------------------------------------------------- 5. token
 Step 5 "檢查 FinMind token"
 $env:FINMIND_TOKEN = [Environment]::GetEnvironmentVariable('FINMIND_TOKEN', 'User')
-if ([string]::IsNullOrWhiteSpace($env:FINMIND_TOKEN)) {
+if ($Import) {
+    Ok "匯入模式不需要 token,略過"
+} elseif ([string]::IsNullOrWhiteSpace($env:FINMIND_TOKEN)) {
     Warn "沒有設 FINMIND_TOKEN —— 可以跑,但每小時只能抓 300 次(有 token 是 600 次),會慢一倍。"
     Warn "設定方式:到 finmindtrade.com 免費註冊拿 token,然後在終端機跑"
     Warn '    setx FINMIND_TOKEN "你的token"'
@@ -80,7 +87,13 @@ if ([string]::IsNullOrWhiteSpace($env:FINMIND_TOKEN)) {
 
 # ---------------------------------------------------------------- 6. 抓資料
 $env:PYTHONUTF8 = 1
-if (-not $SkipFetch) {
+if ($Import) {
+    Step 6 "匯入共用資料"
+    if (-not (Test-Path $Import)) { Die "找不到 $Import。確認路徑有沒有打錯(可以把 zip 檔直接拖進終端機視窗,路徑會自動貼上)。" }
+    & $py -u -m twdata.cli import-data $Import --force
+    if ($LASTEXITCODE -ne 0) { Die "匯入失敗。檔案可能下載不完整,請重新下載。" }
+    Ok "匯入完成"
+} elseif (-not $SkipFetch) {
     Step 6 "抓資料(這一步要好幾個小時,可以放著去睡)"
     Write-Host "    中途看到「撞到額度上限,等 61 分鐘」是正常的,它會自己等。" -ForegroundColor DarkGray
     Write-Host "    不小心關掉也沒關係,重跑這支腳本會從斷點繼續。" -ForegroundColor DarkGray
@@ -92,11 +105,16 @@ if (-not $SkipFetch) {
 }
 
 # ---------------------------------------------------------------- 7. 整理 + 檢查
-Step 7 "整理成表格並檢查資料品質"
-& $py -u -m twdata.cli build
-if ($LASTEXITCODE -ne 0) { Die "整理失敗。把錯誤訊息貼到群組。" }
+if ($Import) {
+    Step 7 "檢查資料品質(匯入的資料已經整理好,不需要重建)"
+} else {
+    Step 7 "整理成表格並檢查資料品質"
+    & $py -u -m twdata.cli build
+    if ($LASTEXITCODE -ne 0) { Die "整理失敗。把錯誤訊息貼到群組。" }
+}
 & $py -u -m twdata.cli doctor
 $doctorRc = $LASTEXITCODE
+& $py -u -m twdata.cli fingerprint
 
 Write-Host "`n===============================================================" -ForegroundColor White
 if ($doctorRc -eq 0) {

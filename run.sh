@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # 一鍵執行(macOS / Linux)—— 從零到拿到資料。
 #
+#   🟢 組員用這個(匯入共用資料,10 分鐘搞定,不用抓好幾小時):
+#   IMPORT=~/Downloads/twdata_tidy_2026-09-22.zip bash run.sh
+#
+#   負責抓資料的人:
 #   bash run.sh                      # 預設抓 2021-09-01 起
 #   bash run.sh 2019-01-01           # 指定起始日
 #   SKIP_FETCH=1 bash run.sh         # 只重建與檢查,不連網
@@ -49,7 +53,9 @@ step 4 "跑單元測試(確認程式本身沒壞)"
 ok "測試全過"
 
 step 5 "檢查 FinMind token"
-if [ -z "${FINMIND_TOKEN:-}" ]; then
+if [ -n "${IMPORT:-}" ]; then
+  ok "匯入模式不需要 token,略過"
+elif [ -z "${FINMIND_TOKEN:-}" ]; then
   warn "沒有設 FINMIND_TOKEN —— 可以跑,但每小時只能抓 300 次(有 token 是 600 次),會慢一倍。"
   warn "設定方式:到 finmindtrade.com 免費註冊拿 token,然後"
   warn "    echo 'export FINMIND_TOKEN=\"你的token\"' >> ~/.zshrc && source ~/.zshrc"
@@ -60,7 +66,12 @@ else
 fi
 
 export PYTHONUTF8=1
-if [ -z "${SKIP_FETCH:-}" ]; then
+if [ -n "${IMPORT:-}" ]; then
+  step 6 "匯入共用資料"
+  [ -f "$IMPORT" ] || die "找不到 $IMPORT。確認路徑有沒有打錯(可以把 zip 檔拖進終端機視窗)。"
+  "$PY" -u -m twdata.cli import-data "$IMPORT" --force || die "匯入失敗。檔案可能下載不完整,請重新下載。"
+  ok "匯入完成"
+elif [ -z "${SKIP_FETCH:-}" ]; then
   step 6 "抓資料(這一步要好幾個小時,可以放著去睡)"
   echo "    中途看到「撞到額度上限,等 61 分鐘」是正常的,它會自己等。"
   echo "    不小心關掉也沒關係,重跑這支腳本會從斷點繼續。"
@@ -72,10 +83,15 @@ else
   step 6 "略過抓取(SKIP_FETCH=1)"
 fi
 
-step 7 "整理成表格並檢查資料品質"
-"$PY" -u -m twdata.cli build || die "整理失敗。把錯誤訊息貼到群組。"
+if [ -n "${IMPORT:-}" ]; then
+  step 7 "檢查資料品質(匯入的資料已經整理好,不需要重建)"
+else
+  step 7 "整理成表格並檢查資料品質"
+  "$PY" -u -m twdata.cli build || die "整理失敗。把錯誤訊息貼到群組。"
+fi
 "$PY" -u -m twdata.cli doctor
 DOCTOR_RC=$?
+"$PY" -u -m twdata.cli fingerprint
 
 echo ""
 echo "==============================================================="

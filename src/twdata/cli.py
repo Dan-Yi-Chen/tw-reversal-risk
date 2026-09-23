@@ -35,8 +35,14 @@ def main(argv=None) -> int:
 
     for name, helptext in [("universe", "抓名冊"), ("build", "raw → tidy"), ("doctor", "品質檢查"),
                            ("schema", "重新產生 docs/SCHEMA.md(改過 schema.py 之後要跑)"),
-                           ("sources", "列出所有已註冊的資料來源")]:
+                           ("sources", "列出所有已註冊的資料來源"),
+                           ("fingerprint", "印出本機資料的指紋(三個人要一樣)")]:
         sub.add_parser(name, help=helptext)
+    p = sub.add_parser("package", help="把 data/tidy/ 打包成 zip 分享給組員")
+    p.add_argument("--out", help="輸出路徑(預設放在 repo 的上一層資料夾)")
+    p = sub.add_parser("import-data", help="匯入組員分享的資料包")
+    p.add_argument("zip", help="twdata package 產生的 zip 檔")
+    p.add_argument("--force", action="store_true", help="本機已有資料時覆蓋")
     for name, helptext in [("fetch", "抓逐日行情(證交所直連,備援/交叉驗證)"),
                            ("fetch-finmind", "抓日行情(FinMind,主要來源)"),
                            ("margin", "抓融資融券(FinMind)"),
@@ -114,6 +120,22 @@ def main(argv=None) -> int:
             for f in s["failed"][:10]:
                 print(f"     {f['date']} {f['market']}: {f['error'][:100]}")
         return len(s["failed"])
+
+    if args.cmd in ("package", "import-data", "fingerprint"):
+        from pathlib import Path
+        from . import share
+        if args.cmd == "package":
+            share.package(Path(args.out) if args.out else None)
+        elif args.cmd == "import-data":
+            share.import_package(Path(args.zip), force=args.force)
+        else:
+            sig = share.signatures()
+            px = {k: v for k, v in sig.items() if k.startswith("prices_")}
+            last = max((v.get("last", "") for v in px.values()), default="?")
+            rows = sum(v["rows"] for v in px.values())
+            print(f"\n  指紋 {share.fingerprint()}   (資料最後一天 {last} · 價格 {rows:,} 列)")
+            print("  三個人的指紋要一樣,才代表手上是同一份資料。\n")
+        return 0
 
     if args.cmd == "schema":
         from pathlib import Path
