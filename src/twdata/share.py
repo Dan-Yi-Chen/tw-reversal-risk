@@ -137,6 +137,9 @@ def import_package(zip_path: Path, *, force: bool = False, log=print) -> str:
             f"  1. 程式版本比打包的人舊 → 先 `git pull` 更新程式,再匯入一次\n"
             f"  2. 檔案下載不完整 → 重新下載")
     log(f"  已匯入 {zip_path.name} → {C.TIDY}")
-    span = (f"{manifest['data_first_date']} ~ " if "data_first_date" in manifest else "最後一天 ")
-    log(f"  資料 {span}{manifest['data_last_date']} · 指紋 {got} ✅(與打包時一致)")
+    if "data_first_date" in manifest:
+        span = f"資料 {manifest['data_first_date']} ~ {manifest['data_last_date']}"
+    else:                                    # 舊版打包的沒有起始日
+        span = f"資料最後一天 {manifest['data_last_date']}"
+    log(f"  {span} · 指紋 {got} ✅(與打包時一致)")
     return got
