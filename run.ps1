@@ -7,7 +7,7 @@
 
     🟢 **組員用這個**(匯入共用資料,10 分鐘搞定,不用抓好幾小時):
 
-        powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\路徑\twdata_tidy_2026-09-22.zip
+        powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\路徑\twdata_tidy_2019-01-02_2026-09-22_cf229ef3fdfb.zip
 
     負責抓資料的人,想抓不同的期間:
 
@@ -91,7 +91,7 @@ if ($Import) {
     Step 6 "匯入共用資料"
     if (-not (Test-Path $Import)) { Die "找不到 $Import。確認路徑有沒有打錯(可以把 zip 檔直接拖進終端機視窗,路徑會自動貼上)。" }
     & $py -u -m twdata.cli import-data $Import --force
-    if ($LASTEXITCODE -ne 0) { Die "匯入失敗。檔案可能下載不完整,請重新下載。" }
+    if ($LASTEXITCODE -ne 0) { Die "匯入失敗,看上面的錯誤訊息。常見兩種:程式比資料舊(先 git pull 再跑一次)、檔案下載不完整(重新下載)。" }
     Ok "匯入完成"
 } elseif (-not $SkipFetch) {
     Step 6 "抓資料(這一步要好幾個小時,可以放著去睡)"

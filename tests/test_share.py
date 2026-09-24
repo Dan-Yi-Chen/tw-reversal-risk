@@ -70,10 +70,54 @@ def test_package_import_round_trip(tidy, tmp_path, monkeypatch):
     assert got == fp
 
 
+def test_default_name_has_range_and_fingerprint(tidy):
+    """預設檔名 = 起訖日 + 指紋,組員看檔名就能對指紋。"""
+    sig = share.signatures()
+    fp = share.fingerprint()
+    assert share.default_name(sig, fp) == f"twdata_tidy_2026-09-14_2026-09-15_{fp}.zip"
+
+
+def test_package_never_overwrites_different_data(tidy, tmp_path, monkeypatch):
+    """🔴 最後一天一樣、內容不一樣的兩份資料,預設檔名不可以相同。
+
+    早期版本檔名只帶最後一天:2019 回補後的新資料包跟舊的五年版同名,
+    新的直接蓋掉舊的,組員手上兩個同名檔案內容卻不同。
+    """
+    monkeypatch.setattr(C, "REPO_ROOT", tmp_path / "repo")          # 預設輸出在 repo 的上一層
+    quiet = lambda *a, **k: None                                      # noqa: E731
+    a = share.package(log=quiet)
+    _write_tidy(tidy, close_2330=2385.5)                              # 同樣的日期範圍,改一格
+    b = share.package(log=quiet)
+    assert a != b and a.exists() and b.exists()
+    assert a.parent == b.parent == tmp_path
+
+
 def test_import_refuses_to_overwrite_without_force(tidy, tmp_path):
     z = share.package(tmp_path / "pkg.zip", log=lambda *a, **k: None)
     with pytest.raises(FileExistsError):
         share.import_package(z, log=lambda *a, **k: None)      # tidy 已經有資料
+
+
+def test_fingerprint_mismatch_names_old_code_as_a_cause(tidy, tmp_path, monkeypatch):
+    """指紋不符時,錯誤訊息要講「程式太舊」這個成因,不能只叫人重新下載。
+
+    指紋的算法跟著程式走:資料包用新程式打包、組員還沒 git pull 的話,
+    檔案完好但指紋就是對不上 —— 只說「重新下載」會讓人白忙。
+    """
+    import json
+    z = share.package(tmp_path / "pkg.zip", log=lambda *a, **k: None)
+    bad = tmp_path / "bad.zip"
+    with zipfile.ZipFile(z) as src, zipfile.ZipFile(bad, "w") as dst:
+        for name in src.namelist():
+            data = src.read(name)
+            if name == share.MANIFEST:
+                m = json.loads(data.decode("utf-8"))
+                m["fingerprint"] = "000000000000"                 # 模擬「用不同版本的程式打包」
+                data = json.dumps(m).encode("utf-8")
+            dst.writestr(name, data)
+    monkeypatch.setattr(C, "TIDY", tmp_path / "teammate" / "tidy")
+    with pytest.raises(RuntimeError, match="git pull"):
+        share.import_package(bad, log=lambda *a, **k: None)
 
 
 def test_import_rejects_foreign_zip(tidy, tmp_path):
