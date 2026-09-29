@@ -11,7 +11,7 @@
 |---|---|---|---|
 | `date` | datetime64[ns] | — | 交易日 |
 | `code` | object | — | 證券代號(四位數字字串,**只有代號**) |
-| `market`(選填) | object | — | TWSE / TPEX |
+| `market`(選填) | object | — | TWSE / TPEX。**當天**掛牌的市場 —— 上櫃轉上市的股票轉板前是 TPEX |
 | `open` | float64 | 元 | 開盤價(未還原) |
 | `high` | float64 | 元 | 最高價(未還原) |
 | `low` | float64 | 元 | 最低價(未還原) |
@@ -20,6 +20,7 @@
 | `turnover_twd` | Int64 | 元 | 成交金額 |
 | `trades`(選填) | Int64 | 筆 | 成交筆數 |
 | `source` | object | — | finmind / twse。⚠️ 混用來源時成交量口徑會不同 |
+| `listed` | boolean | — | 當天是否在交易所的收盤行情裡(= 當天上市櫃)。False = 興櫃時期;<NA> = 那天缺交易所快照、判斷不了。load_prices 預設只留 True 與 <NA> |
 
 ### `universe` — 證券名冊與生命週期。判斷下市**必須**對照完整名冊(含 ETF/存託憑證),否則會誤判
 
@@ -30,7 +31,7 @@
 | `code` | object | — | 證券代號 |
 | `name`(選填) | object | — | 證券名稱(只在這裡,不要混進 prices) |
 | `isin`(選填) | object | — | 國際證券辨識號碼 |
-| `listing_date`(選填) | datetime64[ns] | — | 上市日。⚠️ 轉板股票會早於此日就有成交 |
+| `listing_date`(選填) | datetime64[ns] | — | **目前這個掛牌**的上市(櫃)日。🔴 上櫃轉上市、創新板轉板、換發新股後會變成新日期 —— **不能拿來判斷某天有沒有上市**,那個看 prices.listed |
 | `market`(選填) | object | — | TWSE / TPEX |
 | `board`(選填) | object | — | 分段(股票 / 創新板 / ETF / 臺灣存託憑證…) |
 | `industry`(選填) | object | — | 產業別 |

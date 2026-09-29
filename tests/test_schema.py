@@ -21,6 +21,7 @@ class TestValidate:
             "turnover_twd": pd.array([36376152215, 4600000000], dtype="Int64"),
             "trades": pd.array([84331, 12000], dtype="Int64"),
             "source": ["finmind", "finmind"],
+            "listed": pd.array([True, True], dtype="boolean"),
         })
 
     def test_good_frame_passes(self):

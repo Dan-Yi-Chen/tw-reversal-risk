@@ -43,6 +43,12 @@ def _table_signature(p: Path) -> dict:
     num = df.select_dtypes("number")
     # 數值加總:任何一格不一樣都會讓它變 —— 比列數敏感得多
     sig["sum"] = {c: round(float(num[c].sum(skipna=True)), 2) for c in sorted(num.columns)}
+    # 可空布林欄(例如 prices.listed)決定 load_prices 會留哪些列 —— 同樣的價格、不同的旗標,
+    # 讀出來就是不同的資料,指紋必須分得出來。只在有這種欄時才加這個鍵,舊資料的指紋不變。
+    flags = {c: [int(df[c].eq(True).sum()), int(df[c].eq(False).sum())]
+             for c in sorted(df.columns) if str(df[c].dtype) == "boolean"}
+    if flags:
+        sig["flags"] = flags
     return sig
 
 
