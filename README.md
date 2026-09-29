@@ -11,6 +11,8 @@
 > 🆕 **第一次用這個專案？** 直接看 [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) ——
 > 從安裝到拿到資料的逐步流程，每一步都寫了「該看到什麼」。下面是給熟手的速查。
 
+> 📋 **題目定義、分工與時程**：[`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md)（全組共用的正本）。
+
 ## 三行開始
 
 ```bash
