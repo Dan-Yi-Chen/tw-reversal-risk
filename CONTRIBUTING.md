@@ -32,7 +32,10 @@ setx FINMIND_TOKEN "你的token"   # 設完要重開終端機
 | 路徑 | 誰寫 | 可不可以砍 |
 |---|---|---|
 | `data/raw/` | 只有 `fetch` 系列 | ❌ **不要砍** —— 重抓要好幾小時 |
-| `data/tidy/` | 只有 `build` | ✅ 隨時可砍,`twdata build` 重生 |
+| `data/tidy/` | 只有 `build` 與 `import-data` | ✅ 隨時可砍,`twdata build` 重生(匯入的人重新匯入) |
+| `data/tidy_backup_<時間>/` | `import-data` 換資料時,原本的 `data/tidy/` 整個搬到這裡 | ✅ 確認新資料沒問題就可以砍 |
+
+自己的檔案不要存在 `data/tidy/` —— 匯入資料包時它會跟著舊資料一起搬到備份資料夾。
 
 **任何清洗邏輯都寫在 `build`,不要回頭改 `raw`。**
 raw 是「當時交易所給我們什麼」的歷史紀錄,改了就失去對照基準。
@@ -190,9 +193,12 @@ notebooks/brian/     個人
 **只有負責資料的人跑 `twdata all`。** 其他人匯入他打包的資料:
 
 ```bash
-twdata import-data twdata_tidy_2019-01-02_2026-09-22_cf229ef3fdfb.zip
-twdata fingerprint          # 印出指紋:要跟檔名最後那串一樣,三個人也要一樣
+twdata import-data twdata_tidy_2019-01-02_2026-09-22.zip
+twdata fingerprint          # 印出指紋:這份是 cf229ef3fdfb,三個人要一樣
 ```
+
+之後新打包的資料包檔名會帶指紋(`twdata_tidy_起始日_結束日_指紋.zip`),匯入後印出的指紋要跟檔名最後那串一樣。
+匯入是先在暫存資料夾核對,通過才換掉 `data/tidy/`;指紋不符時訊息會逐表講哪裡不一樣、該 `git pull` 還是重新下載。
 
 為什麼不各抓各的:抓取時間或網路狀況不同,資料會有微小差異。到時候 A 的模型 AUC 0.68、
 B 的 0.66,**你們分不清是模型差異還是資料差異**。

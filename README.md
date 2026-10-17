@@ -86,7 +86,7 @@ data/
 | `twdata sources` | 列出所有已註冊的資料來源與執行順序 |
 | `twdata schema` | 重新產生 `docs/SCHEMA.md`(改過 schema.py 之後要跑) |
 | `twdata package` | 把 `data/tidy/` 打包成 zip 分享給組員(2019 年起約 100 MB,檔名帶起訖日與指紋) |
-| `twdata import-data 檔案.zip` | 匯入組員分享的資料包,並核對指紋 |
+| `twdata import-data 檔案.zip` | 匯入組員分享的資料包:先核對指紋,通過才換掉 `data/tidy/`(舊的搬到 `data/tidy_backup_<時間>/`) |
 | `twdata fingerprint` | 印出本機資料的指紋 —— **三個人要一樣** |
 
 加 `--force` 會重抓已經存在的檔案。平常不需要。
