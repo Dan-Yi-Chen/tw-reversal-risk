@@ -190,8 +190,8 @@ notebooks/brian/     個人
 **只有負責資料的人跑 `twdata all`。** 其他人匯入他打包的資料:
 
 ```bash
-twdata import-data twdata_tidy_2026-09-22.zip
-twdata fingerprint          # 印出指紋,三個人要一樣
+twdata import-data twdata_tidy_2019-01-02_2026-09-22_cf229ef3fdfb.zip
+twdata fingerprint          # 印出指紋:要跟檔名最後那串一樣,三個人也要一樣
 ```
 
 為什麼不各抓各的:抓取時間或網路狀況不同,資料會有微小差異。到時候 A 的模型 AUC 0.68、

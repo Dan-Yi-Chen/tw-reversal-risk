@@ -13,22 +13,22 @@
 
 ### 🟢 組員(大部分人是這個)—— 10 分鐘
 
-資料已經有人抓好了,你**不用自己抓**。跟負責資料的組員拿 `twdata_tidy_XXXX.zip`
+資料已經有人抓好了,你**不用自己抓**。跟負責資料的組員拿 `twdata_tidy_起始日_結束日_指紋.zip`
 (群組的雲端資料夾),下載後在專案資料夾開終端機貼:
 
 **Windows**
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\Users\你\Downloads\twdata_tidy_2026-09-22.zip
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\Users\你\Downloads\twdata_tidy_2019-01-02_2026-09-22_cf229ef3fdfb.zip
 ```
 
 **Mac / Linux**
 ```bash
-IMPORT=~/Downloads/twdata_tidy_2026-09-22.zip bash run.sh
+IMPORT=~/Downloads/twdata_tidy_2019-01-02_2026-09-22_cf229ef3fdfb.zip bash run.sh
 ```
 
 > 💡 路徑不會打?把 zip 檔**直接拖進終端機視窗**,路徑會自動貼上。
 
-跑完最後會印出一行**指紋**(例如 `3470fa105e3b`)。
+跑完最後會印出一行**指紋**(例如 `cf229ef3fdfb`),應該跟 zip 檔名最後那串一樣。
 **把它貼到群組,跟其他人的比對 —— 一樣才代表你們用的是同一份資料。**
 不需要申請 FinMind token。
 
@@ -47,10 +47,10 @@ bash run.sh
 跑完後打包分享給組員:
 
 ```bash
-twdata package        # 會在 repo 的上一層資料夾產生 twdata_tidy_XXXX.zip
+twdata package        # 會在 repo 的上一層資料夾產生 twdata_tidy_起始日_結束日_指紋.zip
 ```
 
-把那個 zip 丟到群組的雲端資料夾(約 70 MB)。
+把那個 zip 丟到群組的雲端資料夾(2019 年起約 100 MB)。
 
 ---
 

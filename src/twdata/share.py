@@ -60,20 +60,44 @@ def signatures(tidy: Path | None = None) -> dict:
     return {p.name: _table_signature(p) for p in files}
 
 
-def fingerprint(tidy: Path | None = None) -> str:
-    sig = signatures(tidy)
+def _fp_of(sig: dict) -> str:
     blob = json.dumps(sig, sort_keys=True, ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()[:12]
 
 
+def fingerprint(tidy: Path | None = None) -> str:
+    return _fp_of(signatures(tidy))
+
+
+def _date_range(sig: dict) -> tuple[str, str]:
+    px = [s for n, s in sig.items() if n.startswith("prices_")]
+    first = min((s["first"] for s in px if "first" in s), default="unknown")
+    last = max((s["last"] for s in px if "last" in s), default="unknown")
+    return first, last
+
+
+def default_name(sig: dict, fp: str) -> str:
+    """資料包的預設檔名:`twdata_tidy_{第一天}_{最後一天}_{指紋}.zip`。
+
+    🔴 早期版本只帶「最後一天」。2019 回補之後的新資料跟舊的五年版最後一天都是
+       2026-09-22 → **同名**,新的會直接蓋掉舊的,組員手上兩個同名檔案內容卻不同。
+       只加起始日也不夠:同一個區間修了 bug 重建,區間一樣、內容不一樣,還是會撞名。
+       所以檔名帶指紋 —— **檔名一樣 ⇔ 資料一樣**,匯入後 `twdata fingerprint` 印出來的
+       要跟檔名最後那串一樣。
+    """
+    first, last = _date_range(sig)
+    return f"twdata_tidy_{first}_{last}_{fp}.zip"
+
+
 def package(out: Path | None = None, log=print) -> Path:
-    """把 data/tidy/ 打包。檔名帶**資料的最後一天**(不是今天),那才是有意義的版本號。"""
+    """把 data/tidy/ 打包。預設檔名見 `default_name`(資料的起訖日 + 指紋,不是今天的日期)。"""
     sig = signatures()
-    last = max((s.get("last", "") for n, s in sig.items() if n.startswith("prices_")), default="unknown")
-    out = out or (C.REPO_ROOT.parent / f"twdata_tidy_{last}.zip")
-    fp = fingerprint()
+    fp = _fp_of(sig)
+    first, last = _date_range(sig)
+    out = out or (C.REPO_ROOT.parent / default_name(sig, fp))
     manifest = {
         "fingerprint": fp,
+        "data_first_date": first,
         "data_last_date": last,
         "packaged_at": dt.datetime.now().isoformat(timespec="seconds"),
         "tables": sig,
@@ -87,7 +111,7 @@ def package(out: Path | None = None, log=print) -> Path:
     tmp.replace(out)
     mb = out.stat().st_size / 1048576
     log(f"  已打包 → {out}  ({mb:.1f} MB)")
-    log(f"  資料最後一天 {last} · 指紋 {fp}")
+    log(f"  資料 {first} ~ {last} · 指紋 {fp}")
     return out
 
 
@@ -112,7 +136,16 @@ def import_package(zip_path: Path, *, force: bool = False, log=print) -> str:
     got = fingerprint()
     want = manifest["fingerprint"]
     if got != want:
-        raise RuntimeError(f"解壓後的指紋 {got} 與打包時的 {want} 不符 —— 檔案可能損壞,請重新下載")
+        # 指紋不符有兩種成因:檔案壞了,或**你的程式比打包的人舊**(指紋的算法跟著程式走,
+        # 例如新增了會影響讀取結果的欄位)。後者重新下載一百次也不會好,所以兩個都要講。
+        raise RuntimeError(
+            f"解壓後的指紋 {got} 與打包時的 {want} 不符。兩種可能:\n"
+            f"  1. 程式版本比打包的人舊 → 先 `git pull` 更新程式,再匯入一次\n"
+            f"  2. 檔案下載不完整 → 重新下載")
     log(f"  已匯入 {zip_path.name} → {C.TIDY}")
-    log(f"  資料最後一天 {manifest['data_last_date']} · 指紋 {got} ✅(與打包時一致)")
+    if "data_first_date" in manifest:
+        span = f"資料 {manifest['data_first_date']} ~ {manifest['data_last_date']}"
+    else:                                    # 舊版打包的沒有起始日
+        span = f"資料最後一天 {manifest['data_last_date']}"
+    log(f"  {span} · 指紋 {got} ✅(與打包時一致)")
     return got
