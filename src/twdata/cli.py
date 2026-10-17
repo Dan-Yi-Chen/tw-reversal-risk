@@ -42,7 +42,7 @@ def main(argv=None) -> int:
     p.add_argument("--out", help="輸出路徑(預設放在 repo 的上一層資料夾)")
     p = sub.add_parser("import-data", help="匯入組員分享的資料包")
     p.add_argument("zip", help="twdata package 產生的 zip 檔")
-    p.add_argument("--force", action="store_true", help="本機已有資料時覆蓋")
+    p.add_argument("--force", action="store_true", help="本機已有資料時換掉(原本的搬到 data/tidy_backup_<時間>/)")
     for name, helptext in [("fetch", "抓逐日行情(證交所直連,備援/交叉驗證)"),
                            ("fetch-finmind", "抓日行情(FinMind,主要來源)"),
                            ("margin", "抓融資融券(FinMind)"),
@@ -127,7 +127,13 @@ def main(argv=None) -> int:
         if args.cmd == "package":
             share.package(Path(args.out) if args.out else None)
         elif args.cmd == "import-data":
-            share.import_package(Path(args.zip), force=args.force)
+            try:
+                share.import_package(Path(args.zip), force=args.force)
+            except (FileNotFoundError, FileExistsError, share.ImportFailed) as e:
+                # 預期中的失敗:原因與下一步都寫在訊息裡了,traceback 只會把它淹掉。
+                # 印到 stdout —— 這段是給人看的說明,run.ps1 / run.sh 原樣顯示就好
+                print(f"\n❌ 匯入失敗\n{e}\n")
+                return 1
         else:
             sig = share.signatures()
             px = {k: v for k, v in sig.items() if k.startswith("prices_")}
