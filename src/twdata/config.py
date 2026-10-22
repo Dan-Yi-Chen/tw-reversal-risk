@@ -32,6 +32,12 @@ EARLIEST = "2010-01-01"
 # ⚠️ 這個濾網作用在**代號字面**,不是「今天還在市的清單」,所以**下市股票照樣留得下來**。
 COMMON_STOCK_RE = r"^\d{4}$"
 
+# 交易所直連的成交量跟 FinMind(主要來源)是不是同一個口徑。2019-01 ~ 2026-09 全面板實測:
+# 上市兩邊 100.00% 相同(1,861,132 列);上櫃只有 10.37% 相同(1,517,141 列)——
+# 櫃買的收盤行情只算一般交易的整股,FinMind 另含零股與盤外成交。
+# build 用它決定「交易所補的列」成交量能不能留;doctor 用它檢查有沒有混到兩種口徑。
+EXCHANGE_VOLUME_MATCHES_FINMIND = {"TWSE": True, "TPEX": False}
+
 
 def ensure_dirs() -> None:
     for d in (RAW_TWSE, RAW_TPEX, RAW_ISIN, RAW_CORP, RAW_DISP, TIDY, META):

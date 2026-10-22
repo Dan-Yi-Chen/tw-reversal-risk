@@ -61,20 +61,23 @@ def check_unit_consistency(px: pd.DataFrame) -> dict:
                   f"逐年:{by_year.to_dict()}",
                   bad.head(20)[["date", "code", "low", "high", "vwap", "volume_shares", "turnover_twd"]])
 
-    if len(bad):
-        # 已查證的成因:**鉅額交易**(盤後/盤中鉅額逐筆議價)計入當日成交股數與成交金額,
-        # 但不計入最高/最低價,所以均價會掉到區間外。實例:1516 於 2026-09-14 成交量
-        # 是平常的 62 倍、均價 12.62 低於最低價 13.90。這不是錯誤,但那幾天的
-        # 「成交量」不能當成一般盤中量能來用(它混了一筆大宗轉讓)。
-        hi_vol = bad["volume_shares"].astype("float64")
+    # 少量列掉出區間、但只偏離 0.8~1.2 倍:不是單位錯(那會是 1000 倍),是成交量含**盤外成交**——
+    # 不在一般交易撮合裡的成交(鉅額、定價等)計入成交股數與金額,但不進最高 / 最低價。
+    # 2026-10 逐列對照 1,092 列:上市 577 列跟證交所自己的日行情一模一樣(官方數字本來就是這樣);
+    # 上櫃 515 列,櫃買的一般交易行情不含這部分,均價全部落回區間內。
+    # 實例:1516 於 2026-09-14 成交量是平常的 62 倍、均價 12.62 低於最低價 13.90。
+    # 這是成交量口徑的性質,不是資料錯;做量能特徵時要知道這幾天的量混了盤外成交。
+    far = bad[(bad["vwap_over_mid"] < 0.5) | (bad["vwap_over_mid"] > 2)]
+    if len(far):
         return _r("單位一致性", WARN,
-                  f"{len(bad):,} 列({rate:.3%})的成交均價掉出當日價格區間,偏離倍率 "
-                  f"{bad['vwap_over_mid'].min():.3f}~{bad['vwap_over_mid'].max():.3f} —— "
-                  f"不是單位錯誤(那會是 1000 倍),已查證多為**鉅額交易**:"
-                  f"盤外議價成交計入成交金額但不進最高/最低價。"
-                  f"⚠️ 這些 (代號,日期) 的成交量混了大宗轉讓,不要當一般量能特徵用。",
-                  bad.nlargest(10, "volume_shares")[
-                      ["date", "code", "low", "high", "vwap", "volume_shares"]])
+                  f"{len(far):,} 列的成交均價偏離當日價格 {far['vwap_over_mid'].min():.3g}~"
+                  f"{far['vwap_over_mid'].max():.3g} 倍 —— 盤外成交不會偏這麼多,像是單位錯,逐列查",
+                  far.head(20)[["date", "code", "low", "high", "vwap", "volume_shares", "turnover_twd"]])
+    if len(bad):
+        return _r("單位一致性", OK,
+                  f"沒有單位錯誤:{len(d):,} 列中有 {len(bad):,} 列({rate:.3%})成交均價在當日高低價之外,"
+                  f"但只偏離 {bad['vwap_over_mid'].min():.2f}~{bad['vwap_over_mid'].max():.2f} 倍"
+                  f"(單位錯會是 1000 倍)—— 是成交量含盤外成交(鉅額、定價等),做量能特徵時要知道")
     return _r("單位一致性", OK, f"{len(d):,} 列全部通過(成交均價都在當日高低價之間)")
 
 
@@ -161,46 +164,82 @@ def check_stale_fill(px: pd.DataFrame, min_run: int = 3) -> dict:
     年化報酬會嚴重虛高,幅度大到足以改變「這個策略值不值得做」的結論。
 
     正確做法是**留空**(NaN)。沒有交易就是沒有交易,不要編一個數字給它。
+
+    交易所當天的行情確認過的(`exch_confirmed`)不算 —— 冷門股一天只成交一兩張、價格剛好一樣,
+    真的會發生:2019-01 ~ 2026-09 有 7 檔上櫃股 33 列,逐列都跟交易所自己的行情相同。
     """
     d = px.dropna(subset=["close"]).sort_values(["code", "date"])
     same = ((d["close"] == d.groupby("code")["close"].shift(1))
             & (d["volume_shares"] == d.groupby("code")["volume_shares"].shift(1))
             & (d["volume_shares"].fillna(0) > 0))
     grp = (~same).cumsum()
-    runs = same.groupby([d["code"], grp]).sum()
-    long_runs = runs[runs >= min_run]
-    if len(long_runs):
+    stale = same & (same.groupby([d["code"], grp]).transform("sum") >= min_run)
+    if not stale.any():
+        return _r("前值填充", OK, f"沒有連續 ≥{min_run} 天完全相同的收盤價+成交量")
+    confirmed = d["exch_confirmed"].eq(True) if "exch_confirmed" in d else pd.Series(False, index=d.index)
+    bad = stale & ~confirmed
+
+    def n_runs(mask):
+        return len(pd.DataFrame({"code": d.loc[mask, "code"], "g": grp[mask]}).drop_duplicates())
+
+    if bad.any():
         return _r("前值填充", WARN,
-                  f"{len(long_runs):,} 段連續 ≥{min_run} 天收盤價與成交量完全相同 —— "
-                  f"真實市場極少發生,先確認來源不是在填值")
-    return _r("前值填充", OK, f"沒有連續 ≥{min_run} 天完全相同的收盤價+成交量")
+                  f"{n_runs(bad):,} 段連續 ≥{min_run} 天收盤價與成交量完全相同、交易所的行情沒有確認"
+                  f"({int(bad.sum()):,} 列)—— 先確認來源不是在填值",
+                  d.loc[bad, ["date", "code", "close", "volume_shares"]].head(20))
+    return _r("前值填充", OK,
+              f"{n_runs(stale):,} 段連續 ≥{min_run} 天同價同量({int(stale.sum()):,} 列),"
+              f"交易所當天的行情逐列確認是真實成交(冷門股一天只成交一兩張),不是填值")
 
 
-def check_unexplained_gaps(px: pd.DataFrame, events: pd.DataFrame, thr: float = 0.15) -> dict:
-    """★ 找出**無法用除權息解釋**的隔夜跳空 —— 這些多半是減資或面額變更。
+def check_unexplained_gaps(px: pd.DataFrame, events: pd.DataFrame | None = None, slack: float = 0.005) -> dict:
+    """★ 找出**還原之後**仍然超過漲跌幅的變動 —— 代表有公司行為沒還原,或資料錯。
 
-    台股有 ±10% 漲跌幅限制,所以隔夜變動超過 15% 幾乎不可能是正常交易造成的。
-    扣掉當天有除權息事件的,剩下的就是本專案**沒有處理**的公司行為。
-    列出來讓你知道哪些檔、哪些日子的還原是不完整的。
+    台股漲跌幅 ±10%,相對的是「當天的參考價」。還原價(除權息、減資、面額變更都套過)的
+    每日變動因此不會超過 ±10%,只有三種正常的例外:
+      · 新股上市(櫃)的前 5 個交易日沒有漲跌幅限制
+      · 中間有幾天沒成交:沒成交的日子參考價照樣跟著揭示價變,隔 k 個交易日最多 1.1^k − 1
+      · 現金增資的除權日:漲停從前收算、**跌停從理論除權價算**(交易所除權息表上的漲跌停價),
+        所以當天最多可以跌到「理論除權價 × 0.9」。還原刻意不套理論除權(見 corporate_actions),
+        市場當天反映的稀釋就是這一段。要傳 `events`(corp_actions)才看得到理論除權價。
+    超出這些範圍的就是沒解釋的跳空。需要 `load_prices(adjust=True)` 的輸出(`adj_close`)。
+
+    🔴 早期版本只看「隔不到 5 個日曆天、超過 ±15%、當天不是除權息日」。但減資與面額變更
+       都會先停止買賣 8~20 天,所以 2019-2026 的 264 筆減資 / 面額變更跳空**一筆都沒抓到**,
+       報出來的 61 筆反而多半是冷門股幾天沒成交的正常累積變動。
     """
-    d = px.dropna(subset=["close"]).sort_values(["code", "date"]).copy()
-    d["prev_close"] = d.groupby("code")["close"].shift(1)
-    d["prev_date"] = d.groupby("code")["date"].shift(1)
-    d = d.dropna(subset=["prev_close"])
-    d["ret"] = d["close"] / d["prev_close"] - 1.0
-    # 停牌很久才復牌的那一天不算(價格本來就會跳)
-    fresh = (d["date"] - d["prev_date"]).dt.days <= 5
-    big = d[fresh & (d["ret"].abs() > thr)]
-    if events is not None and not events.empty:
-        ev = set(zip(events["code"], pd.to_datetime(events["ex_date"])))
-        big = big[[(c, t) not in ev for c, t in zip(big["code"], big["date"])]]
+    if "adj_close" not in px.columns:
+        return _r("無法解釋的跳空", WARN, "沒有還原價可以檢查(需要 corp_actions,跑 `twdata corp-actions` 再 build)")
+    cal = np.sort(px["date"].unique())
+    pos = pd.Series(np.arange(len(cal)), index=cal)
+    d = px.dropna(subset=["adj_close"]).sort_values(["code", "date"])
+    g = d.groupby("code")
+    d = d.assign(prev_date=g["date"].shift(1), ret=d["adj_close"] / g["adj_close"].shift(1) - 1,
+                 first=g["date"].transform("min")).dropna(subset=["prev_date"])
+    k = pos[d["date"]].to_numpy() - pos[d["prev_date"]].to_numpy()
+    new_listing = ((d["first"] > cal[0]) & (pos[d["date"]].to_numpy() - pos[d["first"]].to_numpy() < 5)).to_numpy()
+    floor = 0.9 ** k - 1
+    dilution = np.zeros(len(d), dtype=bool)
+    if events is not None and "ref_theoretical" in events:
+        # 現金增資除權日:跌停 = 理論除權價 × 0.9,相對的是還原用的參考價(只扣股利的那個)
+        ev = events.assign(_dil=events["ref_theoretical"] / events["ref_price"])
+        ev = ev.loc[ev["_dil"] < 1, ["code", "ex_date", "_dil"]]
+        dil = d[["code", "date"]].merge(ev, left_on=["code", "date"], right_on=["code", "ex_date"], how="left")["_dil"]
+        dilution = dil.notna().to_numpy() & (k == 1)
+        floor = np.where(dilution, 0.9 * dil.fillna(1).to_numpy() - 1, floor)
+    over = ((d["ret"] > 1.1 ** k - 1 + slack) | (d["ret"] < floor - slack)).to_numpy()
+    big = d[over & ~new_listing]
     if len(big):
         return _r("無法解釋的跳空", WARN,
-                  f"{len(big):,} 筆隔夜變動超過 ±{thr:.0%} 且當天沒有除權息事件 —— "
-                  f"多半是減資/面額變更,本專案未自動還原這類事件。"
-                  f"涉及 {big['code'].nunique()} 檔。做報酬率研究時建議排除這些日子。",
-                  big.nlargest(15, "ret", keep="all")[["date", "code", "prev_close", "close", "ret"]])
-    return _r("無法解釋的跳空", OK, f"沒有超過 ±{thr:.0%} 的無事件跳空")
+                  f"{len(big):,} 筆還原後的變動超過漲跌幅(已考慮連續沒成交的天數,新股前 5 天不算)"
+                  f"—— 有公司行為沒還原,或資料錯。涉及 {big['code'].nunique()} 檔,逐筆對照交易所行情",
+                  big.assign(gap_days=k[over & ~new_listing])[["date", "code", "close", "ret", "gap_days"]].head(20))
+    beyond = (d["ret"].abs() > 0.1 + slack).to_numpy()            # 超過單日 ±10% 的,各有正常原因
+    n_new, n_dil = int((beyond & new_listing).sum()), int((beyond & ~new_listing & dilution).sum())
+    n_gap = int((beyond & ~new_listing & ~dilution & (k > 1)).sum())
+    return _r("無法解釋的跳空", OK,
+              f"還原後的每日變動都在漲跌幅內(除權息、減資、面額變更已還原)。超過 ±10% 的 {n_new + n_dil + n_gap:,} 筆"
+              f"都有正常原因:新股前 5 天 {n_new:,} 筆、隔幾天沒成交的累積變動 {n_gap:,} 筆、現金增資除權日的稀釋 {n_dil:,} 筆")
 
 
 def check_source_mixing(px: pd.DataFrame) -> dict:
@@ -223,37 +262,39 @@ def check_source_mixing(px: pd.DataFrame) -> dict:
     所以「上市用 A 來源、上櫃用 B 來源」會做出一個**跨市場口徑不一致的成交量欄位**,
     而價格欄位完全正常 —— 這種錯誤用肉眼永遠看不出來。
 
-    結論:量能類特徵要嘛全部用同一個來源,要嘛在模型裡放 `source` 當控制變數。
+    所以 build 只讓 FinMind 提供成交量:證交所直連補的列(上市,口徑相同)量能照留,
+    櫃買直連補的列量能欄留空、只留價格(見 `config.EXCHANGE_VOLUME_MATCHES_FINMIND`)。
+    這個檢查確認面板裡的成交量真的只有一種口徑。
     """
     if "source" not in px.columns:
         return _r("來源混用", WARN, "這份資料沒有 source 欄(build 版本太舊)")
-    n_src = px.groupby("market")["source"].nunique(dropna=False)
-    mixed = n_src[n_src > 1]
-    share = px["source"].value_counts(normalize=True).to_dict()
-    txt = " · ".join(f"{k} {100*v:.1f}%" for k, v in share.items())
-    if len(mixed) == 0:
-        return _r("來源混用", OK, f"每個市場只用一個來源({txt})")
-    return _r("來源混用", WARN,
-              f"{list(mixed.index)} 這些市場混用了多個來源({txt})。"
-              f"⚠️ {_cross_check_summary()}"
-              f"櫃買端點只算整股、FinMind 含零股,兩邊各自自洽但定義不同。建議上櫃的量一律用 FinMind,"
-              f"或整份面板只用一個來源;要混用就把 source 放進模型當控制變數。",
-              px.groupby(["market", "source"]).size().rename("列數").reset_index())
+    fill = px[px["source"] != "finmind"]
+    same_def = fill["market"].map(C.EXCHANGE_VOLUME_MATCHES_FINMIND).eq(True)
+    mixed = fill[~same_def & fill["volume_shares"].notna()]
+    if len(mixed):
+        return _r("來源混用", WARN,
+                  f"{len(mixed):,} 列的成交量來自櫃買直連(只算一般交易整股),跟 FinMind 的口徑不同 —— "
+                  f"這份資料是舊版 build 產生的,重跑 `twdata build` 會把這些列的量能留空",
+                  mixed[["date", "code", "market", "volume_shares"]].head(20))
+    return _r("來源混用", OK,
+              f"成交量只有 FinMind 一種口徑:FinMind {int((px['source'] == 'finmind').sum()):,} 列;"
+              f"證交所直連補 {int(same_def.sum()):,} 列(上市兩邊口徑相同,量能保留);"
+              f"櫃買直連補 {int((~same_def).sum()):,} 列(口徑不同,量能留空、價格保留)。{_cross_check_summary()}")
 
 
 def _cross_check_summary() -> str:
-    """最近一次 build 的交叉比對結果(data/_meta/cross_check.json)。沒有就只講結論,不放數字。"""
+    """最近一次 build 的交叉比對結果(data/_meta/cross_check.json)。沒有(匯入的資料包)就回空字串。"""
     import json
     p = C.TIDY.parent / "_meta" / CROSS_CHECK
     if not p.exists():
-        return ("開高低收兩來源相同,但**上櫃的成交量口徑不同**(實際比例看 `twdata build` 的 [交叉比對]) —— ")
+        return ""
     cc = json.loads(p.read_text(encoding="utf-8"))
     ohlc = min(cc["fields"][c]["same"] for c in ("open", "high", "low", "close") if c in cc["fields"])
     vol = cc.get("volume_by_market", {})
-    parts = [f"最近一次 build 的交叉比對:重疊 {cc['overlap']:,} 列,開高低收 {100 * ohlc:.2f}% 相同"]
+    parts = [f"兩來源重疊 {cc['overlap']:,} 列,開高低收 {100 * ohlc:.2f}% 相同"]
     if "TWSE" in vol and "TPEX" in vol:
-        parts.append(f"成交量上市 {100 * vol['TWSE']['same']:.2f}% 相同、**上櫃只有 {100 * vol['TPEX']['same']:.2f}%**")
-    return ";".join(parts) + " —— "
+        parts.append(f"成交量上市 {100 * vol['TWSE']['same']:.2f}%、上櫃 {100 * vol['TPEX']['same']:.2f}% 相同")
+    return "(" + ";".join(parts) + ")"
 
 
 def check_dtypes() -> dict:
@@ -445,6 +486,10 @@ def doctor(log=print, as_of=None) -> int:
     uni = load_table("universe")
     ev = load_table("corp_actions")
     mg = load_table("margin")
+    try:                                                      # 跳空要看還原價
+        px_adj = load_prices(adjust=True) if ev is not None and not ev.empty else px
+    except KeyError:
+        px_adj = px
 
     results = [
         check_coverage(px, uni),
@@ -456,7 +501,7 @@ def doctor(log=print, as_of=None) -> int:
         check_duplicate_keys(px),
         check_listing_status(allpx, px, uni),
         check_stale_fill(px),
-        check_unexplained_gaps(px, ev),
+        check_unexplained_gaps(px_adj, ev),
         check_source_mixing(px),
         check_freshness(px, research_cutoff(as_of, log)),
     ]
