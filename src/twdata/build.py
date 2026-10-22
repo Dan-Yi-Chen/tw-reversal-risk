@@ -14,6 +14,7 @@ tidy 層隨時可以砍掉重跑,raw 層不行。所以任何清洗邏輯都寫�
 | `turnover_twd` | Int64 | 成交金額(元) |
 | `trades` | Int64 | 成交筆數 |
 | `listed` | boolean | 當天是否在交易所的收盤行情裡(= 當天上市櫃)。見 `_listing_status` |
+| `exch_confirmed` | boolean | 交易所當天的行情有成交、收盤價相同。見 `_exchange_confirmed` |
 
 🔴 為什麼是 long format 不是寬表:寬表(日期 × 代號)看起來好用,但欄名就是代號,
    公司改名或同代號重複出現時會安靜地變成兩欄半截資料,而且不會報錯。
@@ -143,6 +144,25 @@ def _listing_status(df: pd.DataFrame, tw: pd.DataFrame) -> tuple[pd.Series, pd.S
     return listed, market
 
 
+def _exchange_confirmed(df: pd.DataFrame, tw: pd.DataFrame) -> pd.Series:
+    """每一列對照交易所當天自己的收盤行情:有成交而且收盤價相同 = True。
+
+    用途:分辨「冷門股真的連幾天同價同量」和「來源拿前一天的值填空」—— 兩者在這一列本身
+    長得一模一樣,只有交易所的紀錄分得出來(doctor 的「前值填充」靠它)。
+      True  = 交易所當天有成交、收盤價相同
+      False = 交易所有這一檔,但當天沒成交或收盤價不同
+      <NA>  = 交易所當天沒有這一檔的行情(興櫃時期、缺快照),或這一列本身沒有價格
+    """
+    ex = (tw.sort_values("volume_shares", ascending=False, na_position="last")
+            .drop_duplicates(["date", "code"])                # 轉板當天可能兩個市場都有 → 取有成交的
+            [["date", "code", "close", "volume_shares"]]
+            .rename(columns={"close": "_ex_close", "volume_shares": "_ex_vol"}))
+    m = df[["date", "code", "close"]].merge(ex, on=["date", "code"], how="left")
+    judged = (m["_ex_vol"].notna() & m["close"].notna()).to_numpy()
+    same = ((m["_ex_vol"].fillna(0) > 0) & (m["_ex_close"] == m["close"])).to_numpy()
+    return pd.Series(pd.array(np.where(judged, same, None), dtype="boolean"), index=df.index)
+
+
 def build_prices(log=print) -> pd.DataFrame:
     from . import finmind_source
 
@@ -161,8 +181,14 @@ def build_prices(log=print) -> pd.DataFrame:
         _cross_check(fm, tw, log=log)
         # FinMind 是主要來源;證交所直連補它沒有的 (日期,代號)
         key_fm = set(zip(fm["date"], fm["code"]))
-        fill = tw[[(d, c) not in key_fm for d, c in zip(tw["date"], tw["code"])]]
+        fill = tw[[(d, c) not in key_fm for d, c in zip(tw["date"], tw["code"])]].copy()
         log(f"  [來源] FinMind {len(fm):,} 列(主) + 證交所直連補 {len(fill):,} 列")
+        # 成交量口徑跟 FinMind 不同的市場(上櫃:只算一般交易整股),補進來的列只留價格、量能留空 ——
+        # 不然同一欄混了兩種定義。價格兩邊 100% 相同,不受影響。
+        other = ~fill["market"].map(C.EXCHANGE_VOLUME_MATCHES_FINMIND).eq(True)
+        if other.any():
+            fill.loc[other, ["volume_shares", "turnover_twd", "trades"]] = None
+            log(f"  [來源] 其中 {int(other.sum()):,} 列來自櫃買直連,成交量口徑跟 FinMind 不同 → 量能欄留空、價格保留")
         df = pd.concat([fm, fill], ignore_index=True)
     else:
         df = fm if not fm.empty else tw
@@ -206,6 +232,12 @@ def build_prices(log=print) -> pd.DataFrame:
     if n_na:
         log(f"  ⚠️ {df.loc[df['listed'].isna(), 'date'].nunique():,} 天缺交易所快照 —— "
             f"`twdata fetch` 補抓那幾天再 build;在那之前這些列會被保留(寧可多留也不要誤砍)")
+
+    df["exch_confirmed"] = (_exchange_confirmed(df, tw) if not tw.empty
+                            else pd.Series(pd.array([pd.NA] * len(df), dtype="boolean"), index=df.index))
+    c = df["exch_confirmed"]
+    log(f"  [交易所確認] 收盤價與交易所當天行情相同 {int(c.eq(True).sum()):,} 列 · "
+        f"對不上 {int(c.eq(False).sum()):,} 列 · 沒有交易所行情可對 {int(c.isna().sum()):,} 列")
 
     for c in ("volume_shares", "turnover_twd", "trades"):
         df[c] = df[c].astype("Int64")

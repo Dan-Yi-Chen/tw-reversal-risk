@@ -68,8 +68,10 @@ def sign_from_updown(cell: str) -> float:
 
 
 def roc_to_iso(s: str) -> str:
-    """民國日期 '115/09/15' → '2026-09-15'。也吃 '115年09月15日'。"""
+    """民國日期 '115/09/15' → '2026-09-15'。也吃 '115年09月15日' 和櫃買減資表的 '1080102'。"""
     digits = re.findall(r"\d+", str(s))
+    if len(digits) == 1 and len(digits[0]) in (6, 7):
+        digits = [digits[0][:-4], digits[0][-4:-2], digits[0][-2:]]
     if len(digits) < 3:
         raise ValueError(f"看不懂的民國日期: {s!r}")
     y, m, d = int(digits[0]), int(digits[1]), int(digits[2])

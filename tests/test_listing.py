@@ -118,3 +118,16 @@ def test_fingerprint_unchanged_for_data_without_flags(home):
     _write_tidy(home, None)
     sig = share.signatures()
     assert all("flags" not in s for s in sig.values())
+
+
+# ---------------------------------------------------------------- 交易所逐列確認
+def test_exchange_confirms_each_row():
+    """冷門股連幾天同價同量是真的 —— 只有交易所自己的行情分得出它和「拿前一天的值填空」。"""
+    from twdata.build import _exchange_confirmed
+    ours = pd.DataFrame({"date": [D1, D2, D3, D4, D1], "code": ["2924"] * 4 + ["5555"],
+                         "close": [35.3, 35.3, 35.3, 35.3, None]})
+    exch = pd.DataFrame({"date": [D1, D2, D3, D1], "code": ["2924", "2924", "2924", "5555"],
+                         "close": [35.3, 35.3, None, 20.0], "volume_shares": [2000, 2000, 0, 1000]})
+    got = _exchange_confirmed(ours, exch).tolist()
+    # D1/D2 交易所有同價成交;D3 交易所說那天沒成交(來源在填值);D4 交易所沒行情;5555 這列沒有價格
+    assert got[:2] == [True, True] and got[2] is False and got[3] is pd.NA and got[4] is pd.NA

@@ -19,8 +19,9 @@
 | `volume_shares` | Int64 | **股** | 成交量。不是張 —— 張要再除以 1000 |
 | `turnover_twd` | Int64 | 元 | 成交金額 |
 | `trades`(選填) | Int64 | 筆 | 成交筆數 |
-| `source` | object | — | finmind / twse。⚠️ 混用來源時成交量口徑會不同 |
+| `source` | object | — | finmind / twse。交易所補的列只在成交量口徑相同的市場(上市)保留量能;上櫃補的列量能欄留空,見 config.EXCHANGE_VOLUME_MATCHES_FINMIND |
 | `listed` | boolean | — | 當天是否在交易所的收盤行情裡(= 當天上市櫃)。False = 興櫃時期;<NA> = 那天缺交易所快照、判斷不了。load_prices 預設只留 True 與 <NA> |
+| `exch_confirmed`(選填) | boolean | — | 交易所當天的行情有成交、收盤價相同。False = 交易所有這一檔但當天沒成交或價格不同;<NA> = 沒有交易所行情可對,或這列沒有價格 |
 
 ### `universe` — 證券名冊與生命週期。判斷下市**必須**對照完整名冊(含 ETF/存託憑證),否則會誤判
 
@@ -40,18 +41,19 @@
 | `is_innovation_board`(選填) | bool | — | 是否創新板 |
 | `is_listed_now`(選填) | bool | — | 是否仍在最新名冊。False = 已下市,**歷史一律保留** |
 
-### `corp_actions` — 除權息事件。🔴 **不含減資與面額變更** —— 那些由 doctor 的『無法解釋的跳空』標示出來
+### `corp_actions` — 除權息、減資與面額變更事件。還原方式見 corporate_actions.py
 
 鍵:`code` + `ex_date`
 
 | 欄位 | 型別 | 單位 | 說明 |
 |---|---|---|---|
 | `code` | object | — | 證券代號 |
-| `ex_date` | datetime64[ns] | — | 除權息交易日 |
-| `pre_close` | float64 | 元 | 除權息前收盤價 |
-| `ref_price` | float64 | 元 | 除權息參考價 |
-| `factor` | float64 | — | 還原因子 = 參考價 ÷ 前收盤價 |
-| `kind`(選填) | object | — | 權 / 息 / 除權息 |
+| `ex_date` | datetime64[ns] | — | 除權息交易日;減資 / 面額變更是恢復買賣日 |
+| `pre_close` | float64 | 元 | 事件前收盤價(減資 / 面額變更 = 停止買賣前收盤價) |
+| `ref_price` | float64 | 元 | 還原用參考價。除權息 = 減除股利參考價(現金增資的理論除權不算);減資 / 面額變更 = 恢復買賣參考價 |
+| `ref_theoretical`(選填) | float64 | 元 | 交易所表上的除權息參考價(含現金增資的理論除權,只供對照,不拿來還原) |
+| `factor` | float64 | — | 還原因子 = ref_price ÷ pre_close |
+| `kind`(選填) | object | — | 權 / 息 / 權息 / 除權 / 除息 / 除權息 / 減資 / 面額變更 |
 | `market`(選填) | object | — | TWSE / TPEX |
 
 ### `disposition` — 處置股旗標。**標記優於刪除**:處置期間價格是真的,只是撮合方式不同

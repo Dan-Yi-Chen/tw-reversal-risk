@@ -49,6 +49,7 @@ class TestSignFromUpdown:
 def test_roc_date():
     assert roc_to_iso("115/09/15") == "2026-09-15"
     assert roc_to_iso("115年07月01日") == "2026-07-01"
+    assert roc_to_iso("1080102") == "2019-01-02"           # 櫃買減資表沒有分隔符號
 
 
 def test_rows_mapped_by_name_not_position():
