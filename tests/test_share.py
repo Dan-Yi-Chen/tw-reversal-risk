@@ -238,7 +238,8 @@ def test_reimporting_same_package_keeps_no_duplicate_backup(tidy, tmp_path, monk
     monkeypatch.setattr(C, "TIDY", teammate)
     share.import_package(z, log=quiet)
     share.import_package(z, force=True, log=quiet)
-    assert sorted(p.name for p in teammate.parent.iterdir()) == ["tidy"]
+    # _meta/ 是匯入時記的資料包資訊(給 doctor 判斷新鮮度),不是備份
+    assert sorted(p.name for p in teammate.parent.iterdir() if p.name != "_meta") == ["tidy"]
 
 
 def test_failed_import_leaves_tidy_untouched(tidy, tmp_path):

@@ -218,6 +218,14 @@ def import_package(zip_path: Path, *, force: bool = False, log=print) -> str:
             f"現在的程式算出來是 {fp},跟組員對指紋時用這個)")
     if version is None:
         log("  (資料包是比較新的程式打包的,建議 `git pull` 更新程式)")
+    # 記下這份資料包:`twdata doctor` 的新鮮度改跟資料包的最後一天比,不跟今天比
+    # (指紋對得上才算數,之後自己抓新資料或重新 build 就不再適用)
+    meta = tidy.parent / "_meta"
+    meta.mkdir(parents=True, exist_ok=True)
+    (meta / "snapshot.json").write_text(json.dumps(
+        {"package": zip_path.name, "fingerprint": fp, "data_first_date": first, "data_last_date": last,
+         "imported_at": dt.datetime.now().isoformat(timespec="seconds")}, ensure_ascii=False, indent=1),
+        encoding="utf-8")
     if backup is not None and _same_files(backup, tidy):
         shutil.rmtree(backup, ignore_errors=True)      # 重複匯入同一份:逐位元組相同,不必多佔一份空間
         log("  原本的資料跟這份一模一樣,沒有另外留備份")

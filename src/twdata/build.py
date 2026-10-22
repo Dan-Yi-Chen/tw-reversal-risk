@@ -73,7 +73,31 @@ def _cross_check(fm: pd.DataFrame, tw: pd.DataFrame, log=print) -> pd.DataFrame:
         flag = "✅" if r["完全相同"] > 0.999 else ("⚠️ " if r["相對差 >0.1%"] < 0.01 else "🔴")
         log(f"    {flag} {r['欄位']:<14} 完全相同 {100*r['完全相同']:6.2f}% · "
             f"差異>0.1% {100*r['相對差 >0.1%']:5.2f}% · 最大相對差 {r['最大相對差']:.4g}")
+    # 成交量的差異幾乎全在上櫃(櫃買端點只算整股、FinMind 含零股),分市場講清楚
+    mk = m["market_tw"] if "market_tw" in m else m.get("market")
+    by_market = {}
+    if mk is not None:
+        for market, g in m.groupby(mk):
+            a, b = g["volume_shares_fm"].astype("float64"), g["volume_shares_tw"].astype("float64")
+            both = a.notna() & b.notna()
+            if both.any():
+                by_market[str(market)] = {"rows": int(both.sum()), "same": float((a[both] == b[both]).mean())}
+        if by_market:
+            log("    成交量分市場:" + " · ".join(f"{k} 完全相同 {100 * v['same']:.2f}%({v['rows']:,} 列)"
+                                            for k, v in sorted(by_market.items(), key=lambda kv: kv[0] != "TWSE")))
+    _save_cross_check(len(m), rows, by_market)
     return rep
+
+
+def _save_cross_check(overlap: int, rows: list, by_market: dict) -> None:
+    """存一份給 `twdata doctor` 讀,它的「來源混用」訊息才會是這份資料的實際數字。"""
+    import json
+    meta = C.TIDY.parent / "_meta"
+    meta.mkdir(parents=True, exist_ok=True)
+    out = {"overlap": overlap,
+           "fields": {r["欄位"]: {"same": r["完全相同"], "diff_gt_0.1pct": r["相對差 >0.1%"]} for r in rows},
+           "volume_by_market": by_market}
+    (meta / "cross_check.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def _listing_status(df: pd.DataFrame, tw: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
