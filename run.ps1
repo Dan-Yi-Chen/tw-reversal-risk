@@ -7,7 +7,9 @@
 
     🟢 **組員用這個**(匯入共用資料,10 分鐘搞定,不用抓好幾小時):
 
-        powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\路徑\twdata_tidy_2026-09-22.zip
+        powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\路徑\twdata_tidy_2019-01-02_2026-09-22.zip
+
+    (群組雲端上目前那一份。跑完最後印出的指紋應該是 cf229ef3fdfb)
 
     負責抓資料的人,想抓不同的期間:
 
@@ -58,10 +60,41 @@ if (-not (Test-Path $py)) { Die ".venv 看起來壞了。把 .venv 資料夾刪�
 
 # ---------------------------------------------------------------- 3. 安裝
 Step 3 "安裝套件"
-& $py -m pip install -q --upgrade pip
-& $py -m pip install -q -e ".[dev]"
-if ($LASTEXITCODE -ne 0) { Die "安裝失敗。把上面的錯誤訊息貼到群組。" }
-Ok "套件安裝完成"
+$needInstall = $true
+if ($Import) {
+    # 匯入模式:套件已經能用(而且裝的是這個資料夾的程式)就不重裝。
+    # VS Code / Jupyter 開著同一個 .venv 時,Windows 會鎖住裡面的檔案,重裝可能只做一半,反而把環境弄壞。
+    $check = "import pathlib, sys, twdata, twdata.cli, twdata.share, twdata.quality, pyarrow, pytest; " +
+             "sys.exit(pathlib.Path(twdata.__file__).resolve().parents[1] != pathlib.Path('src').resolve())"
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"     # 還沒裝好時 python 會寫 stderr,不能讓它變成中止腳本的錯誤
+    & $py -c $check 2>$null | Out-Null
+    $ready = ($LASTEXITCODE -eq 0)
+    $ErrorActionPreference = $prevEap
+    if ($ready) {
+        $needInstall = $false
+        Ok "套件已經裝好,略過(匯入模式不重裝)"
+    }
+}
+if ($needInstall) {
+    Warn "要安裝套件了。VS Code 或 Jupyter 開著這個專案的話,請先關掉 ——"
+    Warn "它們會鎖住 .venv 裡的檔案,安裝只做一半就會壞掉(VS Code 會跳「重新整理套件時發生錯誤」)。"
+    $busy = @()
+    try {
+        $venvPy = (Resolve-Path $py).Path
+        $busy = @(Get-CimInstance Win32_Process -Filter "Name = 'python.exe'" |
+                  Where-Object { $_.ExecutablePath -eq $venvPy })
+    } catch { }
+    if ($busy.Count -gt 0) {
+        Warn "偵測到 $($busy.Count) 個程式正在使用這個 .venv(多半是 Jupyter 的 kernel)。"
+        Write-Host "    關掉之後按 Enter 繼續,或 Ctrl+C 取消" -ForegroundColor Yellow
+        Read-Host | Out-Null
+    }
+    & $py -m pip install -q --upgrade pip
+    & $py -m pip install -q -e ".[dev]"
+    if ($LASTEXITCODE -ne 0) { Die "安裝失敗。先關掉 VS Code / Jupyter 再跑一次;還是失敗就把上面的錯誤訊息貼到群組。" }
+    Ok "套件安裝完成"
+}
 
 # ---------------------------------------------------------------- 4. 測試
 Step 4 "跑單元測試(確認程式本身沒壞)"
@@ -91,7 +124,7 @@ if ($Import) {
     Step 6 "匯入共用資料"
     if (-not (Test-Path $Import)) { Die "找不到 $Import。確認路徑有沒有打錯(可以把 zip 檔直接拖進終端機視窗,路徑會自動貼上)。" }
     & $py -u -m twdata.cli import-data $Import --force
-    if ($LASTEXITCODE -ne 0) { Die "匯入失敗。檔案可能下載不完整,請重新下載。" }
+    if ($LASTEXITCODE -ne 0) { Die "匯入失敗 —— 原因和下一步寫在上面那段訊息裡(不需要把專案刪掉重來)。" }
     Ok "匯入完成"
 } elseif (-not $SkipFetch) {
     Step 6 "抓資料(這一步要好幾個小時,可以放著去睡)"

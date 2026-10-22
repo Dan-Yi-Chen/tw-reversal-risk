@@ -13,24 +13,31 @@
 
 ### 🟢 組員(大部分人是這個)—— 10 分鐘
 
-資料已經有人抓好了,你**不用自己抓**。跟負責資料的組員拿 `twdata_tidy_XXXX.zip`
-(群組的雲端資料夾),下載後在專案資料夾開終端機貼:
+資料已經有人抓好了,你**不用自己抓**。跟負責資料的組員拿資料包(群組的雲端資料夾,
+現在那份是 `twdata_tidy_2019-01-02_2026-09-22.zip`,2019-01 起),下載後在專案資料夾開終端機貼:
 
 **Windows**
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\Users\你\Downloads\twdata_tidy_2026-09-22.zip
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\Users\你\Downloads\twdata_tidy_2019-01-02_2026-09-22.zip
 ```
 
 **Mac / Linux**
 ```bash
-IMPORT=~/Downloads/twdata_tidy_2026-09-22.zip bash run.sh
+IMPORT=~/Downloads/twdata_tidy_2019-01-02_2026-09-22.zip bash run.sh
 ```
 
 > 💡 路徑不會打?把 zip 檔**直接拖進終端機視窗**,路徑會自動貼上。
 
-跑完最後會印出一行**指紋**(例如 `3470fa105e3b`)。
+跑完最後會印出一行**指紋**,這份資料包應該是 **`cf229ef3fdfb`**。
 **把它貼到群組,跟其他人的比對 —— 一樣才代表你們用的是同一份資料。**
 不需要申請 FinMind token。
+
+> 之後重新打包的資料包,檔名會多帶一段指紋(`twdata_tidy_起始日_結束日_指紋.zip`),
+> 匯入後印出的指紋要跟檔名最後那串一樣。
+
+匯入失敗的話,**照訊息做就好,不需要把專案刪掉重來** —— 匯入是先在暫存資料夾核對,
+通過才換掉 `data/tidy/`,失敗時原本的資料不會被動到。最常見的是「程式版本比打包的人舊」:
+先 `git pull` 再匯入一次。只有訊息說 zip 不完整或損壞時,才需要重新下載。
 
 ### 🔵 負責抓資料的人 —— 幾小時(掛著跑)
 
@@ -47,10 +54,10 @@ bash run.sh
 跑完後打包分享給組員:
 
 ```bash
-twdata package        # 會在 repo 的上一層資料夾產生 twdata_tidy_XXXX.zip
+twdata package        # 會在 repo 的上一層資料夾產生 twdata_tidy_起始日_結束日_指紋.zip
 ```
 
-把那個 zip 丟到群組的雲端資料夾(約 70 MB)。
+把那個 zip 丟到群組的雲端資料夾(2019 年起約 100 MB)。
 
 ---
 
@@ -273,8 +280,24 @@ A：忘記 `activate` 了。回到專案資料夾跑一次 activate（第 2 步�
 A：不會。抓到的每個檔案都是完整寫入才存檔的。重跑同一行指令會從斷點繼續。
 
 **Q：`data/` 資料夾好大，可以刪嗎？**
-A：`data/tidy/` 可以刪，跑 `twdata build` 會重生（幾分鐘）。
+A：`data/tidy/` 可以刪，跑 `twdata build` 會重生（幾分鐘；匯入資料的組員沒有 raw，要重新匯入）。
 **`data/raw/` 不要刪**，那個要重抓好幾小時。
+`data/tidy_backup_<時間>/` 是匯入時留下的舊資料（見下面），確認新資料沒問題就可以刪。
+
+**Q：匯入失敗 / 指紋對不上？**
+A：照錯誤訊息做，**不需要把專案刪掉重來**。匯入是先解到暫存資料夾核對，通過才換掉 `data/tidy/`，
+失敗時原本的資料不會被動到。訊息會逐表列出哪裡不一樣，並講是哪一種情況：
+- 「程式版本比打包的人舊」→ 先 `git pull` 再匯入一次（重新下載沒有用）
+- 「zip 本身不完整或損壞」→ 重新下載，下載完確認檔案大小跟雲端上的一樣
+- 其他 → 把整段訊息貼到群組
+
+**Q：`data/` 底下多了 `tidy_backup_<時間>` 資料夾？**
+A：匯入時，原本的 `data/tidy/` 會整個搬到這裡（不刪），訊息裡會印出路徑。確認新資料沒問題就可以整個刪掉。
+自己的檔案不要存在 `data/tidy/` 裡 —— 每次匯入都會跟著舊資料搬走。
+
+**Q：run.ps1 叫我先關掉 VS Code 或 Jupyter？**
+A：VS Code 或 Jupyter 開著同一個 `.venv` 時，Windows 會鎖住裡面的檔案，安裝只做一半就會壞掉
+（VS Code 會跳「重新整理套件時發生錯誤」）。關掉再跑。用 `-Import` 匯入時，套件已經裝好就不會重裝。
 
 **Q：我的資料跟組員的不一樣？**
 A：跑 `twdata build` 讓大家的整理結果一致。如果還是不一樣，

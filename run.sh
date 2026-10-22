@@ -2,7 +2,8 @@
 # 一鍵執行(macOS / Linux)—— 從零到拿到資料。
 #
 #   🟢 組員用這個(匯入共用資料,10 分鐘搞定,不用抓好幾小時):
-#   IMPORT=~/Downloads/twdata_tidy_2026-09-22.zip bash run.sh
+#   IMPORT=~/Downloads/twdata_tidy_2019-01-02_2026-09-22.zip bash run.sh
+#   (群組雲端上目前那一份。跑完最後印出的指紋應該是 cf229ef3fdfb)
 #
 #   負責抓資料的人:
 #   bash run.sh                      # 預設抓 2021-09-01 起
@@ -69,7 +70,7 @@ export PYTHONUTF8=1
 if [ -n "${IMPORT:-}" ]; then
   step 6 "匯入共用資料"
   [ -f "$IMPORT" ] || die "找不到 $IMPORT。確認路徑有沒有打錯(可以把 zip 檔拖進終端機視窗)。"
-  "$PY" -u -m twdata.cli import-data "$IMPORT" --force || die "匯入失敗。檔案可能下載不完整,請重新下載。"
+  "$PY" -u -m twdata.cli import-data "$IMPORT" --force || die "匯入失敗 —— 原因和下一步寫在上面那段訊息裡(不需要把專案刪掉重來)。"
   ok "匯入完成"
 elif [ -z "${SKIP_FETCH:-}" ]; then
   step 6 "抓資料(這一步要好幾個小時,可以放著去睡)"
