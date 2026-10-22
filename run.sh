@@ -90,7 +90,11 @@ else
   step 7 "整理成表格並檢查資料品質"
   "$PY" -u -m twdata.cli build || die "整理失敗。把錯誤訊息貼到群組。"
 fi
-"$PY" -u -m twdata.cli doctor
+if [ -z "${IMPORT:-}" ] && [ "$TO" != "today" ]; then
+  "$PY" -u -m twdata.cli doctor --as-of "$TO"   # 固定截止日的研究資料:新鮮度跟截止日比,不跟今天比
+else
+  "$PY" -u -m twdata.cli doctor
+fi
 DOCTOR_RC=$?
 "$PY" -u -m twdata.cli fingerprint
 

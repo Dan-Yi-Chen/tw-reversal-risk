@@ -206,11 +206,14 @@ def check_unexplained_gaps(px: pd.DataFrame, events: pd.DataFrame, thr: float = 
 def check_source_mixing(px: pd.DataFrame) -> dict:
     """★ 同一份面板混用兩個來源時,成交量的口徑會不一致。
 
-    2026-09-22 實測(150 檔 × 一年 = 38,038 列重疊):
+    2026-10-22 全面板實測(2019-01 ~ 2026-09,FinMind 與交易所直連重疊 3,378,273 列):
 
-      開高低收        兩來源 100.00% 相同
-      成交量(上市)    100.00% 相同
-      成交量(上櫃)    只有 3% 相同 —— ratio 中位 1.0189、p99 1.42、**最大 267.7**
+      開高低收        上市、上櫃都 100.00% 相同
+      成交量(上市)    100.00% 相同(1,861,132 列)
+      成交量(上櫃)    只有 10.37% 相同(1,517,141 列)—— ratio 中位 1.007、p99 1.41、**最大 12,941**
+
+    (2026-09-22 最早一次只抽 150 檔 × 一年 = 38,038 列,上櫃約 3% 相同;結論一樣。)
+    實際數字每次 build 都會重算,存在 data/_meta/cross_check.json,這裡的訊息直接讀它。
 
     🔴 但**兩邊都沒有錯**:各自的「金額÷量=均價」都落在當日高低價內
     (櫃買 100.00% 自洽、FinMind 99.89%)而且算出來的均價完全相同。
@@ -232,11 +235,25 @@ def check_source_mixing(px: pd.DataFrame) -> dict:
         return _r("來源混用", OK, f"每個市場只用一個來源({txt})")
     return _r("來源混用", WARN,
               f"{list(mixed.index)} 這些市場混用了多個來源({txt})。"
-              f"⚠️ 開高低收沒問題(38,038 列實測 100% 相同),但**上櫃的成交量口徑不同** —— "
-              f"櫃買端點只算整股、FinMind 含零股,兩邊各自自洽但定義不同"
-              f"(ratio 中位 1.019、最大 267)。建議上櫃的量一律用 FinMind,"
+              f"⚠️ {_cross_check_summary()}"
+              f"櫃買端點只算整股、FinMind 含零股,兩邊各自自洽但定義不同。建議上櫃的量一律用 FinMind,"
               f"或整份面板只用一個來源;要混用就把 source 放進模型當控制變數。",
               px.groupby(["market", "source"]).size().rename("列數").reset_index())
+
+
+def _cross_check_summary() -> str:
+    """最近一次 build 的交叉比對結果(data/_meta/cross_check.json)。沒有就只講結論,不放數字。"""
+    import json
+    p = C.TIDY.parent / "_meta" / CROSS_CHECK
+    if not p.exists():
+        return ("開高低收兩來源相同,但**上櫃的成交量口徑不同**(實際比例看 `twdata build` 的 [交叉比對]) —— ")
+    cc = json.loads(p.read_text(encoding="utf-8"))
+    ohlc = min(cc["fields"][c]["same"] for c in ("open", "high", "low", "close") if c in cc["fields"])
+    vol = cc.get("volume_by_market", {})
+    parts = [f"最近一次 build 的交叉比對:重疊 {cc['overlap']:,} 列,開高低收 {100 * ohlc:.2f}% 相同"]
+    if "TWSE" in vol and "TPEX" in vol:
+        parts.append(f"成交量上市 {100 * vol['TWSE']['same']:.2f}% 相同、**上櫃只有 {100 * vol['TPEX']['same']:.2f}%**")
+    return ";".join(parts) + " —— "
 
 
 def check_dtypes() -> dict:
@@ -339,13 +356,26 @@ def check_units(px: pd.DataFrame, mg: pd.DataFrame | None) -> dict:
     return _r("單位量級", FAIL if bad else OK, msg)
 
 
-def check_freshness(px: pd.DataFrame) -> dict:
+def check_freshness(px: pd.DataFrame, as_of=None) -> dict:
     """新鮮度看**資料真正的最後一天**,不是看檔案的修改時間。
 
     檔案 mtime 只代表「有人動過這個檔」,不代表「裡面有新資料」。
     抓取失敗但仍然改寫了檔案的話,mtime 會是新的而資料是舊的。
+
+    `as_of` = **研究截止日**。專題用的是固定在某一天的資料(例如 2026-09-22 的資料包),
+    這時要問的是「資料有沒有到截止日」,不是「離今天多久」—— 拿今天比,
+    一個月後跑就永遠是 FAIL,而資料其實完全正確。沒給截止日才跟今天比(負責抓資料的人日常用)。
     """
     last = px["date"].max()
+    if as_of is not None:
+        cut = pd.Timestamp(as_of)
+        gap = int(np.busday_count(last.date(), cut.date())) if last < cut else 0
+        msg = f"最後一筆資料 {last.date()} · 研究截止日 {cut.date()}"
+        if gap > 5:
+            return _r("新鮮度", FAIL, msg + f" —— 比截止日少了 {gap} 個工作日,資料不完整")
+        if gap > 3:
+            return _r("新鮮度", WARN, msg + f" —— 差 {gap} 個工作日(可能卡到連假)")
+        return _r("新鮮度", OK, msg + "(固定截止日的研究資料,不跟今天比)")
     today = pd.Timestamp(dt.date.today())
     gap = int(np.busday_count(last.date(), today.date()))
     msg = f"最後一筆資料 {last.date()},距今 {gap} 個工作日"
@@ -362,7 +392,10 @@ def check_coverage(px: pd.DataFrame, uni: pd.DataFrame) -> dict:
     last_day = px[px["date"] == px["date"].max()]
     parts = [f"{n_days:,} 個交易日 · {n_codes:,} 檔曾經出現 · 最後一天 {len(last_day):,} 檔有成交"]
     if uni is not None and "is_listed_now" in uni:
-        delisted = int((~uni["is_listed_now"].fillna(True)).sum())
+        # 只數**面板裡有的**下市股。名冊另外還有只在興櫃時期出現過的公司(上市櫃面板裡沒有它們),
+        # 把它們算進來,分子分母就不是同一群股票了(舊版這裡寫 95,面板實際是 92)。
+        gone = set(uni.loc[~uni["is_listed_now"].fillna(True).astype(bool), "code"])
+        delisted = len(gone & set(px["code"]))
         if delisted:
             parts.append(f"其中 {delisted:,} 檔已不在交易所名冊(下市,歷史保留)")
         else:
@@ -374,8 +407,35 @@ def check_coverage(px: pd.DataFrame, uni: pd.DataFrame) -> dict:
     return _r("覆蓋率", OK, " · ".join(parts))
 
 
-def doctor(log=print) -> int:
-    """跑全部檢查。回傳 exit code(有 FAIL = 1)。"""
+SNAPSHOT = "snapshot.json"          # data/_meta/ 裡:匯入的資料包是哪一份、截止日是哪天
+CROSS_CHECK = "cross_check.json"    # data/_meta/ 裡:最近一次 build 的兩來源交叉比對結果
+
+
+def research_cutoff(as_of=None, log=print):
+    """決定新鮮度要跟哪一天比。
+
+    1. 有指定(`twdata doctor --as-of`、`run.ps1 -To`、`twdata all --to`)就用它
+    2. 沒指定,但這份資料是**原封不動匯入的資料包** → 用資料包的最後一天。
+       用指紋確認資料沒被動過;之後自己抓了新資料或重新 build,指紋不同,這條就不再適用
+    3. 都沒有 → None(跟今天比)
+    """
+    if as_of not in (None, "", "today"):
+        return pd.Timestamp(as_of)
+    p = C.TIDY.parent / "_meta" / SNAPSHOT
+    if not p.exists():
+        return None
+    import json
+
+    from .share import fingerprint
+    snap = json.loads(p.read_text(encoding="utf-8"))
+    if snap.get("fingerprint") != fingerprint() or not snap.get("data_last_date"):
+        return None
+    log(f"  (這份是匯入的資料包 {snap.get('package', '')},新鮮度以它的最後一天 {snap['data_last_date']} 為截止日)")
+    return pd.Timestamp(snap["data_last_date"])
+
+
+def doctor(log=print, as_of=None) -> int:
+    """跑全部檢查。回傳 exit code(有 FAIL = 1)。`as_of` = 研究截止日,見 `research_cutoff`。"""
     from .load import load_prices, load_table
     allpx = load_prices(adjust=False, listed_only=False)     # 沒過濾的,給上市櫃狀態檢查對照用
     try:
@@ -398,7 +458,7 @@ def doctor(log=print) -> int:
         check_stale_fill(px),
         check_unexplained_gaps(px, ev),
         check_source_mixing(px),
-        check_freshness(px),
+        check_freshness(px, research_cutoff(as_of, log)),
     ]
     icon = {OK: "✅", WARN: "⚠️ ", FAIL: "❌"}
     log("\n" + "=" * 78)

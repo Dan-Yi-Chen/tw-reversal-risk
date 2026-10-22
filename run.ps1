@@ -145,7 +145,11 @@ if ($Import) {
     & $py -u -m twdata.cli build
     if ($LASTEXITCODE -ne 0) { Die "整理失敗。把錯誤訊息貼到群組。" }
 }
-& $py -u -m twdata.cli doctor
+if ($Import -or $To -eq "today") {
+    & $py -u -m twdata.cli doctor
+} else {
+    & $py -u -m twdata.cli doctor --as-of $To    # 固定截止日的研究資料:新鮮度跟截止日比,不跟今天比
+}
 $doctorRc = $LASTEXITCODE
 & $py -u -m twdata.cli fingerprint
 

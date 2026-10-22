@@ -6,6 +6,7 @@
     twdata disposition --from 2020-01     # 抓處置股
     twdata build                          # raw → tidy parquet
     twdata doctor                         # 品質檢查(有 FAIL 回 exit 1)
+    twdata doctor --as-of 2026-09-22      # 固定截止日的研究資料:新鮮度跟截止日比,不跟今天比
     twdata all --from 2020-01-01          # 以上全部,一行搞定
 
 沒裝成套件也能跑:  python -m twdata.cli <指令>
@@ -33,11 +34,15 @@ def main(argv=None) -> int:
     ap.add_argument("--home", help=f"資料夾位置(預設 {C.HOME};也可用環境變數 TWDATA_HOME)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    for name, helptext in [("universe", "抓名冊"), ("build", "raw → tidy"), ("doctor", "品質檢查"),
+    for name, helptext in [("universe", "抓名冊"), ("build", "raw → tidy"),
                            ("schema", "重新產生 docs/SCHEMA.md(改過 schema.py 之後要跑)"),
                            ("sources", "列出所有已註冊的資料來源"),
                            ("fingerprint", "印出本機資料的指紋(三個人要一樣)")]:
         sub.add_parser(name, help=helptext)
+    p = sub.add_parser("doctor", help="品質檢查")
+    p.add_argument("--as-of", dest="as_of", default=None,
+                   help="研究截止日 YYYY-MM-DD:新鮮度跟這天比,不跟今天比。"
+                        "沒給的話,原封不動匯入的資料包會自動用資料包的最後一天")
     p = sub.add_parser("package", help="把 data/tidy/ 打包成 zip 分享給組員")
     p.add_argument("--out", help="輸出路徑(預設放在 repo 的上一層資料夾)")
     p = sub.add_parser("import-data", help="匯入組員分享的資料包")
@@ -178,7 +183,7 @@ def main(argv=None) -> int:
     elif args.cmd == "build":
         print(build_mod.build_all())
     elif args.cmd == "doctor":
-        return quality.doctor()
+        return quality.doctor(as_of=args.as_of)
     elif args.cmd == "all":
         do_universe()
         # 證交所逐日快照要先跑 —— FinMind 的代號清單從它來(那份才含已下市公司)
@@ -193,7 +198,7 @@ def main(argv=None) -> int:
         disposition.fetch_range(start, end, force=force)
         print("[build]")
         build_mod.build_all()
-        rc = quality.doctor()
+        rc = quality.doctor(as_of=None if args.end.lower() in ("today", "今天") else args.end)
         if rc_p == 2 or rc_m == 2:
             print("⏸  FinMind 額度用完,已抓到的都 build 好了。等額度恢復重跑同一個指令會續抓。")
         return rc or (1 if nfail else 0)
