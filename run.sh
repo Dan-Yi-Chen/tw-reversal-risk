@@ -2,8 +2,8 @@
 # 一鍵執行(macOS / Linux)—— 從零到拿到資料。
 #
 #   🟢 組員用這個(匯入共用資料,10 分鐘搞定,不用抓好幾小時):
-#   IMPORT=~/Downloads/twdata_tidy_2019-01-02_2026-09-22.zip bash run.sh
-#   (群組雲端上目前那一份。跑完最後印出的指紋應該是 cf229ef3fdfb)
+#   IMPORT=~/Downloads/twdata_tidy_2019-01-02_2026-09-22_9a226b0775d6.zip bash run.sh
+#   (群組雲端上目前那一份。跑完最後印出的指紋應該是 9a226b0775d6)
 #
 #   負責抓資料的人:
 #   bash run.sh                      # 預設抓 2021-09-01 起
@@ -106,7 +106,7 @@ if [ "$DOCTOR_RC" -eq 0 ]; then
   echo ""
   echo " 在 Python 裡這樣讀:"
   echo "     from twdata import load_prices"
-  echo "     px = load_prices('$FROM', adjust=True, with_margin=True)"
+  echo "     px = load_prices(adjust=True, with_margin=True)"
   echo ""
   echo " 上面如果有 WARN,那不是錯誤,是「你該知道的限制」。"
   echo " 每一條的訊息都寫了它是什麼意思,開始分析前讀一下。"

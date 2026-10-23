@@ -7,9 +7,9 @@
 
     🟢 **組員用這個**(匯入共用資料,10 分鐘搞定,不用抓好幾小時):
 
-        powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\路徑\twdata_tidy_2019-01-02_2026-09-22.zip
+        powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\路徑\twdata_tidy_2019-01-02_2026-09-22_9a226b0775d6.zip
 
-    (群組雲端上目前那一份。跑完最後印出的指紋應該是 cf229ef3fdfb)
+    (群組雲端上目前那一份。跑完最後印出的指紋應該是 9a226b0775d6)
 
     負責抓資料的人,想抓不同的期間:
 
@@ -160,7 +160,7 @@ if ($doctorRc -eq 0) {
     Write-Host ""
     Write-Host " 在 Python 裡這樣讀:" -ForegroundColor White
     Write-Host "     from twdata import load_prices" -ForegroundColor Gray
-    Write-Host "     px = load_prices('$From', adjust=True, with_margin=True)" -ForegroundColor Gray
+    Write-Host "     px = load_prices(adjust=True, with_margin=True)" -ForegroundColor Gray
     Write-Host ""
     Write-Host " 上面如果有黃色的 WARN,那不是錯誤,是「你該知道的限制」。" -ForegroundColor DarkGray
     Write-Host " 每一條的訊息都寫了它是什麼意思,開始分析前讀一下。" -ForegroundColor DarkGray

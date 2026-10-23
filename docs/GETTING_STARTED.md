@@ -232,14 +232,14 @@ FAIL 0 · WARN 0 · OK 12
 ```python
 from twdata import load_prices, load_universe, load_margin
 
-# 還原權值後的股價（除權息已處理）
-px = load_prices("2021-09-01", adjust=True)
+# 還原後的股價（除權息、減資、股票分割都處理好了）。專題一律讀全部，不要加起始日
+px = load_prices(adjust=True)
 
 # 想要一起帶融資融券
-px = load_prices("2021-09-01", adjust=True, with_margin=True)
+px = load_prices(adjust=True, with_margin=True)
 
 # 只要特定幾檔
-px = load_prices("2021-09-01", codes=["2330", "2317"])
+px = load_prices(codes=["2330", "2317"], adjust=True)
 
 # 名冊（含上市日、創新板標記、是否已下市）
 uni = load_universe()

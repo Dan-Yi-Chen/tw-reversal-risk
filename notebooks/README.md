@@ -9,13 +9,25 @@
 
 確定要給大家用的程式,請整理後搬到 `src/twrisk/`(共用區),那邊要走 PR。
 
-## 讀資料
+## 從這裡開始
 
 ```python
-from twdata import load_prices, load_universe, load_margin
+from twdata import load_prices
+from twrisk.labels import find_events, make_labels, MAIN
+from twrisk.splits import walk_forward
 
-px = load_prices("2021-09-01", adjust=True, with_margin=True)
+px = load_prices(adjust=True)            # 全部資料(2019 起)。不要加起始日:切資料要用 2019 年起的歷史
+ev = find_events(px)                     # 急漲後第一根下跌的事件
+lab = make_labels(px, MAIN, at=ev)       # y:1 = 反轉、0 = 延續(2024 年以後的遮掉)
+print(lab["y"].notna().sum())            # 應該是 15040;對不上就是資料不是最新那一份
+
+for name, tr, va in walk_forward(lab):   # 三輪:驗證 2021、2022、2023
+    ...                                  # lab[tr] 拿來訓練、lab[va] 拿來驗證
 ```
+
+- 要融資融券:`load_prices(adjust=True, with_margin=True)`
+- 特徵用 `code`、`date` 跟 `lab` 合併(`date` 是做預測的那一天)
+- 模型結果用 `twrisk.evaluate` 算,說明在 `docs/EVALUATION.md`
 
 ## 新組員加自己的資料夾
 
