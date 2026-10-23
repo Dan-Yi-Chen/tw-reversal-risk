@@ -104,6 +104,35 @@ def test_schema_doc_is_in_sync():
         "docs/SCHEMA.md 與 schema.py 不一致,跑 `twdata schema` 同步"
 
 
+def _local_prices(**kw):
+    """讀本機 data/ 的價格;沒有資料、或資料是舊版 build 產生的,就跳過。
+
+    這幾個是**資料檢查**,不是程式檢查。🔴 run.sh / run.ps1 是「先跑測試、再匯入新資料包」——
+    組員電腦上還是很舊的資料(沒有 listed 欄)時,這裡如果讓測試失敗,腳本就停在第 4 步,
+    永遠匯入不了新資料(2026-10-23 真的發生過)。舊資料是等一下要被換掉的東西,不是程式壞了。
+    """
+    from twdata import load_prices
+    try:
+        return load_prices(**kw)
+    except FileNotFoundError:
+        pytest.skip("本機還沒有資料,跳過(CI 不抓資料)")
+    except KeyError as e:
+        pytest.skip(f"本機資料是舊版 build 產生的,跳過 —— 匯入新的資料包後再跑({e})")
+
+
+def test_old_local_data_is_skipped_not_failed(tmp_path, monkeypatch):
+    """舊版資料(沒有 listed 欄)不可以讓測試失敗,不然組員卡在第 4 步、匯入不了新資料包。"""
+    from twdata import config as C
+    tidy = tmp_path / "tidy"
+    tidy.mkdir()
+    pd.DataFrame({"date": pd.to_datetime(["2026-09-22"]), "code": ["2330"], "close": [1500.0]}) \
+        .to_parquet(tidy / "prices_2026.parquet", index=False)
+    monkeypatch.setattr(C, "TIDY", tidy)
+    with pytest.raises(pytest.skip.Exception, match="舊版"):
+        _local_prices(adjust=False)
+
+
+@pytest.mark.data
 class TestNonPositivePrices:
     """價格 0 不是價格。
 
@@ -113,11 +142,7 @@ class TestNonPositivePrices:
     """
 
     def test_zero_price_must_not_survive_build(self):
-        from twdata import load_prices
-        try:
-            px = load_prices(adjust=False, common_only=False)
-        except FileNotFoundError:
-            pytest.skip("本機還沒有資料,跳過(CI 不抓資料)")
+        px = _local_prices(adjust=False, common_only=False)
         cols = ["open", "high", "low", "close"]
         bad = px[(px[cols] <= 0).any(axis=1)]
         assert len(bad) == 0, f"有 {len(bad)} 列價格 ≤0,應該在 build 時轉成缺值"
@@ -170,11 +195,8 @@ class TestDelistedEtfNotTreatedAsCommonStock:
         assert "2330" in kept, "普通股不可以被排除"
         assert "6806" in kept, "已下市的普通股必須保留(否則就是存活者偏誤)"
 
+    @pytest.mark.data
     def test_panel_has_no_etf(self):
-        from twdata import load_prices
-        try:
-            px = load_prices(adjust=False)
-        except FileNotFoundError:
-            pytest.skip("本機還沒有資料")
+        px = _local_prices(adjust=False)
         etf = sorted(c for c in px["code"].unique() if str(c).startswith("00"))
         assert not etf, f"面板裡還有 ETF: {etf}"

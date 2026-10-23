@@ -25,3 +25,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "data: 讀本機 data/ 的資料檢查(不是程式檢查)。run.sh / run.ps1 第 4 步不跑,資料由第 7 步的 doctor 檢查",
+]
