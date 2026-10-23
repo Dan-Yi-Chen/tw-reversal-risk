@@ -212,3 +212,13 @@ def test_cash_capital_increase_ex_day_can_fall_to_the_theoretical_limit():
     assert quality.check_unexplained_gaps(px)["status"] == WARN               # 不知道是現金增資就是跳空
     r = quality.check_unexplained_gaps(px, ev)
     assert r["status"] == OK and "現金增資除權日的稀釋 1 筆" in r["msg"]
+
+
+# ---------------------------------------------------------------- 舊版資料包
+def test_outdated_package_is_named():
+    """匯入到舊資料包時,doctor 要直接說「換新的資料包」,不要只丟幾個看不懂的 WARN。"""
+    ev_old = pd.DataFrame({"code": ["2330"], "ex_date": pd.to_datetime(["2026-07-01"]), "factor": [0.99]})
+    px_old = pd.DataFrame(columns=["date", "code", "close", "listed"])
+    assert quality.outdated_columns(px_old, ev_old) == ["prices.exch_confirmed", "corp_actions.ref_theoretical"]
+    px_new = pd.DataFrame(columns=["date", "code", "close", "listed", "exch_confirmed"])
+    assert quality.outdated_columns(px_new, ev_old.assign(ref_theoretical=1.0)) == []

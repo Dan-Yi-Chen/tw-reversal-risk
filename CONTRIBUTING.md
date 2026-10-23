@@ -115,7 +115,7 @@ Source("institutional", "三大法人買賣超", schema.INSTITUTIONAL,
 ```python
 from twdata import load_prices, load_universe, load_margin
 
-px = load_prices("2021-01-01", adjust=True, with_margin=True)
+px = load_prices(adjust=True, with_margin=True)     # 全部資料;專題不要加起始日
 ```
 
 🔴 **不要自己 `pd.read_parquet('data/tidy/...')`。**
@@ -163,6 +163,10 @@ TWDATA_HOME=$(mktemp -d) pytest
 
 兩種都要過(需要資料的測試會自動 skip,那是正常的)。
 
+**讀本機 `data/` 的測試要標 `@pytest.mark.data`**,資料不存在或是舊格式時要 `pytest.skip`,不可以失敗。
+`run.sh` / `run.ps1` 第 4 步只跑程式測試(`pytest -m "not data"`),因為它在**匯入新資料包之前**執行 ——
+拿組員電腦上的舊資料做資料檢查,只會擋住匯入(2026-10-23 真的發生過)。資料本身由第 7 步的 `doctor` 檢查。
+
 > 真實案例:ETF 排除規則有一段「名冊載不到就提早 return」,而那個 return
 > 剛好在 `00` 規則前面。本機有名冊所以測試過了,CI 的乾淨機器上 `00` 規則根本沒執行。
 > 更糟的是這不只是測試問題 —— 組員先跑 `fetch-finmind` 再跑 `universe` 的話,
@@ -193,8 +197,8 @@ notebooks/brian/     個人
 **只有負責資料的人跑 `twdata all`。** 其他人匯入他打包的資料:
 
 ```bash
-twdata import-data twdata_tidy_2019-01-02_2026-09-22.zip
-twdata fingerprint          # 印出指紋:這份是 cf229ef3fdfb,三個人要一樣
+twdata import-data twdata_tidy_2019-01-02_2026-09-22_9a226b0775d6.zip --force
+twdata fingerprint          # 印出指紋:這份是 9a226b0775d6,三個人要一樣
 ```
 
 之後新打包的資料包檔名會帶指紋(`twdata_tidy_起始日_結束日_指紋.zip`),匯入後印出的指紋要跟檔名最後那串一樣。

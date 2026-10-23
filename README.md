@@ -32,7 +32,7 @@ twdata all --from 2021-09-01 --wait-quota
 ```python
 from twdata import load_prices, load_universe
 
-px  = load_prices("2020-01-01", adjust=True)   # 還原價
+px  = load_prices(adjust=True)                 # 還原價(全部資料)
 uni = load_universe()                          # 名冊(含上市日、創新板旗標)
 
 px.head()

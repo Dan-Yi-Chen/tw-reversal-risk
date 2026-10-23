@@ -183,9 +183,11 @@ def check_stale_fill(px: pd.DataFrame, min_run: int = 3) -> dict:
         return len(pd.DataFrame({"code": d.loc[mask, "code"], "g": grp[mask]}).drop_duplicates())
 
     if bad.any():
+        why = ("這份資料沒有 exch_confirmed 欄(舊版資料包),確認不了 —— 匯入最新的資料包"
+               if "exch_confirmed" not in d else "先確認來源不是在填值")
         return _r("前值填充", WARN,
                   f"{n_runs(bad):,} 段連續 ≥{min_run} 天收盤價與成交量完全相同、交易所的行情沒有確認"
-                  f"({int(bad.sum()):,} 列)—— 先確認來源不是在填值",
+                  f"({int(bad.sum()):,} 列)—— {why}",
                   d.loc[bad, ["date", "code", "close", "volume_shares"]].head(20))
     return _r("前值填充", OK,
               f"{n_runs(stale):,} 段連續 ≥{min_run} 天同價同量({int(stale.sum()):,} 列),"
@@ -230,9 +232,11 @@ def check_unexplained_gaps(px: pd.DataFrame, events: pd.DataFrame | None = None,
     over = ((d["ret"] > 1.1 ** k - 1 + slack) | (d["ret"] < floor - slack)).to_numpy()
     big = d[over & ~new_listing]
     if len(big):
+        why = ("除權息表是舊版(沒有減資與股票分割)—— 匯入最新的資料包"
+               if events is None or "ref_theoretical" not in events
+               else f"有公司行為沒還原,或資料錯。涉及 {big['code'].nunique()} 檔,逐筆對照交易所行情")
         return _r("無法解釋的跳空", WARN,
-                  f"{len(big):,} 筆還原後的變動超過漲跌幅(已考慮連續沒成交的天數,新股前 5 天不算)"
-                  f"—— 有公司行為沒還原,或資料錯。涉及 {big['code'].nunique()} 檔,逐筆對照交易所行情",
+                  f"{len(big):,} 筆還原後的變動超過漲跌幅(已考慮連續沒成交的天數,新股前 5 天不算)—— {why}",
                   big.assign(gap_days=k[over & ~new_listing])[["date", "code", "close", "ret", "gap_days"]].head(20))
     beyond = (d["ret"].abs() > 0.1 + slack).to_numpy()            # 超過單日 ±10% 的,各有正常原因
     n_new, n_dil = int((beyond & new_listing).sum()), int((beyond & ~new_listing & dilution).sum())
@@ -274,7 +278,7 @@ def check_source_mixing(px: pd.DataFrame) -> dict:
     if len(mixed):
         return _r("來源混用", WARN,
                   f"{len(mixed):,} 列的成交量來自櫃買直連(只算一般交易整股),跟 FinMind 的口徑不同 —— "
-                  f"這份資料是舊版 build 產生的,重跑 `twdata build` 會把這些列的量能留空",
+                  f"這份資料是舊版資料包,匯入最新的資料包就好(負責資料的人:重跑 `twdata build`)",
                   mixed[["date", "code", "market", "volume_shares"]].head(20))
     return _r("來源混用", OK,
               f"成交量只有 FinMind 一種口徑:FinMind {int((px['source'] == 'finmind').sum()):,} 列;"
@@ -518,6 +522,22 @@ def doctor(log=print, as_of=None) -> int:
     n_warn = sum(r["status"] == WARN for r in results)
     log("=" * 78)
     log(f"FAIL {n_fail} · WARN {n_warn} · OK {len(results) - n_fail - n_warn}")
-    if n_warn and not n_fail:
+    old = outdated_columns(allpx, ev)
+    if old:
+        log(f"⚠️  這份資料是舊版資料包(少了 {'、'.join(old)}),減資和股票分割沒有還原 —— 上面的 WARN / FAIL 多半是這個原因。")
+        log("    到群組雲端下載最新的資料包重新匯入就好;負責資料的人重跑 `twdata build`。")
+    elif n_warn and not n_fail:
         log("WARN 不代表資料壞掉,代表有你應該知道的限制 —— 讀一下訊息再決定要不要處理。")
     return 1 if n_fail else 0
+
+
+def outdated_columns(px: pd.DataFrame, events: pd.DataFrame | None) -> list[str]:
+    """舊版資料包少了哪些欄(2026-10-22 起的 build 才有)。空清單 = 是新版。
+
+    組員最容易犯的錯是匯入到雲端上的舊資料包:檢查會跳出好幾個看不懂的 WARN,
+    其實只要換新的資料包。所以 doctor 直接講這一句。
+    """
+    missing = [f"prices.{c}" for c in ("listed", "exch_confirmed") if c not in px.columns]
+    if events is not None and not events.empty and "ref_theoretical" not in events.columns:
+        missing.append("corp_actions.ref_theoretical")
+    return missing
