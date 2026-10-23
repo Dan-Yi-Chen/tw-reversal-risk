@@ -7,7 +7,7 @@
 
 抓資料請用命令列 `twdata all --from 2020-01-01`。
 """
-from .load import load_prices, load_table, load_universe
+from .load import load_margin, load_prices, load_table, load_universe
 
-__all__ = ["load_prices", "load_universe", "load_table"]
+__all__ = ["load_prices", "load_universe", "load_margin", "load_table"]
 __version__ = "0.1.0"
