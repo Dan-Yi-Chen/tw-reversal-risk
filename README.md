@@ -14,6 +14,7 @@
 > 📋 **題目定義、分工與時程**：[`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md)（全組共用的正本）。
 
 > 🏷️ **事件、標籤與切資料**：[`docs/LABELS.md`](docs/LABELS.md)。主標籤和 SOTA 標籤都從 `twrisk.labels` 拿，不要自己另外算。
+> 📏 **評估方式與基準線**：[`docs/EVALUATION.md`](docs/EVALUATION.md)。模型結果一律用 `twrisk.evaluate` 算，跟不用特徵的基準線比。
 
 ## 三行開始
 
