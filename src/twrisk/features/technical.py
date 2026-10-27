@@ -123,6 +123,16 @@ def _roll(g, values: pd.Series, n: int, how: str, **kw) -> pd.Series:
     return values.groupby(g, sort=False).transform(lambda s: getattr(s.rolling(n, min_periods=n), how)(**kw))
 
 
+def _rsi(g, c: pd.Series, prev_c: pd.Series, n: int = 14) -> np.ndarray:
+    """RSI(Wilder):平均漲幅 / 平均跌幅;都沒跌是 100,都沒動(一字線)是 50。"""
+    delta = c - prev_c
+    up = _ewm(g, delta.clip(lower=0), 1 / n, n)
+    down = _ewm(g, (-delta).clip(lower=0), 1 / n, n)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(down > 0, 100 - 100 / (1 + up / down),
+                        np.where(up > 0, 100.0, np.where(up.notna(), 50.0, np.nan)))
+
+
 def _mean_abs_dev(values: np.ndarray, n: int) -> np.ndarray:
     """滾動平均絕對偏差(CCI 用)。前 n−1 列是空值。"""
     out = np.full(len(values), np.nan)
@@ -379,13 +389,7 @@ def technical_features(px: pd.DataFrame) -> pd.DataFrame:
     for n in (5, 20, 60):
         out[f"ma_gap_{n}"] = c / _roll(g, c, n, "mean") - 1
 
-    # RSI(Wilder):平均漲幅 / 平均跌幅;都沒跌是 100,都沒動(一字線)是 50
-    delta = c - prev_c
-    up = _ewm(g, delta.clip(lower=0), 1 / 14, 14)
-    down = _ewm(g, (-delta).clip(lower=0), 1 / 14, 14)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        out["rsi_14"] = np.where(down > 0, 100 - 100 / (1 + up / down),
-                                 np.where(up > 0, 100.0, np.where(up.notna(), 50.0, np.nan)))
+    out["rsi_14"] = _rsi(g, c, prev_c)
 
     # MACD(12, 26, 9),除以收盤價讓高價股、低價股可以比
     ema12 = _ewm(g, c, 2 / 13, 12)
