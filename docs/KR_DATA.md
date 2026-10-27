@@ -2,6 +2,7 @@
 
 老師要求在**同一個市場**跟 SOTA 比：論文 Kang (2025), arXiv:2504.02249 用的是韓股 KOSPI + KOSDAQ。
 這份資料就是為了這件事準備的，程式在 `src/krdata/`，跟台股的 `twdata` 分開。
+用論文的任務設定跑我們模型的結果見 [`KR_SOTA_COMPARISON.md`](KR_SOTA_COMPARISON.md)。
 
 ## 組員：拿到資料（5 分鐘）
 
