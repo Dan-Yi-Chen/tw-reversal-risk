@@ -139,6 +139,19 @@ feats = technical_features(px)                         # 台股的特徵函式�
 - 要請重現 SOTA 的人（Brian）決定：照論文**寫的**定義（`KANG_KIM`，目前的做法），還是照**比例對得上**的那一種，
   並在報告裡寫清楚這個落差。
 
+## 資料包裡沒有的：VKOSPI
+
+Chung & Kim (2026) 的崩跌模型最重要的特徵是 **VKOSPI**（KOSPI 200 選擇權隱含波動率指數）。它只有韓國交易所（data.krx.co.kr）有，
+而且 2024-12-27 起要登入（Kakao／Naver 帳號）才能查；Yahoo、Naver 金融、stooq 都沒有這個序列。所以資料包裡沒有。
+
+要用的話，自己登入 KRX 資訊資料系統，搜尋「VKOSPI」（지수 › 파생상품지수），期間拉 2014-10-01 ～ 2024-09-30，匯出 CSV（要有日期與收盤兩欄），然後：
+
+```bash
+python notebooks/danny/kr_chung_crash.py --vkospi 下載的檔案.csv
+```
+
+程式會自己認「일자 / date」與「종가 / close」兩欄，對齊 KOSPI 日曆。沒有這個檔時，用 KOSPI 指數的 20 日實現波動當代理（見 [`KR_CHUNG_COMPARISON.md`](KR_CHUNG_COMPARISON.md)）。
+
 ## 已知的坑
 
 - **成交量沒有還原**，也沒有成交金額。`load_kr_prices` 的 `turnover_twd` 是估計值（還原收盤 × 未還原股數，單位韓元），
