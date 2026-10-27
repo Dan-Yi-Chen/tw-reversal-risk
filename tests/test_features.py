@@ -63,6 +63,51 @@ def test_bearish_divergence():
     assert flat["price_hh_20"] == 0 and flat["bear_div_count"] == 0     # 沒創高就不算背離
 
 
+def _weekly_bars(px):
+    """完整的週 K(週一到週日):開 = 第一天開盤、高低 = 整週最高最低、收 = 最後一天收盤、金額 = 加總。"""
+    w = px.assign(week=px["date"].dt.to_period("W-SUN")).groupby(["code", "week"], sort=False).agg(
+        date=("date", "last"), adj_open=("adj_open", "first"), adj_high=("adj_high", "max"),
+        adj_low=("adj_low", "min"), adj_close=("adj_close", "last"), turnover_twd=("turnover_twd", "sum"))
+    return w.reset_index().drop(columns="week")
+
+
+WEEKLY_VS_DAILY = {"w_ret_1": "ret_1", "w_ma_gap_20": "ma_gap_20", "w_rsi_14": "rsi_14", "w_macd": "macd",
+                   "w_macd_hist": "macd_hist", "w_kd_k": "kd_k", "w_kd_d": "kd_d", "w_bb_pct_b": "bb_pct_b"}
+
+
+def _two_stocks_with_holidays():
+    px = pd.concat([_px("2330", n=400, seed=3), _px("2317", n=400, seed=4)], ignore_index=True)
+    off = pd.bdate_range("2021-02-08", periods=5).append(pd.DatetimeIndex(["2021-06-14"]))   # 放一整週 + 一天
+    return px[~px["date"].isin(off)].reset_index(drop=True)
+
+
+def test_weekly_equals_daily_formulas_on_weekly_bars():
+    """每週最後一個交易日:週 K 特徵 = 先做出完整週 K、再用日 K 的公式算。"""
+    px = _two_stocks_with_holidays()
+    m = technical_features(px).merge(technical_features(_weekly_bars(px)), on=["code", "date"], suffixes=("", "_wk"))
+    assert len(m) == px.groupby(["code", px["date"].dt.to_period("W-SUN")]).ngroups
+    for mine, ref in WEEKLY_VS_DAILY.items():
+        assert m[mine].notna().sum() > 20, mine
+        pd.testing.assert_series_equal(m[mine], m[f"{ref}_wk"], check_names=False, rtol=1e-9, atol=1e-12)
+
+
+def test_weekly_mid_week_uses_the_week_so_far():
+    """週中的某一天 = 之前完整的週 + 本週到今天為止這一根,跟只拿到今天為止的資料重算一樣。"""
+    px = _two_stocks_with_holidays()
+    f = technical_features(px)
+    mid_week = px.index[px["date"].dt.dayofweek.isin([1, 2, 3])]
+    for i in (mid_week[150], mid_week[200], mid_week[-40]):        # 兩檔股票都抽到、都有 30 週以上的歷史
+        day = px.loc[i]
+        upto = px[(px["code"] == day["code"]) & (px["date"] <= day["date"])]
+        ref = technical_features(_weekly_bars(upto)).iloc[-1]
+        row = f[(f["code"] == day["code"]) & (f["date"] == day["date"])].iloc[0]
+        for mine, col in WEEKLY_VS_DAILY.items():
+            assert row[mine] == pytest.approx(ref[col], rel=1e-9, nan_ok=True), (i, mine)
+        monday = day["date"].to_period("W-SUN").start_time
+        last_week_close = upto.loc[upto["date"] < monday, "adj_close"].iloc[-1]
+        assert row["w_ret_1"] == pytest.approx(day["adj_close"] / last_week_close - 1)
+
+
 def test_short_history_is_empty_not_filled():
     f = technical_features(_px(n=30))
     assert f["ma_gap_60"].isna().all() and f["ma_gap_20"].notna().sum() == 11
