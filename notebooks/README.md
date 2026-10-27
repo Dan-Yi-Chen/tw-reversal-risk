@@ -21,6 +21,9 @@ ev = find_events(px)                     # 急漲後第一根下跌的事件
 lab = make_labels(px, MAIN, at=ev)       # y:1 = 反轉、0 = 延續(2024 年以後的遮掉)
 print(lab["y"].notna().sum())            # 應該是 15040;對不上就是資料不是最新那一份
 
+from twrisk.features import technical_features
+lab = lab.merge(technical_features(px), on=["code", "date"], how="left")   # 加上 22 個技術指標
+
 for name, tr, va in walk_forward(lab):   # 三輪:驗證 2021、2022、2023
     ...                                  # lab[tr] 拿來訓練、lab[va] 拿來驗證
 ```
