@@ -117,6 +117,7 @@
 ### 跟論文的數字能不能比
 
 不能直接比。論文：Kang (2025), *Stock Price Prediction Using Triple Barrier Labeling and Raw OHLCV Data: Evidence from Korean Markets*, arXiv:2504.02249。
+（在韓股用論文的資料和切法重跑我們模型的結果，見 [`KR_SOTA_COMPARISON.md`](KR_SOTA_COMPARISON.md)。）
 
 | | 論文 | 我們（同一個標籤） |
 |---|---|---|
