@@ -20,6 +20,7 @@
 這樣大家的特徵可以直接 merge 在一起。
 """
 from .margin import MARGIN_FEATURES, margin_features
+from .paper import PAPER_FEATURES, paper_features
 from .technical import FEATURES, technical_features
 
-__all__ = ["FEATURES", "technical_features", "MARGIN_FEATURES", "margin_features"]
+__all__ = ["FEATURES", "technical_features", "MARGIN_FEATURES", "margin_features", "PAPER_FEATURES", "paper_features"]
