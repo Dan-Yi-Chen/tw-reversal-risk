@@ -18,6 +18,8 @@
 > 📈 **技術指標特徵**：[`docs/FEATURES.md`](docs/FEATURES.md)。日 K 34 個常見指標、6 個背離特徵、週 K 31 個指標（`twrisk.features.technical_features`），融資融券 10 個（`margin_features`），SOTA 論文用的一目均衡表、Stochastic RSI、CMF、長天期 EMA 9 個（`paper_features`），都是一行算完。
 > 🇰🇷 **韓股資料（跟 SOTA 論文在同一個市場比較）**：[`docs/KR_DATA.md`](docs/KR_DATA.md)。`python -m krdata import-data 檔案.zip` 匯入，`from krdata import load_kr_prices` 讀，欄位名跟台股一樣。
 > 🏁 **最終測試結果（2024–2026）**：[`docs/FINAL_TEST.md`](docs/FINAL_TEST.md)。🔴 測試期已經用掉，之後的 2024–2026 數字都要註明「測試期已經看過」。
+> 🧪 **五種模型同一套流程**：[`docs/MODEL_COMPARISON.md`](docs/MODEL_COMPARISON.md)。邏輯迴歸、LightGBM、隨機森林、XGBoost、CatBoost 差不到可以分辨；模型設定都在 `notebooks/danny/model_zoo.py`，加模型只要加一行。
+> 🇰🇷 **跟韓股 SOTA 比**：[`docs/KR_SOTA_COMPARISON.md`](docs/KR_SOTA_COMPARISON.md)（Kang 2025 的三類標籤設定）、[`docs/KR_CHUNG_COMPARISON.md`](docs/KR_CHUNG_COMPARISON.md)（Chung & Kim 2026 的崩跌風險設定）。
 
 ## 三行開始
 
