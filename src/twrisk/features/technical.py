@@ -54,6 +54,20 @@ FEATURES: dict[str, tuple[str, str]] = {
     "div_kd_20": ("背離", "kd_k 在最近高點那天 − 在前一個高點那天;價格創高而這個 < 0 = KD 頂背離"),
     "div_turnover_20": ("背離(價量)", "log(最近 5 天平均成交金額 / 前 20 天平均成交金額);價格創高而這個 < 0 = 價漲量縮"),
     "bear_div_count": ("背離", "價格創高時,RSI、MACD、K、成交金額有幾個沒跟著變高(0~4);價格沒創高記 0"),
+    # 週 K:之前完整的週 + 本週到今天為止這一根(還沒走完的週 K),公式跟日 K 一樣、單位換成週
+    "w_ret_1": ("週 K 報酬率", "close / 上週收盤 − 1(本週到今天的漲跌)"),
+    "w_ret_4": ("週 K 報酬率", "close / 4 週前的週收盤 − 1"),
+    "w_ret_13": ("週 K 報酬率", "close / 13 週前的週收盤 − 1(約一季)"),
+    "w_ma_gap_10": ("週 K 均線乖離", "close / 10 週均線 − 1"),
+    "w_ma_gap_20": ("週 K 均線乖離", "close / 20 週均線 − 1"),
+    "w_rsi_14": ("週 K RSI", "週收盤的 RSI,14 週,Wilder 平滑"),
+    "w_macd": ("週 K MACD", "週收盤的 (EMA12 − EMA26) / close"),
+    "w_macd_hist": ("週 K MACD", "w_macd − 它的 EMA9(同樣除以 close)"),
+    "w_kd_k": ("週 K KD", "9 週的 RSV,K = 2/3 × 上週 K + 1/3 × RSV"),
+    "w_kd_d": ("週 K KD", "D = 2/3 × 上週 D + 1/3 × K"),
+    "w_bb_pct_b": ("週 K 布林通道", "(close − 下軌) / (上軌 − 下軌),20 週、2 倍標準差"),
+    "w_turnover_ratio_4": ("週 K 量比", "本週平均每天成交金額 / 前 4 週平均每天成交金額"),
+    "w_high_gap_52": ("週 K 離前高", "close / 52 週最高價 − 1"),
 }
 
 _COLS = ["code", "date", "adj_open", "adj_high", "adj_low", "adj_close", "turnover_twd"]
@@ -100,6 +114,102 @@ def _two_peaks(c: np.ndarray, pos: np.ndarray, recent: int = 5, prior: int = 20)
         a[i[ok]] = (w[:, prior:].argmax(axis=1) + i - recent + 1)[ok]
         b[i[ok]] = (w[:, :prior].argmax(axis=1) + i - span + 1)[ok]
     return a, b
+
+
+def _weekly(d: pd.DataFrame) -> dict[str, np.ndarray]:
+    """週 K 指標。每天看到的週線 = 之前完整的週 + 本週到今天為止這一根(跟看盤軟體一樣),
+    所以每個值都只用到當天收盤為止的資料;到了週五(本週最後一個交易日),就等於用完整週 K 算的值。
+
+    做法:先用完整的週算出「到上週為止」的狀態(EMA、滾動視窗),再把本週到今天這一根接上去。
+    """
+    c = d["adj_close"].to_numpy(float)
+    week = d["date"].dt.to_period("W-SUN")                      # 週一到週日算一週
+    wid = ((d["code"] != d["code"].shift()) | (week != week.shift())).cumsum().to_numpy() - 1
+    by_week = pd.Series(wid)
+    hi_sofar = d["adj_high"].groupby(wid).cummax().to_numpy()   # 本週到今天的最高、最低、成交金額、天數
+    lo_sofar = d["adj_low"].groupby(wid).cummin().to_numpy()
+    amt = d["turnover_twd"]
+    amt_sofar = amt.groupby(wid).cumsum().where(~amt.isna().groupby(wid).cummax()).to_numpy()
+    days_sofar = by_week.groupby(wid).cumcount().to_numpy() + 1
+
+    last = np.r_[wid[1:] != wid[:-1], True]                     # 每週最後一個交易日 = 完整的週 K
+    gw = d["code"].to_numpy()[last]
+    close_w, high_w, low_w = c[last], hi_sofar[last], lo_sofar[last]
+    amt_w, days_w = amt_sofar[last], days_sofar[last].astype(float)
+    nth = pd.Series(gw).groupby(gw, sort=False).cumcount().to_numpy()[wid]   # 今天是這檔股票的第幾週(從 0 起)
+
+    def weekly(values) -> pd.Series:
+        return pd.Series(np.asarray(values, dtype=float)).groupby(gw, sort=False)
+
+    def before(values, k=1) -> np.ndarray:
+        """完整週的序列往後挪 k 週,再對到每一天:= 這一天往前數第 k 個完整週的值。"""
+        return weekly(values).shift(k).to_numpy()[wid]
+
+    def roll(values, n, how, **kw):
+        return weekly(values).transform(lambda s: getattr(s.rolling(n, min_periods=n), how)(**kw)).to_numpy()
+
+    def ema_state(values, alpha):
+        return weekly(values).transform(lambda s: s.ewm(alpha=alpha, adjust=False).mean()).to_numpy()
+
+    def ema_now(x, state_prev, alpha):
+        """把今天的值接到上週為止的 EMA 後面;還沒有上週狀態就從今天開始。"""
+        return np.where(np.isnan(state_prev), x, alpha * x + (1 - alpha) * state_prev)
+
+    out = {}
+    for k in (1, 4, 13):
+        out[f"w_ret_{k}"] = c / before(close_w, k) - 1
+
+    # 均線、布林:前幾週的平均與離差 + 今天這一根(Welford 更新,數值穩定)
+    m9 = before(roll(close_w, 9, "mean"))
+    out["w_ma_gap_10"] = c / ((9 * m9 + c) / 10) - 1
+    m19, var19 = before(roll(close_w, 19, "mean")), before(roll(close_w, 19, "var", ddof=0))
+    m20 = m19 + (c - m19) / 20
+    sd20 = np.sqrt(np.maximum(var19 * 19 + (c - m19) * (c - m20), 0) / 20)
+    out["w_ma_gap_20"] = c / m20 - 1
+    with np.errstate(divide="ignore", invalid="ignore"):
+        out["w_bb_pct_b"] = np.where(sd20 > 0, (c - (m20 - 2 * sd20)) / (4 * sd20), np.nan)
+
+    # RSI(14 週):第一週沒有漲跌,所以要第 15 週才有值
+    delta_w = close_w - weekly(close_w).shift(1).to_numpy()
+    delta = c - before(close_w)
+    up = ema_now(np.maximum(delta, 0), before(ema_state(np.maximum(delta_w, 0), 1 / 14)), 1 / 14)
+    down = ema_now(np.maximum(-delta, 0), before(ema_state(np.maximum(-delta_w, 0), 1 / 14)), 1 / 14)
+    up[np.isnan(delta)] = down[np.isnan(delta)] = np.nan
+    with np.errstate(divide="ignore", invalid="ignore"):
+        rsi = np.where(down > 0, 100 - 100 / (1 + up / down),
+                       np.where(up > 0, 100.0, np.where(~np.isnan(up), 50.0, np.nan)))
+    out["w_rsi_14"] = np.where(nth >= 14, rsi, np.nan)
+
+    # MACD(12, 26, 9 週)
+    def macd_line(e12, e26, n_weeks):
+        return np.where(n_weeks >= 26, e12 - e26, np.nan)
+
+    nth_w = nth[last]
+    e12_w, e26_w = ema_state(close_w, 2 / 13), ema_state(close_w, 2 / 27)
+    macd_w = macd_line(e12_w, e26_w, nth_w + 1)
+    macd = macd_line(ema_now(c, before(e12_w), 2 / 13), ema_now(c, before(e26_w), 2 / 27), nth + 1)
+    signal = ema_now(macd, before(ema_state(macd_w, 2 / 10)), 2 / 10)
+    out["w_macd"] = macd / c
+    out["w_macd_hist"] = np.where(nth >= 25 + 8, (macd - signal) / c, np.nan)
+
+    # KD(9 週;9 週沒有高低差時 RSV 記 50)
+    def rsv_of(close, hi9, lo9):
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return np.where(hi9 > lo9, (close - lo9) / (hi9 - lo9) * 100, np.where(~np.isnan(hi9), 50.0, np.nan))
+
+    rsv_w = rsv_of(close_w, roll(high_w, 9, "max"), roll(low_w, 9, "min"))
+    rsv = rsv_of(c, np.fmax(before(roll(high_w, 8, "max")), hi_sofar), np.fmin(before(roll(low_w, 8, "min")), lo_sofar))
+    rsv[nth < 8] = np.nan                                        # np.fmax 會把空值當成沒有,9 週不夠要再擋一次
+    k_w = ema_state(rsv_w, 1 / 3)
+    out["w_kd_k"] = k_now = ema_now(rsv, before(k_w), 1 / 3)
+    out["w_kd_d"] = ema_now(k_now, before(ema_state(k_w, 1 / 3)), 1 / 3)
+
+    base = before(roll(amt_w, 4, "sum")) / before(roll(days_w, 4, "sum"))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        out["w_turnover_ratio_4"] = np.where(base > 0, amt_sofar / days_sofar / base, np.nan)
+    hi52 = np.where(nth >= 51, np.fmax(before(roll(high_w, 51, "max")), hi_sofar), np.nan)
+    out["w_high_gap_52"] = c / hi52 - 1
+    return out
 
 
 def technical_features(px: pd.DataFrame) -> pd.DataFrame:
@@ -196,4 +306,7 @@ def technical_features(px: pd.DataFrame) -> pd.DataFrame:
     divs = out[["div_rsi_20", "div_macd_20", "div_kd_20", "div_turnover_20"]]
     count = (divs < 0).sum(axis=1).where(out["price_hh_20"] > 0, 0).astype(float)
     out["bear_div_count"] = count.where(out["price_hh_20"].notna() & divs.notna().all(axis=1))
+
+    for col, values in _weekly(d).items():
+        out[col] = values
     return out[["code", "date", *FEATURES]]

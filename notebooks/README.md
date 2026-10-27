@@ -22,7 +22,7 @@ lab = make_labels(px, MAIN, at=ev)       # y:1 = 反轉、0 = 延續(2024 年以
 print(lab["y"].notna().sum())            # 應該是 15040;對不上就是資料不是最新那一份
 
 from twrisk.features import technical_features
-lab = lab.merge(technical_features(px), on=["code", "date"], how="left")   # 加上 28 個技術指標特徵
+lab = lab.merge(technical_features(px), on=["code", "date"], how="left")   # 加上 41 個技術指標特徵(日 K + 週 K)
 
 for name, tr, va in walk_forward(lab):   # 三輪:驗證 2021、2022、2023
     ...                                  # lab[tr] 拿來訓練、lab[va] 拿來驗證
