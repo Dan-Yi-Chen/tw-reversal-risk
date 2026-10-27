@@ -16,6 +16,7 @@
 > 🏷️ **事件、標籤與切資料**：[`docs/LABELS.md`](docs/LABELS.md)。主標籤和 SOTA 標籤都從 `twrisk.labels` 拿，不要自己另外算。
 > 📏 **評估方式與基準線**：[`docs/EVALUATION.md`](docs/EVALUATION.md)。模型結果一律用 `twrisk.evaluate` 算，跟不用特徵的基準線比。
 > 📈 **技術指標特徵**：[`docs/FEATURES.md`](docs/FEATURES.md)。日 K 34 個常見指標、6 個背離特徵、週 K 31 個指標（`twrisk.features.technical_features`），融資融券 10 個（`margin_features`），都是一行算完。
+> 🏁 **最終測試結果（2024–2026）**：[`docs/FINAL_TEST.md`](docs/FINAL_TEST.md)。🔴 測試期已經用掉，之後的 2024–2026 數字都要註明「測試期已經看過」。
 
 ## 三行開始
 
