@@ -15,7 +15,7 @@
 
 > 🏷️ **事件、標籤與切資料**：[`docs/LABELS.md`](docs/LABELS.md)。主標籤和 SOTA 標籤都從 `twrisk.labels` 拿，不要自己另外算。
 > 📏 **評估方式與基準線**：[`docs/EVALUATION.md`](docs/EVALUATION.md)。模型結果一律用 `twrisk.evaluate` 算，跟不用特徵的基準線比。
-> 📈 **技術指標特徵**：[`docs/FEATURES.md`](docs/FEATURES.md)。22 個常見指標，`twrisk.features.technical_features` 一行算完。
+> 📈 **技術指標特徵**：[`docs/FEATURES.md`](docs/FEATURES.md)。22 個常見指標加 6 個背離特徵，`twrisk.features.technical_features` 一行算完。
 
 ## 三行開始
 

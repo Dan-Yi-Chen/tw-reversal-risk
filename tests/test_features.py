@@ -51,9 +51,22 @@ def test_known_values():
     assert np.isnan(flat["bb_pct_b"])                           # 沒有波動,通道寬度是 0
 
 
+def test_bearish_divergence():
+    """急漲到 80 → 拉回 → 慢慢震盪到 81:價格創新高,但 RSI、MACD、K 都比前一個高點低。"""
+    c = np.r_[np.full(45, 50.0), np.linspace(50, 80, 16)[1:], np.linspace(80, 72, 8)[1:],
+              [73, 74.5, 74, 76, 75.5, 78, 77.5, 81.0], [80.5, 80.0]]
+    last = technical_features(_px(closes=c)).iloc[-1]          # 最近高點 81(第 74 列),前一個高點 80(第 59 列)
+    assert last["price_hh_20"] == pytest.approx(81 / 80 - 1)
+    assert last["div_rsi_20"] < 0 and last["div_macd_20"] < 0 and last["div_kd_20"] < 0
+    assert last["bear_div_count"] >= 3
+    flat = technical_features(_px(closes=[20.0] * 80)).iloc[-1]
+    assert flat["price_hh_20"] == 0 and flat["bear_div_count"] == 0     # 沒創高就不算背離
+
+
 def test_short_history_is_empty_not_filled():
     f = technical_features(_px(n=30))
     assert f["ma_gap_60"].isna().all() and f["ma_gap_20"].notna().sum() == 11
+    assert f["price_hh_20"].notna().sum() == 6                  # 兩個高點要回看 25 天
 
 
 def test_days_without_a_price_are_skipped():

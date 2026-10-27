@@ -47,6 +47,13 @@ FEATURES: dict[str, tuple[str, str]] = {
     "turnover_ratio_5": ("量比", "成交金額 / 前 5 天平均成交金額"),
     "turnover_ratio_20": ("量比", "成交金額 / 前 20 天平均成交金額"),
     "high_gap_60": ("離前高", "close / 60 天最高價 − 1"),
+    # 背離:比較兩個高點 —— 最近 5 天收盤最高的那天,和再往前 20 天(6~25 天前)收盤最高的那天
+    "price_hh_20": ("背離", "最近高點的收盤 / 前一個高點的收盤 − 1;> 0 表示價格創新高"),
+    "div_rsi_20": ("背離", "rsi_14 在最近高點那天 − 在前一個高點那天;價格創高而這個 < 0 = RSI 頂背離"),
+    "div_macd_20": ("背離", "macd 在最近高點那天 − 在前一個高點那天;價格創高而這個 < 0 = MACD 頂背離"),
+    "div_kd_20": ("背離", "kd_k 在最近高點那天 − 在前一個高點那天;價格創高而這個 < 0 = KD 頂背離"),
+    "div_turnover_20": ("背離(價量)", "log(最近 5 天平均成交金額 / 前 20 天平均成交金額);價格創高而這個 < 0 = 價漲量縮"),
+    "bear_div_count": ("背離", "價格創高時,RSI、MACD、K、成交金額有幾個沒跟著變高(0~4);價格沒創高記 0"),
 }
 
 _COLS = ["code", "date", "adj_open", "adj_high", "adj_low", "adj_close", "turnover_twd"]
@@ -79,6 +86,20 @@ def _mean_abs_dev(values: np.ndarray, n: int) -> np.ndarray:
         w = np.lib.stride_tricks.sliding_window_view(values, n)
         out[n - 1:] = np.abs(w - w.mean(axis=1, keepdims=True)).mean(axis=1)
     return out
+
+
+def _two_peaks(c: np.ndarray, pos: np.ndarray, recent: int = 5, prior: int = 20) -> tuple[np.ndarray, np.ndarray]:
+    """每一列:最近 `recent` 天收盤最高那天的列號,和再往前 `prior` 天收盤最高那天的列號(同價取較早那天)。
+    回看不夠(或會跨到上一檔股票)的列是 −1。"""
+    n, span = len(c), recent + prior
+    a, b = np.full(n, -1), np.full(n, -1)
+    if n >= span:
+        w = np.lib.stride_tricks.sliding_window_view(c, span)       # 第 j 列 = c[j .. j+span−1],結尾是 i = j+span−1
+        i = np.arange(span - 1, n)
+        ok = pos[i] >= span - 1
+        a[i[ok]] = (w[:, prior:].argmax(axis=1) + i - recent + 1)[ok]
+        b[i[ok]] = (w[:, :prior].argmax(axis=1) + i - span + 1)[ok]
+    return a, b
 
 
 def technical_features(px: pd.DataFrame) -> pd.DataFrame:
@@ -155,4 +176,24 @@ def technical_features(px: pd.DataFrame) -> pd.DataFrame:
             out[f"turnover_ratio_{n}"] = np.where(base > 0, amt / base, np.nan)
 
     out["high_gap_60"] = c / _roll(g, h, 60, "max") - 1
+
+    # 背離:價格創新高,指標卻沒跟著變高(頂背離);量能用成交金額比較兩段期間的平均(價漲量縮)
+    a, b = _two_peaks(c.to_numpy(), d.groupby("code", sort=False).cumcount().to_numpy())
+    has = a >= 0
+
+    def at(values, idx):
+        v = np.full(len(idx), np.nan)
+        v[has] = np.asarray(values, dtype=float)[idx[has]]
+        return v
+
+    out["price_hh_20"] = at(c, a) / at(c, b) - 1
+    for col, src in (("div_rsi_20", "rsi_14"), ("div_macd_20", "macd"), ("div_kd_20", "kd_k")):
+        out[col] = at(out[src], a) - at(out[src], b)
+    recent_amt = _roll(g, amt, 5, "mean")
+    prior_amt = _roll(g, amt, 20, "mean").groupby(g, sort=False).shift(5)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        out["div_turnover_20"] = np.where((recent_amt > 0) & (prior_amt > 0), np.log(recent_amt / prior_amt), np.nan)
+    divs = out[["div_rsi_20", "div_macd_20", "div_kd_20", "div_turnover_20"]]
+    count = (divs < 0).sum(axis=1).where(out["price_hh_20"] > 0, 0).astype(float)
+    out["bear_div_count"] = count.where(out["price_hh_20"].notna() & divs.notna().all(axis=1))
     return out[["code", "date", *FEATURES]]
