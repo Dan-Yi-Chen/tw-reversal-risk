@@ -19,6 +19,7 @@
 建議每個特徵函式都吃 `load_prices()` 的輸出、回傳以 (date, code) 為鍵的 DataFrame,
 這樣大家的特徵可以直接 merge 在一起。
 """
+from .margin import MARGIN_FEATURES, margin_features
 from .technical import FEATURES, technical_features
 
-__all__ = ["FEATURES", "technical_features"]
+__all__ = ["FEATURES", "technical_features", "MARGIN_FEATURES", "margin_features"]
