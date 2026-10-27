@@ -49,6 +49,16 @@ def test_known_values():
     flat = technical_features(_px(closes=[20.0] * 80)).iloc[-1]
     assert flat["ma_gap_20"] == 0 and flat["ret_20"] == 0 and flat["rsi_14"] == 50
     assert np.isnan(flat["bb_pct_b"])                           # 沒有波動,通道寬度是 0
+    # 一路漲:每天都上漲、只有 +DM;一字橫盤:沒有漲跌,MFI 記 50、DMI 是 0
+    assert rising["psy_12"] == 100 and rising["mfi_14"] == 100 and rising["flow_ratio_20"] == 1
+    assert rising["di_minus_14"] == 0 and rising["adx_14"] == pytest.approx(100)
+    many = technical_features(pd.concat([_px("2330", n=300, seed=7), _px("2317", n=300, seed=8)]))
+    assert many[["di_plus_14", "di_minus_14", "w_di_plus_14", "w_di_minus_14"]].max().max() <= 100
+    assert flat["psy_12"] == 0 and flat["mfi_14"] == 50 and flat["flow_ratio_20"] == 0 and flat["adx_14"] == 0
+    # 測試資料的 K 棒:開 = 0.995 c、高 = 1.01 c、低 = 0.99 c
+    assert flat["k_body"] == pytest.approx(0.25) and flat["k_upper"] == pytest.approx(0.5)
+    assert flat["k_lower"] == pytest.approx(0.25) and flat["gap_1"] == pytest.approx(-0.005)
+    assert flat["ar_26"] == pytest.approx(300) and flat["br_26"] == pytest.approx(100)
 
 
 def test_bearish_divergence():
@@ -72,7 +82,11 @@ def _weekly_bars(px):
 
 
 WEEKLY_VS_DAILY = {"w_ret_1": "ret_1", "w_ma_gap_20": "ma_gap_20", "w_rsi_14": "rsi_14", "w_macd": "macd",
-                   "w_macd_hist": "macd_hist", "w_kd_k": "kd_k", "w_kd_d": "kd_d", "w_bb_pct_b": "bb_pct_b"}
+                   "w_macd_hist": "macd_hist", "w_kd_k": "kd_k", "w_kd_d": "kd_d", "w_bb_pct_b": "bb_pct_b",
+                   **{w: w[2:] for w in ("w_ma_gap_5", "w_cci_20", "w_williams_r_14", "w_atr_14", "w_bb_width",
+                                         "w_volatility_20", "w_adx_14", "w_di_plus_14", "w_di_minus_14", "w_mfi_14",
+                                         "w_psy_12", "w_ar_26", "w_br_26", "w_flow_ratio_20", "w_k_body", "w_k_upper",
+                                         "w_k_lower", "w_gap_1")}}
 
 
 def _two_stocks_with_holidays():
