@@ -158,7 +158,9 @@ def test_end_to_end_build_check_package_import(kr_home, tmp_path, monkeypatch):
     z = share.package(tmp_path / "kr.zip", log=lambda *a: None)
     other = tmp_path / "other"
     monkeypatch.setattr(C, "TIDY", other / "tidy")
+    monkeypatch.setattr(C, "META", other / "_meta")
     assert share.import_package(z, log=lambda *a: None) == fp
+    assert (other / "_meta" / "build.json").exists()           # build 修了什麼跟著資料包走,check 才印得出來
     assert share.fingerprint() == fp
     with pytest.raises(FileExistsError):
         share.import_package(z, log=lambda *a: None)             # 已經有資料要 --force

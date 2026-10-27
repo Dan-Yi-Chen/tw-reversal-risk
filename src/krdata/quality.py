@@ -45,7 +45,12 @@ def run(log=print) -> list[dict]:
     meta = C.META / "build.json"
     fixed = json.loads(meta.read_text(encoding="utf-8")).get("fixed", {}) if meta.exists() else {}
     nseg = int(seg_id.nunique())
-    add("OK", "build 修正:不是交易日的列(刪掉)", f"{fixed.get('not_trading_day', '?'):,} 列" if fixed else "(沒有 build.json)")
+    if not fixed:                                       # 沒有 build.json(例如手動複製的資料):從資料本身推得出來的先補上
+        bad = px["ohlc_fixed"].astype(bool) & px["open"].isna() & live
+        fixed = {"ohlc_bad": int(bad.sum()), "ohlc_rounding": int((px["ohlc_fixed"].astype(bool) & ~bad).sum()),
+                 "cut_price_jump": int((px.groupby("code")["segment"].diff() > 0).sum())}
+    add("OK", "build 修正:不是交易日的列(刪掉)",
+        f"{fixed['not_trading_day']:,} 列" if "not_trading_day" in fixed else "(沒有 _meta/build.json,不知道)")
     add("OK", "build 修正:停牌列(開高低改成空值、收盤延用前一天)",
         f"{int((~live).sum()):,} 列({(~live).mean():.2%})", "算報酬、波動度時,停牌日的收盤是延用的,不是真的成交價")
     add("OK", "build 修正:開高低收對不上", f"四捨五入(差 ≤ 1%,補齊最高最低){fixed.get('ohlc_rounding', 0):,} 列、"

@@ -36,9 +36,10 @@ def package(out: Path | None = None, log=print) -> Path:
     manifest = {"fingerprint": fp, "signature_version": SIG_VERSION, "data_first_date": first,
                 "data_last_date": last, "packaged_at": dt.datetime.now().isoformat(timespec="seconds"),
                 "tables": sig, "how_to_import": "krdata import-data <這個 zip>"}
-    meta = C.META / "download.json"
-    if meta.exists():
-        manifest["download"] = json.loads(meta.read_text(encoding="utf-8"))
+    for key in ("download", "build"):               # 什麼時候抓的、build 修了什麼:匯入時寫回 _meta/,`krdata check` 會印
+        meta = C.META / f"{key}.json"
+        if meta.exists():
+            manifest[key] = json.loads(meta.read_text(encoding="utf-8"))
     tmp = out.with_suffix(".zip.tmp")
     with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED) as z:
         for p in sorted(C.TIDY.glob("*.parquet")):
@@ -74,6 +75,10 @@ def import_package(zip_path: Path, *, force: bool = False, log=print) -> str:
         backup = _swap_in(staging, tidy, stamp)
     finally:
         shutil.rmtree(staging, ignore_errors=True)
+    C.META.mkdir(parents=True, exist_ok=True)
+    for key in ("download", "build"):
+        if key in manifest:
+            (C.META / f"{key}.json").write_text(json.dumps(manifest[key], ensure_ascii=False, indent=1), encoding="utf-8")
     log(f"  已匯入 {zip_path.name} → {tidy}")
     log(f"  資料 {manifest.get('data_first_date')} ~ {manifest.get('data_last_date')} · 指紋 {fp} ✅")
     if backup is not None and _same_files(backup, tidy):
