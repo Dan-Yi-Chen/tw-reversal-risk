@@ -12,6 +12,7 @@
 > 從安裝到拿到資料的逐步流程，每一步都寫了「該看到什麼」。下面是給熟手的速查。
 
 > 📋 **題目定義、分工與時程**：[`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md)（全組共用的正本）。
+> 🧭 **接下來做什麼（現在做到哪、每個人的下一步）**：[`docs/NEXT_STEPS.md`](docs/NEXT_STEPS.md)。
 
 > 🏷️ **事件、標籤與切資料**：[`docs/LABELS.md`](docs/LABELS.md)。主標籤和 SOTA 標籤都從 `twrisk.labels` 拿，不要自己另外算。
 > 📏 **評估方式與基準線**：[`docs/EVALUATION.md`](docs/EVALUATION.md)。模型結果一律用 `twrisk.evaluate` 算，跟不用特徵的基準線比。
@@ -19,7 +20,7 @@
 > 🇰🇷 **韓股資料（跟 SOTA 論文在同一個市場比較）**：[`docs/KR_DATA.md`](docs/KR_DATA.md)。`python -m krdata import-data 檔案.zip` 匯入，`from krdata import load_kr_prices` 讀，欄位名跟台股一樣。
 > 🏁 **最終測試結果（2024–2026）**：[`docs/FINAL_TEST.md`](docs/FINAL_TEST.md)。🔴 測試期已經用掉，之後的 2024–2026 數字都要註明「測試期已經看過」。
 > 🧪 **五種模型同一套流程**：[`docs/MODEL_COMPARISON.md`](docs/MODEL_COMPARISON.md)。邏輯迴歸、LightGBM、隨機森林、XGBoost、CatBoost 差不到可以分辨；模型設定都在 `notebooks/danny/model_zoo.py`，加模型只要加一行。
-> 🇰🇷 **跟韓股 SOTA 比**：[`docs/KR_SOTA_COMPARISON.md`](docs/KR_SOTA_COMPARISON.md)（Kang 2025 的三類標籤設定）、[`docs/KR_CHUNG_COMPARISON.md`](docs/KR_CHUNG_COMPARISON.md)（Chung & Kim 2026 的崩跌風險設定）。
+> 🇰🇷 **跟韓股 SOTA 比**：[`docs/KR_SOTA_COMPARISON.md`](docs/KR_SOTA_COMPARISON.md)（Kang 2025 的三類標籤設定）、[`docs/KR_CHUNG_COMPARISON.md`](docs/KR_CHUNG_COMPARISON.md)（Chung & Kim 2026 的崩跌風險設定；驗證季末上，訓練時處理掉 COVID 季之後，我們的模型贏過單一波動度特徵）。
 
 ## 三行開始
 

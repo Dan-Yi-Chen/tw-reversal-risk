@@ -320,6 +320,7 @@ A：可以。把資料放共用磁碟，然後每個人設 `TWDATA_HOME` 指到�
 
 ## 接下來
 
+- 想知道專案做到哪、自己下一步做什麼 → [`NEXT_STEPS.md`](NEXT_STEPS.md)
 - 想知道資料有哪些坑 → [`DATA_HAZARDS.md`](DATA_HAZARDS.md)（**開始分析前建議讀一次**）
 - 想知道每個欄位的意思 → [`SCHEMA.md`](SCHEMA.md)
 - 想改程式或加新的資料來源 → [`../CONTRIBUTING.md`](../CONTRIBUTING.md)

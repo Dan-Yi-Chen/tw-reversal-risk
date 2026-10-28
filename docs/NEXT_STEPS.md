@@ -1,0 +1,58 @@
+# 接下來做什麼（2026-10-28）
+
+給組員：現在做到哪、每個人下一步做什麼。分工照 [`PROJECT_PLAN.md`](PROJECT_PLAN.md)「實作分工」那張表，時程也看那份。
+第一次用這個專案的人先照 [`GETTING_STARTED.md`](GETTING_STARTED.md) 匯入資料。
+
+## 現在做到哪
+
+| 部分 | 狀態 | 看哪份 |
+|---|---|---|
+| 資料 | ✅ 台股資料包 `9a226b0775d6`、韓股資料包 `993a8af415bf`（群組雲端資料夾） | [`GETTING_STARTED.md`](GETTING_STARTED.md)、[`KR_DATA.md`](KR_DATA.md) |
+| 標籤 | ✅ 主標籤 `MAIN`（±10%、20 天）定案 | [`LABELS.md`](LABELS.md) |
+| 特徵 | ✅ 技術指標 56 個 + 融資融券 10 個（主力模型用的那一組） | [`FEATURES.md`](FEATURES.md) |
+| 模型 | ✅ 邏輯迴歸、LightGBM、隨機森林、XGBoost、CatBoost 同一套流程，差不到可以分辨；⬜ LSTM | [`MODEL_COMPARISON.md`](MODEL_COMPARISON.md) |
+| 最終測試 | 🔴 台股 2024–2026 已經看過（AUROC 0.562） | [`FINAL_TEST.md`](FINAL_TEST.md) |
+| 跟 SOTA 比 | ✅ 韓股 Kang (2025)、Chung & Kim (2026) 兩篇的任務設定都跑過 | [`KR_SOTA_COMPARISON.md`](KR_SOTA_COMPARISON.md)、[`KR_CHUNG_COMPARISON.md`](KR_CHUNG_COMPARISON.md) |
+| 可解釋性（SHAP）、EDA 圖 | ⬜ | — |
+
+## 每個人的下一步
+
+### Brian（模型）
+
+1. **LSTM 接進同一套流程**，跟另外五種模型放在同一張表比。
+   - 台股主標籤：開發期 `walk_forward` 三輪（驗證 2021／2022／2023）＋最終測試 `final_split`；
+     分數怎麼存、怎麼比，照 [`MODEL_COMPARISON.md`](MODEL_COMPARISON.md)「給組員」那段。
+   - 韓股 Chung 的任務（選做）：照 `notebooks/danny/kr_chung_experiments.py` 的寫法，
+     `from kr_chung_crash import build, fold_rows` 拿樣本和折，只在驗證季末評分。
+2. **決定韓股 Kang (2025) 的標籤用哪一種**：見 [`KR_DATA.md`](KR_DATA.md)「跟論文的標籤對不上（要決定）」。
+3. **確認 Kang (2025) 的作者是一位還是兩位**：見 [`FINAL_TEST.md`](FINAL_TEST.md)「跟論文的數字能不能比」最後一點。
+
+### Linda（特徵、分析與報告）
+
+1. **SHAP**：解釋 [`FINAL_TEST.md`](FINAL_TEST.md) 的凍結模型（LightGBM，技術指標 56 + 融資融券 10）。
+   LightGBM 內建就能算，不用另外裝套件：`model.predict(X, pred_contrib=True)`（每個特徵一欄，最後一欄是基準值）。
+   SHAP 只拿來解釋，不要因為它回頭改模型或挑特徵。
+2. **EDA 與報告的圖**：數字一律從各份文件抄，不要自己另外算一份。
+3. **報告、簡報主筆**。
+
+### Danny（評估、整合）
+
+- 審查 PR、整合期末報告、簡報 H／I 段。
+
+## 大家都要遵守
+
+1. 🔴 **測試期都已經看過了**：台股 2024–2026、韓股兩篇的測試期都是。之後**調參、挑特徵只能用開發期**
+   （台股 `walk_forward` 三輪；韓股 Chung 用驗證季末），開發期差不到 0.03 不算進步。
+2. 真的要再跑測試期，先寫好規格（要比什麼、怎麼判讀），跑完的數字一律標「測試期已經看過」。
+3. 模型結果一律用 `twrisk.evaluate` 算，而且要跟基準線比（[`EVALUATION.md`](EVALUATION.md)）。
+4. git：開自己的分支、開 PR，不要直接推 main；`data/` 不進 git。
+
+## 先重跑一次，確認環境沒問題
+
+```bash
+pip install -e ".[models]"
+python notebooks/danny/model_comparison.py            # 台股五種模型;LightGBM 那一列要跟 FINAL_TEST 一模一樣
+python notebooks/danny/kr_chung_crash.py --small 300  # 韓股,1 分鐘試流程(要先匯入韓股資料包)
+```
+
+跑不出來或數字對不上，先貼錯誤訊息到群組，不要自己改資料。
