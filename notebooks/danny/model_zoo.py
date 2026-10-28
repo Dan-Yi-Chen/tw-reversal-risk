@@ -38,7 +38,9 @@ MODELS = {"邏輯迴歸": (logistic, (0,)), "LightGBM": (lightgbm, SEEDS), "隨�
           "XGBoost": (xgboost, SEEDS), "CatBoost": (catboost, SEEDS)}
 
 
-def fit_score(make, seeds, train, test, cols):
-    """用 train 的 cols 與 y 訓練(每個種子一個),回傳 test 的正類機率平均。"""
-    models = [make(s).fit(train[cols], train["y"].astype(int)) for s in seeds]
+def fit_score(make, seeds, train, test, cols, weight=None):
+    """用 train 的 cols 與 y 訓練(每個種子一個),回傳 test 的正類機率平均。
+    weight = 每一筆訓練資料的權重(可省略);樹模型都吃,邏輯迴歸(Pipeline)不吃。"""
+    kw = {} if weight is None else {"sample_weight": weight}
+    models = [make(s).fit(train[cols], train["y"].astype(int), **kw) for s in seeds]
     return np.mean([m.predict_proba(test[cols])[:, 1] for m in models], axis=0)

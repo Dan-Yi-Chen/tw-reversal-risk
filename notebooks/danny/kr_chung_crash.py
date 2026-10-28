@@ -5,9 +5,11 @@
     python notebooks/danny/kr_chung_crash.py --small 300        # 只取 300 檔試流程,數字不算
     python notebooks/danny/kr_chung_crash.py                    # 全部,約 20 分鐘;輸出 data/kr_chung/(不進 git)
     python notebooks/danny/kr_chung_crash.py --vkospi 檔案.csv  # 有 KRX 的 VKOSPI 日線時多跑一組
-    python notebooks/danny/kr_chung_crash.py --eval val         # 🟢 開發、調參用這個:在每折的驗證季末(2 季)評分,不碰測試季末
+    python notebooks/danny/kr_chung_crash.py --eval val         # 🟢 開發、調參用這個:在每折的 2 個驗證季末評分(各算再平均)
+                                                                # ⚠️ 第 2 個驗證季末 = 前一折的測試季末(同一天、不同模型)
 
 韓股資料包見 docs/KR_DATA.md。模型設定從 model_zoo 拿;LightGBM 凍結版 = 台股最終測試那一組,一個參數不改。
+樣本、特徵、折都在 build();要試新做法就 `from kr_chung_crash import build, fold_rows`(例:kr_chung_experiments.py)。
 🔴 這個設定 2026-10-28 已經跑過一次。改特徵或模型再跑,要註明「已經看過」。
 """
 from __future__ import annotations
@@ -118,18 +120,27 @@ def recall_at_fpr(y, s, fpr=0.10):
     return float((s[y == 1] > thr).mean())
 
 
-def fold_metrics(y, s):
+def fold_metrics(y, s, dates=None):
+    """一折的指標。評分段有好幾個季末(驗證 2 季)時每個季末各算再平均 —— 只比同一天的股票,跟測試季末一樣。"""
+    if dates is not None and len(np.unique(dates)) > 1:
+        parts = [fold_metrics(y[dates == t], s[dates == t]) for t in np.unique(dates)]
+        return {"n": int(len(y)), "crash_rate": float(y.mean()),
+                **{k: float(np.mean([p[k] for p in parts])) for k in ("auc", "pr_auc", "lift10", "recall_fpr10")}}
     return {"n": int(len(y)), "crash_rate": float(y.mean()), "auc": auroc(y, s), "pr_auc": average_precision(y, s),
             "lift10": lift_at(y, s), "recall_fpr10": recall_at_fpr(y, s)}
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--small", type=int, default=0)
-    ap.add_argument("--vkospi", type=Path, default=None)
-    ap.add_argument("--eval", choices=("test", "val"), default="test")
-    a = ap.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
+def fold_rows(d: pd.DataFrame, f: dict, part: str) -> pd.DataFrame:
+    """一折的訓練(train)/ 驗證(val)/ 測試(test)列。"""
+    if part == "test":
+        return d[d["qi"] == f["test"]]
+    lo, hi = f[part]
+    return d[(d["qi"] >= lo) & (d["qi"] <= hi)]
+
+
+def build(small: int = 0, vkospi: Path | None = None):
+    """樣本、特徵、論文的 10 折。回傳 (d, folds, arms, fp)。d 每列 = 季末 × 股票:
+    y = 之後 60 天 MDD > 40%(論文的標籤);y_mkt = 扣掉大盤的版本(股價 ÷ 所屬板的指數,再算同樣的 MDD > 40%)。"""
     fp = fingerprint()
     log(f"資料指紋 {fp}")
     idx = load_kr_table("index")
@@ -138,8 +149,8 @@ def main():
     q = q[(q.to_period("Q") >= FIRST_Q) & (q.to_period("Q") <= LAST_TEST_Q)]
     assert len(q) == 38, len(q)
     px = load_kr_prices(start="2013-06-01", end="2024-12-31")
-    if a.small:
-        keep = pd.Series(px["code"].unique()).sample(a.small, random_state=0)
+    if small:
+        keep = pd.Series(px["code"].unique()).sample(small, random_state=0)
         px = px[px["code"].isin(keep)].reset_index(drop=True)
     px = px.sort_values(["code", "date"]).reset_index(drop=True)
     log(f"價格 {len(px):,} 列、{px['code'].nunique():,} 檔;季末觀測日 {len(q)} 天 {q[0].date()} ~ {q[-1].date()}")
@@ -148,16 +159,21 @@ def main():
     simple = simple_stats(px)
     obs = simple[simple["date"].isin(q)].copy()
     close = px["adj_close"].to_numpy(float)
+    ix = idx.pivot(index="date", columns="code", values="close").sort_index().ffill().reindex(px["date"].to_numpy())
+    rel = close / np.where(px["market"].to_numpy() == "KOSDAQ", ix["KOSDAQ"].to_numpy(), ix["KOSPI"].to_numpy())
     starts = px.groupby("code", sort=False).indices
-    fwd, past = np.full(len(obs), np.nan), np.full(len(obs), np.nan)
+    fwd, past, fwd_rel = (np.full(len(obs), np.nan) for _ in range(3))
     for code, rows in obs.groupby("code", sort=False).indices.items():
         ci, pos = starts[code], obs["pos"].to_numpy()[rows]
         fwd[rows] = window_mdd(close[ci], pos, 0, HORIZON)
         past[rows] = window_mdd(close[ci], pos, -HORIZON, 0)
-    obs["fwd_mdd"], obs["mdd_60"] = fwd, past
+        fwd_rel[rows] = window_mdd(rel[ci], pos, 0, HORIZON)
+    obs["fwd_mdd"], obs["mdd_60"], obs["fwd_mdd_mkt"] = fwd, past, fwd_rel
     obs = obs[(obs["pos"] >= HORIZON) & (obs["rvol_60"] > 0) & obs["fwd_mdd"].notna()].copy()
+    assert obs["fwd_mdd_mkt"].notna().all(), "指數有缺日"
     obs["y"] = (obs["fwd_mdd"] > THRESHOLD).astype(int)
-    log(f"樣本 {len(obs):,} 筆,崩跌 {obs['y'].mean():.2%}")
+    obs["y_mkt"] = (obs["fwd_mdd_mkt"] > THRESHOLD).astype(int)
+    log(f"樣本 {len(obs):,} 筆,崩跌 {obs['y'].mean():.2%}(扣掉大盤的版本 {obs['y_mkt'].mean():.2%})")
 
     # ---- 特徵
     t0 = time.time()
@@ -165,8 +181,8 @@ def main():
     log(f"技術指標 {len(feats):,} 列 × {feats.shape[1] - 2} 欄,{time.time() - t0:.0f} 秒")
     d = obs.merge(feats, on=["code", "date"], how="left", validate="one_to_one").merge(market_feats(idx), on="date", how="left")
     arms = {"我們的模型(技術指標 56)": TECH, "簡單統計 6": SIMPLE, "全部(技術指標 + 簡單統計 + 市場波動)": TECH + SIMPLE + MARKET}
-    if a.vkospi is not None:
-        d = d.merge(load_vkospi(a.vkospi, cal), on="date", how="left")
+    if vkospi is not None:
+        d = d.merge(load_vkospi(vkospi, cal), on="date", how="left")
         assert d["vkospi"].notna().all(), "VKOSPI 有缺"
         arms["技術指標 + VKOSPI"] = TECH + VKOSPI
         arms["全部 + VKOSPI"] = TECH + SIMPLE + MARKET + VKOSPI
@@ -180,13 +196,22 @@ def main():
         folds.append({"train": (t - N_GAP - N_VAL - N_TRAIN, t - N_GAP - N_VAL - 1), "val": (t - N_GAP - N_VAL, t - N_GAP - 1),
                       "test": t, "test_date": str(q[t].date())})
     assert folds[0]["test_date"] == "2019-12-30" and folds[-1]["test_date"] == "2024-06-28", folds
+    return d, folds, arms, fp
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--small", type=int, default=0)
+    ap.add_argument("--vkospi", type=Path, default=None)
+    ap.add_argument("--eval", choices=("test", "val"), default="test")
+    a = ap.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    d, folds, arms, fp = build(a.small, a.vkospi)
     results = {"fingerprint": fp, "paper": PAPER, "folds": folds, "eval": a.eval, "arms": {}}
     tag = "" if a.eval == "test" else "_val"
 
     def split(f):
-        tr = d[(d["qi"] >= f["train"][0]) & (d["qi"] <= f["train"][1])]
-        te = d[d["qi"] == f["test"]] if a.eval == "test" else d[(d["qi"] >= f["val"][0]) & (d["qi"] <= f["val"][1])]
-        return tr, te
+        return fold_rows(d, f, "train"), fold_rows(d, f, a.eval)
 
     def run(name, cols, make=lightgbm, seeds=SEEDS):
         rows = []
@@ -195,7 +220,8 @@ def main():
             s = fit_score(make, seeds, tr, te, cols)
             if not a.small:
                 np.save(OUT / f"score{tag}_{name}_{f['test_date']}.npy", s.astype("float32"))
-            rows.append({"test_date": f["test_date"], "n_train": int(len(tr)), **fold_metrics(te["y"].to_numpy(), s)})
+            rows.append({"test_date": f["test_date"], "n_train": int(len(tr)),
+                         **fold_metrics(te["y"].to_numpy(), s, te["date"].to_numpy())})
         auc = np.array([r["auc"] for r in rows])
         results["arms"][name] = {"folds": rows, "auc_mean": float(auc.mean()), "auc_std": float(auc.std(ddof=1)),
                                  "auc_mean_ex0": float(auc[1:].mean()),
@@ -217,7 +243,8 @@ def main():
     for f in folds:
         tr, te = split(f)
         sign = 1.0 if auroc(tr["y"], tr["rvol_60"]) >= 0.5 else -1.0
-        rows.append({"test_date": f["test_date"], **fold_metrics(te["y"].to_numpy(), sign * te["rvol_60"].to_numpy())})
+        rows.append({"test_date": f["test_date"],
+                     **fold_metrics(te["y"].to_numpy(), sign * te["rvol_60"].to_numpy(), te["date"].to_numpy())})
     auc = np.array([r["auc"] for r in rows])
     results["arms"]["只用 rvol_60"] = {"folds": rows, "auc_mean": float(auc.mean()), "auc_std": float(auc.std(ddof=1)),
                                       "auc_mean_ex0": float(auc[1:].mean())}
@@ -236,7 +263,7 @@ def main():
         run(f"{name}(技術指標 56)", TECH, make, seeds)
 
     if not a.small:
-        d[["code", "date", "qi", "y", "fwd_mdd"]].to_parquet(OUT / "sample.parquet", index=False)
+        d[["code", "date", "qi", "y", "fwd_mdd", "y_mkt", "fwd_mdd_mkt"]].to_parquet(OUT / "sample.parquet", index=False)
         (OUT / f"results{tag}.json").write_text(json.dumps(results, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
     log("完成")
 
