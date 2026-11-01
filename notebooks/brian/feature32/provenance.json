@@ -1,0 +1,71 @@
+{
+  "source_commit": "4f29718353e15c8025b6bd624182b7240e18df44",
+  "config": "faa47d6003b90ba",
+  "source_files": [
+    {
+      "file": "_vendor/technical.py",
+      "source": "src/twrisk/features/technical.py",
+      "source_sha256": "39ae176cd110b0c9c28055cf472361e4adba93b7a32fc4cb2c225a304ff4084c",
+      "delivered_sha256": "39ae176cd110b0c9c28055cf472361e4adba93b7a32fc4cb2c225a304ff4084c",
+      "changes": "None; exact source copy"
+    },
+    {
+      "file": "_vendor/margin.py",
+      "source": "src/twrisk/features/margin.py",
+      "source_sha256": "46ea707d0a31dab3cbdfeab5067eda02aabf3dc8287d042c60b50bbab7669637",
+      "delivered_sha256": "46ea707d0a31dab3cbdfeab5067eda02aabf3dc8287d042c60b50bbab7669637",
+      "changes": "None; exact source copy"
+    },
+    {
+      "file": "_vendor/events.py",
+      "source": "src/twrisk/labels.py",
+      "source_sha256": "9e02ce80b1398a69678d44ba61396b1ad5fc7e5a0f505ddc8f24bafc2e4ecf8c",
+      "changes": "Extract _prepare/find_events; rolling max array copy for pandas3, as in research runtime; no formula change",
+      "delivered_sha256": "cf8934b685863804549a3f0652103e731130264d18bb91ab2ecda24b8822741d"
+    },
+    {
+      "file": "_vendor/adjustments.py",
+      "source": "src/twdata/corporate_actions.py",
+      "source_sha256": "5c2ef61a2d60bcef455b08d909ed1e1f51cfb2c89a02004496a44e71192516b5",
+      "changes": "Extract unchanged adjustment_table only; no network/download code",
+      "delivered_sha256": "ab26736051f229550c71445507a40b28042f4e389597c6c0d875dd0b7cb0cd88"
+    },
+    {
+      "file": "_vendor/load.py",
+      "source": "src/twdata/load.py",
+      "source_sha256": "6991d99e3f25778c90b4613031429c650d896881b59b6bd9b07a034f98eb1511",
+      "changes": "Extract load_table/load_prices; replace global C.TIDY with explicit data_dir argument; no numerical/filter changes",
+      "delivered_sha256": "ee9c4ad7083514dbdbdbaa5b1eec1fe16e53f03c2252be316ba6312b879e550f"
+    }
+  ],
+  "new_feature_sources": [
+    {
+      "path": "danny_features.py",
+      "sha256": "c405cd87879168965dc070739af3bc31b4739792453b4a177f8bb725cd46c806"
+    },
+    {
+      "path": "event_specific_features.py",
+      "sha256": "4940acd0581f7961ea3ef61128d5034b9a3dadef4dfd0403c6c86d214e1ad57f"
+    }
+  ],
+  "new_features": "Extract only six selected formulas; arithmetic/validity/minimum-market-count unchanged; verified against frozen outputs",
+  "danny_changed": false,
+  "raw_data_changed": false,
+  "files_sha256": {
+    "__init__.py": "ae366dcc5330837178681511f26b3fbfd91cac57e32dc545214fdefd5ea0eee5",
+    "_vendor/__init__.py": "d45b6028fbbe6cce7b6c6d59c1cfe7b1df01a39530bdf44e9a4b24f2fe4c2c3b",
+    "_vendor/adjustments.py": "ab26736051f229550c71445507a40b28042f4e389597c6c0d875dd0b7cb0cd88",
+    "_vendor/events.py": "cf8934b685863804549a3f0652103e731130264d18bb91ab2ecda24b8822741d",
+    "_vendor/load.py": "ee9c4ad7083514dbdbdbaa5b1eec1fe16e53f03c2252be316ba6312b879e550f",
+    "_vendor/margin.py": "46ea707d0a31dab3cbdfeab5067eda02aabf3dc8287d042c60b50bbab7669637",
+    "_vendor/technical.py": "39ae176cd110b0c9c28055cf472361e4adba93b7a32fc4cb2c225a304ff4084c",
+    "api.py": "3f07011a181921782819ff0898eb7412fc971cb76e9e32b35c15fe694eca5f32",
+    "build.py": "02234576ef9d7075ed60b6ad2b056101a12b0e5e287956ae96b4eb318990403a",
+    "check_package.py": "28b4c4da76774e1be91eb9d08dce9c960adc273f18c60142aa6d69d58e06e439",
+    "features.csv": "333a505b73b8628b1fc1e4cc7fd68f7eebf632d071c7f68db23e34fb737aae76",
+    "README.md": "8de03bf65a90150f5faf46502d208d54c55b7040659c121f3c670b685958b0c5",
+    "requirements.txt": "3e8db64b45968daf655b1143b22ac43a4d6b9f05ac910f1af570db0e7b827a2b",
+    "spec.json": "6c6c31378d6b32f9c91611f80d304b3ba766f1e13a13c2d11f60ea3aa92b6bea",
+    "verification.json": "48b9c533a4ab4057eddf060cd7ad404a9ab1c27c6ad5d58dc1de81bf3c96c959"
+  }
+}
