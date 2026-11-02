@@ -1,7 +1,7 @@
 # 技術指標特徵
 
 日 K 的常見技術指標 34 個、背離 6 個、週 K 的技術指標 31 個,共 71 個欄位,全部由 `twrisk.features.technical_features` 產生。
-另外還有融資融券 10 個(`margin_features`)、SOTA 論文用的指標 9 個(`paper_features`),見後面兩節。
+另外還有融資融券 10 個(`margin_features`)、SOTA 論文用的指標 9 個(`paper_features`)、K 線型態 15 個(`candle_features`),見後面三節。
 **不要在自己的 notebook 另外算一份**,不然大家的結果對不起來。
 
 ## 怎麼用
@@ -169,6 +169,44 @@ data = data.merge(paper_features(px), on=["code", "date"], how="left")   # 再�
 | `ema_gap_240` | EMA 乖離 | close / EMA240 − 1 |
 
 論文另外用的 EMA 5、20、60 天,上面已經有同天數的均線乖離(`ma_gap_5/20/60`,簡單平均);其他指標(RSI、CCI、MFI、MACD、ADX、ATR、布林通道、OBV)上面都有。
+
+## K 線型態(另一個函式)
+
+陰陽線、前一根 K 棒、兩三根 K 棒組成的頭部型態,放在 `candle_features`:
+
+```python
+from twrisk.features import candle_features
+
+data = data.merge(candle_features(px), on=["code", "date"], how="left")   # 再加 15 個
+```
+
+- 當天這一根的實體、上下影線、跳空上面已經有了(`k_body`、`k_upper`、`k_lower`、`gap_1`),這裡補前一根,和幾根 K 棒之間的關係。
+  事件的 `date` 是第一根收跌那天(t+1),所以「前一根」就是高點那天(t)。
+- 紅 K = 收盤 > 開盤、黑 K = 收盤 < 開盤(台股的顏色),收盤 = 開盤兩邊都不算。紅 K / 黑 K 跟收漲 / 收跌不一樣:
+  開低走高、但收盤還是比昨天低的那一根是紅 K。
+- 型態照 Nison (1991), *Japanese Candlestick Charting Techniques* 的定義,出現記 1、沒有記 0。
+  實體、影線都是除以當根的高低差(跟 `k_body` 一樣),「長紅」= 紅 K 而且實體 ≥ 0.5,「小實體」= |實體| ≤ 0.3。
+- 十字線、吊人線、流星線是單根的型態,書上說要等下一根收低才算確認;事件當天本來就收跌,所以看前一根(高點那天)。
+  吊人線、流星線只看 K 棒的形狀:書上的流星線還要求實體往上跳空,這裡沒有要求(事件都在急漲之後,本來就在高點)。
+- 規則跟上面一樣(還原價、沒有價格的日子不算一天、回看不夠就是空值)。一字線(高 = 低)的實體、影線記 0,單根的型態都不算。
+
+| 欄位 | 指標 | 公式 |
+|---|---|---|
+| `cdl_body_prev` | 前一根 K 棒 | 前一天的實體 (close − open) / (high − low);一字線記 0 |
+| `cdl_upper_prev` | 前一根 K 棒 | 前一天的上影線 (high − max(open, close)) / (high − low) |
+| `cdl_lower_prev` | 前一根 K 棒 | 前一天的下影線 (min(open, close) − low) / (high − low) |
+| `cdl_gap_prev` | 前一根 K 棒 | 前一天的跳空:前一天開盤 / 前兩天收盤 − 1 |
+| `cdl_red_5` | 陰陽線 | 近 5 天(含今天)有幾根紅 K,0 ~ 5 |
+| `cdl_red_10` | 陰陽線 | 近 10 天(含今天)有幾根紅 K,0 ~ 10 |
+| `cdl_black_streak` | 陰陽線 | 到今天為止連續幾根黑 K;今天不是黑 K 記 0 |
+| `cdl_red_streak_prev` | 陰陽線 | 到前一天為止連續幾根紅 K;前一天不是紅 K 記 0 |
+| `cdl_doji_prev` | 十字線 | 前一天 |實體| ≤ 0.1(一字線不算) |
+| `cdl_hanging_man_prev` | 吊人線 | 前一天下影線 ≥ 2 × |實體|、上影線 ≤ 0.1(一字線不算) |
+| `cdl_shooting_star_prev` | 流星線 | 前一天上影線 ≥ 2 × |實體|、下影線 ≤ 0.1(一字線不算) |
+| `cdl_bear_engulfing` | 空頭吞噬 | 前一天紅 K、今天黑 K;今天開盤 ≥ 前一天收盤、收盤 ≤ 前一天開盤,實體比前一天長 |
+| `cdl_dark_cloud` | 烏雲罩頂 | 前一天長紅(實體 ≥ 0.5)、今天黑 K;今天開盤 > 前一天最高,收盤低於前一天實體的一半、高於前一天開盤 |
+| `cdl_bear_harami` | 空頭母子 | 前一天長紅(實體 ≥ 0.5);今天的實體整個落在前一天的實體裡面,而且比較短 |
+| `cdl_evening_star` | 夜星 | 前兩天長紅(實體 ≥ 0.5);前一天小實體(|實體| ≤ 0.3)、整個在前兩天收盤之上;今天黑 K、收盤低於前兩天實體的一半 |
 
 ## 初步檢查(2019–2023 開發期,2024 年以後沒有看)
 
