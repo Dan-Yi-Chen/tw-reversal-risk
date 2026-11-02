@@ -10,10 +10,12 @@
 2. 單獨看:每個新特徵的 AUROC(方向用訓練年決定)
 3. 加進模型:凍結的 LightGBM(技術指標 56 + 融資融券 10)vs 再加 K 線型態 15 個,同一批事件、整天重抽比較。
    對照組:同樣多 15 欄,但每一欄在事件之間打亂 —— 看「多 15 欄」本身會讓 AUROC 動多少
+4. 事後補看(1~3 跑完才加的,不在凍結規格裡,只描述):高點那天是一字線的事件,和每一輪訓練段裡每個型態有幾個
 """
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 
 from margin_and_mars import MARGIN, TECH, Ensemble, day_bootstrap_diff, lightgbm
 from twdata import load_prices
@@ -44,7 +46,8 @@ def main():
     px = load_prices(adjust=True, with_margin=True)
     feats = (technical_features(px).merge(margin_features(px), on=["code", "date"], how="left")
              .merge(candle_features(px), on=["code", "date"], how="left"))
-    data = make_labels(px, MAIN, at=find_events(px)).merge(feats, on=["code", "date"], how="left")
+    ev = find_events(px)
+    data = make_labels(px, MAIN, at=ev).merge(feats, on=["code", "date"], how="left")
     folds = {name[-4:]: (data[tr], data[va]) for name, tr, va in walk_forward(data)}
     dev = data[data["y"].notna()]
     year = dev["date"].dt.year
@@ -95,6 +98,28 @@ def main():
     for name, ok in checks:
         print(f"  {'✅' if ok else '❌'} {name}")
     print(f"  → {'有幫助' if all(ok for _, ok in checks) else '沒有幫助'}(不論結果,最終測試凍結的 66 個不改、測試期不跑)")
+
+    print("\n## 4. 事後補看(不在凍結規格裡,只描述):高點那天是一字線(高 = 低)")
+    flat = (dev[["cdl_body_prev", "cdl_upper_prev", "cdl_lower_prev"]] == 0).all(axis=1)
+    print(f"  {flat.sum()} 個({flat.mean():.1%}),反轉 {dev.loc[flat, 'y'].mean():.1%};"
+          f"單獨當分數的 AUROC {auroc(dev['y'].astype(int), flat.astype(float)):.3f}")
+    print("  逐年反轉(一字線 / 全部):" + "  ".join(
+        f"{y} {dev.loc[flat & (year == y), 'y'].mean():.1%} / {dev.loc[year == y, 'y'].mean():.1%}"
+        for y in range(2019, 2024)))
+    raw = px.loc[px["adj_close"].notna(), ["code", "date", "close"]].sort_values(["code", "date"])
+    raw["ret_raw"] = raw["close"] / raw.groupby("code")["close"].shift(1) - 1       # 漲停是用未還原價算的
+    peak = (dev[["code", "date"]].merge(ev[["code", "date", "peak_date"]], on=["code", "date"], how="left")
+            .merge(raw.rename(columns={"date": "peak_date"}), on=["code", "peak_date"], how="left"))
+    limit_up = pd.Series(peak["ret_raw"].to_numpy() >= 0.094, index=dev.index)
+    margin_ok = dev["m_eligible"].eq(1)
+    print(f"  一字線裡鎖漲停(高點那天漲 ≥ 9.4%)的 {limit_up[flat].mean():.0%};"
+          f"可以融資的 {margin_ok[flat].mean():.0%}(全部事件 {margin_ok.mean():.0%})")
+    print(f"  只看可以融資的:一字線反轉 {dev.loc[flat & margin_ok, 'y'].mean():.1%},"
+          f"全部 {dev.loc[margin_ok, 'y'].mean():.1%}")
+    print("  每一輪訓練段裡每個型態有幾個(LightGBM 的凍結設定每片葉子至少 200 筆):")
+    for yr, (tr, _) in folds.items():
+        print(f"    驗證 {yr}:訓練 {len(tr):,} 個,"
+              + "、".join(f"{CANDLE_FEATURES[c][0]} {int(tr[c].sum())}" for c in PATTERNS))
 
 
 if __name__ == "__main__":
