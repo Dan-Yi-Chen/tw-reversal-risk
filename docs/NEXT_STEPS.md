@@ -1,4 +1,4 @@
-# 接下來做什麼（2026-10-28）
+# 接下來做什麼（2026-11-02 更新）
 
 給組員：現在做到哪、每個人下一步做什麼。分工照 [`PROJECT_PLAN.md`](PROJECT_PLAN.md)「實作分工」那張表，時程也看那份。
 第一次用這個專案的人先照 [`GETTING_STARTED.md`](GETTING_STARTED.md) 匯入資料。
@@ -9,7 +9,7 @@
 |---|---|---|
 | 資料 | ✅ 台股資料包 `9a226b0775d6`、韓股資料包 `993a8af415bf`（群組雲端資料夾） | [`GETTING_STARTED.md`](GETTING_STARTED.md)、[`KR_DATA.md`](KR_DATA.md) |
 | 標籤 | ✅ 主標籤 `MAIN`（±10%、20 天）定案 | [`LABELS.md`](LABELS.md) |
-| 特徵 | ✅ 技術指標 56 個 + 融資融券 10 個（主力模型用的那一組） | [`FEATURES.md`](FEATURES.md) |
+| 特徵 | ✅ 技術指標 56 個 + 融資融券 10 個（主力模型用的那一組）；論文指標 9 個、K 線型態 15 個也試過，開發期都沒有幫助 | [`FEATURES.md`](FEATURES.md) |
 | 模型 | ✅ 邏輯迴歸、LightGBM、隨機森林、XGBoost、CatBoost 同一套流程，差不到可以分辨；⬜ LSTM | [`MODEL_COMPARISON.md`](MODEL_COMPARISON.md) |
 | 最終測試 | 🔴 台股 2024–2026 已經看過（AUROC 0.562） | [`FINAL_TEST.md`](FINAL_TEST.md) |
 | 跟 SOTA 比 | ✅ 韓股 Kang (2025)、Chung & Kim (2026) 兩篇的任務設定都跑過 | [`KR_SOTA_COMPARISON.md`](KR_SOTA_COMPARISON.md)、[`KR_CHUNG_COMPARISON.md`](KR_CHUNG_COMPARISON.md) |
