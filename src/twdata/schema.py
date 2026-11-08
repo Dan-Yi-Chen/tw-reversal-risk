@@ -143,7 +143,7 @@ MARGIN = Table(
         Column("short_sell", "float64", "張", "融券賣出", required=False),
         Column("margin_util", "float64", "比例", "融資使用率 = 餘額 ÷ 限額。已對股本正規化,比絕對餘額好用", required=False),
     ),
-    "融資融券餘額。本專題的核心假說變數:上漲後融資高 → 斷頭賣壓 → 急殺",
+    "融資融券餘額。候選假說之一(未驗證):上漲後融資高 → 斷頭賣壓 → 急殺",
 )
 
 ALL_TABLES: dict[str, Table] = {t.name: t for t in (PRICES, UNIVERSE, CORP_ACTIONS, DISPOSITION, MARGIN)}
