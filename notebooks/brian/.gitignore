@@ -1,0 +1,25 @@
+# Share only the reusable32-feature package and the research reading bundle.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/feature32/
+!/team/
+
+# Override repo-wide data/ exclusion for the small frozen evidence tables.
+!/team/data/
+!/team/data/**
+
+# Generated data, dependencies, models and historical research remain local.
+_archive/
+.deps/
+.chart_deps/
+.team_build/
+feature32/outputs/
+feature32/.venv/
+**/__pycache__/
+**/.ipynb_checkpoints/
+*.pyc
+*.parquet
+*.joblib
+*.pkl

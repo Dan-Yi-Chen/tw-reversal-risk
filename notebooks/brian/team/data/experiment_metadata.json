@@ -1,0 +1,276 @@
+{
+  "prepared_date": "2026-10-31",
+  "timezone": "Asia/Taipei",
+  "experiment_completed": "2026-10-30",
+  "primary_conclusion": "開發期精選32為目前完成相同固定模型驗證的三組方案中平均AUROC最高者；2024–2026三時段平均0.569303，2026為部分年度。",
+  "raw_snapshot_period": [
+    "2019-01-02",
+    "2026-09-22"
+  ],
+  "training": {
+    "rows": 14801,
+    "event_max": "2023-12-01 00:00:00",
+    "label_end_max": "2023-12-29 00:00:00",
+    "source_rows_excluded": 239,
+    "sha256": "0b03264f5e8b90c3dd8791ed00881a03061ba449bcfc2619ef0c557078df7435"
+  },
+  "selection_validation_years": [
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "initial_screen_subsets": 643,
+  "robust_subsets": 27,
+  "final_model_parameters": {
+    "boosting_type": "gbdt",
+    "class_weight": null,
+    "colsample_bytree": 0.7,
+    "importance_type": "split",
+    "learning_rate": 0.03,
+    "max_depth": -1,
+    "min_child_samples": 200,
+    "min_child_weight": 0.001,
+    "min_split_gain": 0.0,
+    "n_estimators": 300,
+    "n_jobs": 4,
+    "num_leaves": 15,
+    "objective": null,
+    "random_state": 0,
+    "reg_alpha": 0.0,
+    "reg_lambda": 1.0,
+    "subsample": 0.8,
+    "subsample_for_bin": 200000,
+    "subsample_freq": 1,
+    "verbose": -1
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "frozen_model_training_rows": 14801,
+  "validation_retraining": false,
+  "winner": {
+    "created_utc": "2026-10-30T13:49:23.275402+00:00",
+    "config": "f7312b80119616f",
+    "features": [
+      "ret_1",
+      "ret_20",
+      "kd_d",
+      "psy_12",
+      "ar_26",
+      "flow_ratio_20",
+      "k_upper",
+      "div_rsi_20",
+      "div_macd_20",
+      "w_turnover_ratio_4",
+      "w_high_gap_52",
+      "w_bb_width",
+      "w_k_upper",
+      "m_util",
+      "m_util_chg_5",
+      "s_ratio_chg_5",
+      "rally_efficiency_5",
+      "market_median_ret5",
+      "market_surge_share5",
+      "stock_excess_ret5"
+    ],
+    "origins": [
+      "vote:2020+2021+2023:2of3"
+    ],
+    "development_metrics": {
+      "config": "f7312b80119616f",
+      "feature_count": 20,
+      "mean_auroc": 0.5781897076316884,
+      "mean_ap": 0.5895843634963178,
+      "mean_top20": 0.6145765115125755,
+      "eligible": true
+    },
+    "selected_without2024_2026_outcomes": true
+  },
+  "feature_overlap": {
+    "retained_from_legacy32": [
+      "ret_1",
+      "ret_20",
+      "kd_d",
+      "psy_12",
+      "flow_ratio_20",
+      "div_rsi_20",
+      "div_macd_20",
+      "w_high_gap_52",
+      "w_bb_width",
+      "w_k_upper",
+      "m_util",
+      "m_util_chg_5",
+      "rally_efficiency_5",
+      "market_median_ret5",
+      "market_surge_share5"
+    ],
+    "added_to_legacy32": [
+      "ar_26",
+      "k_upper",
+      "w_turnover_ratio_4",
+      "s_ratio_chg_5",
+      "stock_excess_ret5"
+    ],
+    "removed_from_legacy32": [
+      "bb_pct_b",
+      "w_ret_1",
+      "w_macd_hist",
+      "w_bb_pct_b",
+      "w_atr_14",
+      "w_volatility_20",
+      "w_di_plus_14",
+      "w_di_minus_14",
+      "w_mfi_14",
+      "w_br_26",
+      "w_k_body",
+      "m_util_chg_20",
+      "m_buy_ratio",
+      "s_ratio",
+      "rally_acceleration_2v3",
+      "amount_concentration5",
+      "market_return_iqr1"
+    ]
+  },
+  "uncertainty": {
+    "replicates": 1000,
+    "block_market_sessions": 20,
+    "seed": 30102026,
+    "fixed_models": true,
+    "selection_adjusted": false,
+    "same_date_cross_section_shared_weights": true,
+    "circular_blocks": true,
+    "top20_recomputed_each_draw": true,
+    "2026_partial_year_not_annualized": true,
+    "post_test_selection": false
+  },
+  "verification": {
+    "status": "passed_with_documented_baseline_scale_sensitivity",
+    "baseline_scale_sensitivity_cases": [
+      {
+        "code": "6739",
+        "date": "2025-06-27 00:00:00",
+        "feature": "w_mfi_14",
+        "original": 76.28766534205845,
+        "scaled": 87.47081488862212,
+        "in_selected": false
+      }
+    ],
+    "selected_technical_scale_checks_passed": true,
+    "events_checked": 12154,
+    "labels_checked": 11796,
+    "causal_prefixes_checked": 6,
+    "all_context_rows_checked": 1236797,
+    "initial_candidate_rules_replayed": true,
+    "screen_entries_checked": 2572,
+    "robust_entries_checked": 324,
+    "development_metric_rows_checked": 108,
+    "test_metric_rows_checked": 18,
+    "independent_cv_refits": 3,
+    "final_model_refits": 4,
+    "weighted_metric_checks": 9,
+    "2024_predictions_exactly_reproduced_for_controls": true,
+    "test_event_or_label_rows_used_in_training": 0,
+    "label_end_boundary_strictly_pre2024": true,
+    "winner_fixed_before_validation": true,
+    "old_models_and_danny_unchanged": true
+  },
+  "known_scale_sensitivity": {
+    "factor": 7.3,
+    "differences": [
+      {
+        "code": "6739",
+        "date": "2025-06-27 00:00:00",
+        "feature": "w_mfi_14",
+        "original": 76.28766534205845,
+        "scaled": 87.47081488862212,
+        "in_selected": false
+      }
+    ],
+    "formulas_or_frozen_models_changed": false,
+    "cause": "Weekly MFI exact >/< comparisons classify a mathematically flat typical-price change differently under floating point multiplication",
+    "last14_week_tie_evidence": [
+      {
+        "week": "2025-05-12/2025-05-18",
+        "typical": "262.9104611811546",
+        "change": "-5.684341886080802e-14",
+        "scaled_change": "0.0",
+        "sign": "-1.0",
+        "scaled_sign": "0.0"
+      }
+    ],
+    "selected_features_affected": false
+  },
+  "source_output_provenance": {
+    "yearly_metrics.csv": {
+      "original_path": "artifacts/proposal_2019_2023_v1/test_scores.csv",
+      "sha256": "a227f299abba24ae6e4b8c592f7495fdf2d58df43cbdefac0fd46380c5018ba9"
+    },
+    "yearly_coverage.csv": {
+      "original_path": "artifacts/proposal_2019_2023_v1/test_coverage.csv",
+      "sha256": "26f07b13aeb8e40d0d6945d726663f89a460dcfff536829bfdeff540081e7ccd"
+    },
+    "paired_intervals.csv": {
+      "original_path": "artifacts/proposal_2019_2023_v1/test_paired_intervals.csv",
+      "sha256": "ff61d4746c72d76d06d2e9cf16bafa4f9a2bc8a70b530c9e8d2e62adcb391920"
+    },
+    "metric_intervals.csv": {
+      "original_path": "artifacts/proposal_2019_2023_v1/test_metric_intervals.csv",
+      "sha256": "fdc8c2b18c5ed32799a6305cc73865d9f87c011e0674b9de63f8ba1d0f21720e"
+    },
+    "complete_year_averages.csv": {
+      "original_path": "artifacts/proposal_2019_2023_v1/test_complete_year_means.csv",
+      "sha256": "39f67033976ccb3c0efc058903419a4ff6d1c377c0199be32e26397992879014"
+    },
+    "three_period_averages.csv": {
+      "original_path": "artifacts/proposal_2019_2023_v1/test_equal_year_means.csv",
+      "sha256": "bb9e71773c8f6fcd90e7c221272e8f228f3c28f21ae843d26473457766808714"
+    },
+    "development_averages.csv": {
+      "original_path": "artifacts/proposal_2019_2023_v1/development_period_sensitivity.csv",
+      "sha256": "555f51e06c89ddd3dff908cba8a5460edf62f4e05c69f6d232f6ff54d2e6feab"
+    },
+    "selected_missingness.csv": {
+      "original_path": "artifacts/proposal_2019_2023_v1/selected_missingness.csv",
+      "sha256": "9bebd9715b6eaaec8f61bc16a790a8a2e3ee19a5268fc5659711a23e7b6def1a"
+    },
+    "ablation_contrasts.csv": {
+      "original_path": "artifacts/danny_ablation_v1/contrast_deltas.csv",
+      "sha256": "ea5d5e52e84e4ec8f43bfc413e541438131c72185d8bcedd6079db325e5249d1"
+    },
+    "ablation_intervals.csv": {
+      "original_path": "artifacts/danny_ablation_v1/paired_block_intervals.csv",
+      "sha256": "3a28a5192449ce304ac32ee97a5a04b4528daa9ad0f5a3ddb123b60627bb22a6"
+    },
+    "ablation_means.csv": {
+      "original_path": "artifacts/danny_ablation_v1/mean_scores.csv",
+      "sha256": "7147e41b99df675542fa1ab714cc46fba4a2dd934a2a62dc988fb73bfdfa536a"
+    }
+  },
+  "source_protocol_sha256": "73638e7f7ab7b91e4a4d3cc4d0b0b4471750942d16b2e1edf69b5cb40899df26",
+  "source_receipt_sha256": "cb8e14aeeed4f2aef15230ee373949c1f56c455a98bc4634e04febb3be758c6e",
+  "reproduction_status": "LightGBM feature study; complete Kang/Kim or Chung paper-model reproduction remains pending",
+  "reader_naming": "original66=技術融資基準66;legacy32=開發期精選32;selected/selected20=嚴格分期20;exploratory32=含2024的另一組32",
+  "research_story": "05_research_story.md",
+  "historical_evidence": "data/research_evidence.csv",
+  "historical_reproduction_check": {
+    "values_checked": 45,
+    "all_within_display_precision": true,
+    "source_file": "danny_reproduction/artifacts/image_reproduction_checks.csv",
+    "source_sha256": "181f5416692671252f03752a1d25d9fa745ceb8d9be989c4af51a4bffa1f14ad"
+  },
+  "best_verified_feature_set": {
+    "model": "legacy32",
+    "primary_metric": "equal_year_mean_auroc",
+    "comparison_models": [
+      "original66",
+      "legacy32",
+      "selected"
+    ],
+    "period": "2024--2026_partial",
+    "mean_auroc": 0.5693034123454679,
+    "ranking_interpretation": "Highest observed average among the3 fixed-validation feature sets;not a claim of statistically significant or every-year superiority"
+  }
+}

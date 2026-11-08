@@ -1,0 +1,4 @@
+# Exact versions used by the numerical reproduction check; Python3.12
+numpy==2.3.5
+pandas==3.0.1
+pyarrow==26.0.0
