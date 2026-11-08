@@ -155,3 +155,21 @@ def test_final_split_requires_holdout_labels():
         final_split(make_labels(px, MAIN))
     tr, te = final_split(make_labels(px, MAIN, include_holdout=True))
     assert te.any() and tr.any()
+
+
+# ---------------------------------------------------------------- pandas 3
+@pytest.fixture
+def copy_on_write():
+    """pandas 3 一律 copy-on-write:`to_numpy()` 拿到的是唯讀陣列。CI 裝的是 pandas 2,這裡打開它來模擬。"""
+    if int(pd.__version__.split(".")[0]) >= 3:
+        yield
+    else:
+        with pd.option_context("mode.copy_on_write", True):
+            yield
+
+
+def test_works_with_pandas3_copy_on_write(copy_on_write):
+    assert len(find_events(_px(_rally([115.0] * 30)))) == 1
+    lab = make_labels(_px([100.0] * 1200, start="2020-06-01"), MAIN, include_holdout=True)
+    masks = [m for _, tr, va in walk_forward(lab) for m in (tr, va)] + list(final_split(lab))
+    assert all(m.flags.writeable for m in masks)          # 拿到的 mask 可以直接改,例如 tr &= ...

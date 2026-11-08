@@ -97,7 +97,8 @@ def find_events(px: pd.DataFrame) -> pd.DataFrame:
     c = d["adj_close"].to_numpy(float)
     pos, left = d["_pos"].to_numpy(), d["_left"].to_numpy()
     n = EVENT_WINDOW
-    rmax = pd.Series(c).rolling(n + 1, min_periods=n + 1).max().to_numpy()
+    # copy=True:pandas 3 的 to_numpy() 拿到的是唯讀陣列,下一行要改它
+    rmax = pd.Series(c).rolling(n + 1, min_periods=n + 1).max().to_numpy(copy=True)
     rmax[pos < n] = np.nan                       # 視窗不能跨到上一檔股票
     lag = np.full_like(c, np.nan)
     lag[n:] = c[:-n]
