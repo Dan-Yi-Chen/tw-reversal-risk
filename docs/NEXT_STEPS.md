@@ -1,7 +1,8 @@
-# 接下來做什麼（2026-11-02 更新）
+# 接下來做什麼（2026-11-10 更新）
 
 給組員：現在做到哪、每個人下一步做什麼。分工照 [`PROJECT_PLAN.md`](PROJECT_PLAN.md)「實作分工」那張表，時程也看那份。
 第一次用這個專案的人先照 [`GETTING_STARTED.md`](GETTING_STARTED.md) 匯入資料。
+**試新特徵、算 SHAP、取 LSTM 的序列都有現成的工具**，用法在 [`notebooks/danny/README.md`](../notebooks/danny/README.md)。
 
 ## 現在做到哪
 
@@ -13,36 +14,43 @@
 | 模型 | ✅ 邏輯迴歸、LightGBM、隨機森林、XGBoost、CatBoost 同一套流程，差不到可以分辨；⬜ LSTM | [`MODEL_COMPARISON.md`](MODEL_COMPARISON.md) |
 | 最終測試 | 🔴 台股 2024–2026 已經看過（AUROC 0.562） | [`FINAL_TEST.md`](FINAL_TEST.md) |
 | 跟 SOTA 比 | ✅ 韓股 Kang (2025)、Chung & Kim (2026) 兩篇的任務設定都跑過 | [`KR_SOTA_COMPARISON.md`](KR_SOTA_COMPARISON.md)、[`KR_CHUNG_COMPARISON.md`](KR_CHUNG_COMPARISON.md) |
-| 可解釋性（SHAP）、EDA 圖 | ⬜ | — |
+| 可解釋性（SHAP） | ✅ 資料：`notebooks/danny/shap_frozen.py`；⬜ 圖 | [`notebooks/danny/README.md`](../notebooks/danny/README.md) |
+| EDA 圖 | ⬜ | — |
 
 ## 每個人的下一步
 
 ### Brian（模型）
 
 1. **LSTM 接進同一套流程**，跟另外五種模型放在同一張表比。
+   - 輸入序列用 `twrisk.sequences.event_sequences`：每個事件到 t+1 為止的 60 天價量，不會用到之後的資料。
    - 台股主標籤：開發期 `walk_forward` 三輪（驗證 2021／2022／2023）＋最終測試 `final_split`；
      分數怎麼存、怎麼比，照 [`MODEL_COMPARISON.md`](MODEL_COMPARISON.md)「給組員」那段。
    - 韓股 Chung 的任務（選做）：照 `notebooks/danny/kr_chung_experiments.py` 的寫法，
      `from kr_chung_crash import build, fold_rows` 拿樣本和折，只在驗證季末評分。
-2. **決定韓股 Kang (2025) 的標籤用哪一種**：見 [`KR_DATA.md`](KR_DATA.md)「跟論文的標籤對不上（要決定）」。
-3. **確認 Kang (2025) 的作者是一位還是兩位**：見 [`FINAL_TEST.md`](FINAL_TEST.md)「跟論文的數字能不能比」最後一點。
+2. **新特徵（急漲路徑、市場情境）**：寫成 `src/twrisk/features/` 的一個函式、附測試，
+   用 `python notebooks/danny/try_features.py twrisk.features.檔名:函式名` 跟凍結的 66 個比一次，三條規則都過才算有幫助。
+3. **決定韓股 Kang (2025) 的標籤用哪一種**：見 [`KR_DATA.md`](KR_DATA.md)「跟論文的標籤對不上（要決定）」。
+4. **確認 Kang (2025) 的作者是一位還是兩位**：見 [`FINAL_TEST.md`](FINAL_TEST.md)「跟論文的數字能不能比」最後一點。
 
 ### Linda（特徵、分析與報告）
 
-1. **SHAP**：解釋 [`FINAL_TEST.md`](FINAL_TEST.md) 的凍結模型（LightGBM，技術指標 56 + 融資融券 10）。
-   LightGBM 內建就能算，不用另外裝套件：`model.predict(X, pred_contrib=True)`（每個特徵一欄，最後一欄是基準值）。
+1. **SHAP**：跑 `python notebooks/danny/shap_frozen.py`，解釋 [`FINAL_TEST.md`](FINAL_TEST.md) 的凍結模型
+   （LightGBM，技術指標 56 + 融資融券 10）。前 15 名、各組合計、三年穩定度、相依圖要的資料都在 `data/shap_frozen/`。
    SHAP 只拿來解釋，不要因為它回頭改模型或挑特徵。
+   - 錯誤分析也用同一個檔：`shap_dev.parquet` 有開發期分數、標籤和分組欄位（年份、能不能融資、急漲幅度、大盤前 20 天漲跌）。
 2. **EDA 與報告的圖**：數字一律從各份文件抄，不要自己另外算一份。
 3. **報告、簡報主筆**。
 
 ### Danny（評估、整合）
 
+- ✅ 起手工具：`try_features.py`、`shap_frozen.py`、LSTM 序列（`twrisk.sequences`）。
 - 審查 PR、整合期末報告、簡報 H／I 段。
 
 ## 大家都要遵守
 
 1. 🔴 **測試期都已經看過了**：台股 2024–2026、韓股兩篇的測試期都是。之後**調參、挑特徵只能用開發期**
    （台股 `walk_forward` 三輪；韓股 Chung 用驗證季末），開發期差不到 0.03 不算進步。
+   新特徵一律用 `notebooks/danny/try_features.py` 量，三條規則都過才算有幫助，不要自己另寫一套。
 2. 真的要再跑測試期，先寫好規格（要比什麼、怎麼判讀），跑完的數字一律標「測試期已經看過」。
 3. 模型結果一律用 `twrisk.evaluate` 算，而且要跟基準線比（[`EVALUATION.md`](EVALUATION.md)）。
 4. git：開自己的分支、開 PR，不要直接推 main；`data/` 不進 git。
