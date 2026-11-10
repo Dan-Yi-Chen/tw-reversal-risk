@@ -14,7 +14,7 @@
 > 📋 **題目定義、分工與時程**：[`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md)（全組共用的正本）。
 > 🧭 **接下來做什麼（現在做到哪、每個人的下一步）**：[`docs/NEXT_STEPS.md`](docs/NEXT_STEPS.md)。
 
-> 🏷️ **事件、標籤與切資料**：[`docs/LABELS.md`](docs/LABELS.md)。主標籤和 SOTA 標籤都從 `twrisk.labels` 拿，不要自己另外算。
+> 🏷️ **事件、標籤與切資料**：[`docs/LABELS.md`](docs/LABELS.md)。主標籤和 SOTA 標籤都從 `twrisk.labels` 拿，不要自己另外算。門檻、天數、上下線換一換結論變不變：[`docs/LABEL_SENSITIVITY.md`](docs/LABEL_SENSITIVITY.md)（不變）。
 > 📏 **評估方式與基準線**：[`docs/EVALUATION.md`](docs/EVALUATION.md)。模型結果一律用 `twrisk.evaluate` 算，跟不用特徵的基準線比。
 > 📈 **技術指標特徵**：[`docs/FEATURES.md`](docs/FEATURES.md)。日 K 34 個常見指標、6 個背離特徵、週 K 31 個指標（`twrisk.features.technical_features`），融資融券 10 個（`margin_features`），SOTA 論文用的一目均衡表、Stochastic RSI、CMF、長天期 EMA 9 個（`paper_features`），K 線型態 15 個（陰陽線、吞噬、夜星等，`candle_features`），都是一行算完。
 > 🇰🇷 **韓股資料（跟 SOTA 論文在同一個市場比較）**：[`docs/KR_DATA.md`](docs/KR_DATA.md)。`python -m krdata import-data 檔案.zip` 匯入，`from krdata import load_kr_prices` 讀，欄位名跟台股一樣。
