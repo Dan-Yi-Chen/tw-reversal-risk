@@ -16,6 +16,7 @@
 """
 from __future__ import annotations
 
+import sys
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -60,13 +61,15 @@ def grid(res: pd.DataFrame, value: str, fmt) -> str:
     lines = []
     for rise, g in res.groupby("rise", sort=True):
         t = g.pivot(index="horizon", columns="barrier", values=value)
-        lines.append(f"  急漲 ≥ {rise:.0%}        " + "".join(f"±{b:.0%}".rjust(10) for b in t.columns))
+        lines.append(f"  急漲 {rise:.0%} 以上     " + "".join(f"±{b:.0%}".rjust(10) for b in t.columns))
         for h, row in t.iterrows():
             lines.append(f"    {h:>2} 天            " + "".join(fmt(v).rjust(10) for v in row))
     return "\n".join(lines)
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):     # Windows 轉存輸出(cp950)時,印不出來的符號換成 ?,不會跑完才當掉
+        sys.stdout.reconfigure(errors="replace")
     t0 = time.time()
     OUT.mkdir(parents=True, exist_ok=True)
     px = load_prices(adjust=True, with_margin=True)
@@ -80,7 +83,7 @@ def main():
                 rows.append(r)
                 is_main = (rise, horizon, barrier) == (EVENT_RISE, MAIN.horizon, MAIN.up)
                 main_cell = " ← 主標籤" if is_main else ""
-                print(f"{time.strftime('%H:%M:%S')} 急漲 ≥ {rise:.0%}、{horizon} 天、±{barrier:.0%}:"
+                print(f"{time.strftime('%H:%M:%S')} 急漲 {rise:.0%} 以上、{horizon} 天、±{barrier:.0%}:"
                       f"事件 {r['events']:,} 個,反轉 {r['reversal']:.1%}(先跌 {r['fell_first']:.0%}、"
                       f"先漲 {r['rose_first']:.0%}、都沒碰到 {r['neither']:.0%}),"
                       f"AUROC {r['auroc_2021']:.3f} / {r['auroc_2022']:.3f} / {r['auroc_2023']:.3f},"
