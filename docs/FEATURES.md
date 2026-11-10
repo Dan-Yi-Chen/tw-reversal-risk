@@ -337,6 +337,9 @@ Python 原本的套件 py-earth 已經沒人維護,裝不起來(R 的 `earth` �
 程式在 `notebooks/danny/candle_patterns.py`。🔴 測試期已經看過,這裡只用開發期。比的是最終測試凍結的模型
 (LightGBM,技術指標 56 + 融資融券 10)再加上 `candle_features` 的 15 個。判讀規則在跑之前就寫好了(規格全文在這一節最後)。
 
+**之後要試新特徵**:`python notebooks/danny/try_features.py 你的特徵`(用法見 `notebooks/danny/README.md`),
+同一套比較、同一組規則。拿 K 線型態跑,結果跟下表逐位相同。
+
 | AUROC | 2021 | 2022 | 2023 | 平均 |
 |---|---:|---:|---:|---:|
 | LightGBM 66 個 | 0.558 | 0.563 | 0.552 | 0.558 |

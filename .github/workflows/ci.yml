@@ -24,7 +24,8 @@ jobs:
           cache: pip
 
       - name: 安裝
-        run: pip install -e ".[dev]"
+        # lightgbm、scikit-learn 給 tests/test_starter_scripts.py(組員的起手腳本)用;沒裝的話那些測試會被跳過
+        run: pip install -e ".[dev]" lightgbm scikit-learn
 
       - name: 單元測試
         run: pytest -q
