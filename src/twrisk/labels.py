@@ -91,8 +91,11 @@ def _prepare(px: pd.DataFrame, need_high_low: bool = False) -> pd.DataFrame:
     return d
 
 
-def find_events(px: pd.DataFrame) -> pd.DataFrame:
-    """急漲後第一根下跌的事件。每列一個事件,`date` 是做預測的那一天(t+1)。"""
+def find_events(px: pd.DataFrame, rise: float = EVENT_RISE) -> pd.DataFrame:
+    """急漲後第一根下跌的事件。每列一個事件,`date` 是做預測的那一天(t+1)。
+
+    rise = 5 天內至少漲多少,預設 15%(主標籤)。改它只是做敏感度分析(docs/LABEL_SENSITIVITY.md),主標籤不改。
+    """
     d = _prepare(px)
     c = d["adj_close"].to_numpy(float)
     pos, left = d["_pos"].to_numpy(), d["_left"].to_numpy()
@@ -107,7 +110,7 @@ def find_events(px: pd.DataFrame) -> pd.DataFrame:
     nxt[:-1] = c[1:]
     nxt[left < 1] = np.nan
     with np.errstate(invalid="ignore", divide="ignore"):
-        t = np.flatnonzero(np.isclose(c, rmax) & (c / lag - 1 >= EVENT_RISE) & (nxt < c))
+        t = np.flatnonzero(np.isclose(c, rmax) & (c / lag - 1 >= rise) & (nxt < c))
     return pd.DataFrame({
         "code": d["code"].to_numpy()[t + 1],
         "date": d["date"].to_numpy()[t + 1],          # 預測日 t+1

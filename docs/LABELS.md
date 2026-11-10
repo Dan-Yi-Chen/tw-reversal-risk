@@ -33,6 +33,7 @@ for name, tr, va in walk_forward(main):     # 開發期三輪
 - `P(t+1) < P(t)`：隔天第一次收跌，跌多少都算
 
 P 是除權息還原收盤價。參數只用 2019–2023 年決定，不要改。
+門檻、天數、上下線換成別的數字會怎樣（只是分析，主標籤不改）：見 [`LABEL_SENSITIVITY.md`](LABEL_SENSITIVITY.md)。
 
 ## 兩套標籤
 
