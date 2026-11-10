@@ -24,6 +24,7 @@ SHAP 用 LightGBM 內建的 `predict(X, pred_contrib=True)`(TreeSHAP,不用另�
 """
 from __future__ import annotations
 
+import sys
 import time
 from pathlib import Path
 
@@ -117,6 +118,8 @@ def importance(shap_dev: pd.DataFrame, groups: pd.DataFrame):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):     # Windows 轉存輸出(cp950)時,✅ 這類符號換成 ?,不會跑完才當掉
+        sys.stdout.reconfigure(errors="replace")
     t0 = time.time()
     OUT.mkdir(parents=True, exist_ok=True)
     px = load_prices(adjust=True, with_margin=True)

@@ -47,7 +47,7 @@ BASE = TECH + MARGIN                     # 最終測試凍結的 66 個
 N_BOOT = 500
 KEYS = ["code", "date"]
 RESERVED = {"y", "outcome", "hit_day", "label_end"}                 # 標籤的欄位
-RULES = ("三年的 B − A 都 > 0", "至少兩年的 B − A 區間整個在 0 以上", "三年平均的 B − A > 三年平均的 P − A")
+RULES = ("三年的 B-A 都 > 0", "至少兩年的 B-A 區間整個在 0 以上", "三年平均的 B-A > 三年平均的 P-A")
 
 
 # ---------------------------------------------------------------- 讀新特徵
@@ -178,12 +178,12 @@ def report(res: dict) -> str:
              "  年份  驗證事件  A                     B                     P"]
     for r in res["years"]:
         lines.append(f"  {r['year']}  {r['n_valid']:>7,}   {ci(r['A'])}  {ci(r['B'])}  {ci(r['P'])}")
-    lines += ["", "## 差距(同一批事件、整天重抽的 95% 區間)", "  年份  B − A                      P − A"]
+    lines += ["", "## 差距(同一批事件、整天重抽的 95% 區間)", "  年份  B-A                        P-A"]
     for r in res["years"]:
         lines.append(f"  {r['year']}  {dci(r['B-A'])}   {dci(r['P-A'])}")
-    lines.append(f"  三年平均  B − A {res['mean_b']:+.3f}   P − A {res['mean_p']:+.3f}")
+    lines.append(f"  三年平均  B-A {res['mean_b']:+.3f}   P-A {res['mean_p']:+.3f}")
     lines += ["", "## 判讀(三條都過才算有幫助)"]
-    lines += [f"  {'✅' if ok else '❌'} {name}" for name, ok in zip(RULES, res["checks"])]
+    lines += [f"  {'✅ 過  ' if ok else '❌ 沒過'}  {name}" for name, ok in zip(RULES, res["checks"])]
     lines.append(f"  → {'有幫助' if res['helps'] else '沒有幫助'}"
                  "(開發期的結果;要不要加進主模型、要不要跑測試期,全組一起決定)")
     return "\n".join(lines)
@@ -191,6 +191,8 @@ def report(res: dict) -> str:
 
 # ---------------------------------------------------------------- 指令
 def main(argv=None):
+    if hasattr(sys.stdout, "reconfigure"):     # Windows 轉存輸出(cp950)時,✅ 這類符號換成 ?,不會跑完才當掉
+        sys.stdout.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description="新特徵加進凍結的 LightGBM(66 個)有沒有幫助 —— 只用開發期")
     ap.add_argument("source", help="'模組:函式'、'檔案.py:函式',或 .parquet / .csv 檔(code、date + 特徵欄)")
     ap.add_argument("--cols", help="只用這幾欄,逗號分開(預設:code、date 以外全部)")
