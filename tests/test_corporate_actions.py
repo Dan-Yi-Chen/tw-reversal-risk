@@ -13,6 +13,7 @@ from twdata.net import save_gz_json
 @pytest.fixture
 def raw(tmp_path, monkeypatch):
     monkeypatch.setattr(C, "RAW_CORP", tmp_path)
+    monkeypatch.setattr(ca, "MANUAL_EVENTS", ())          # 其他測試只看官方表;手動事件另外測
     return tmp_path
 
 
@@ -61,6 +62,27 @@ def test_capital_reduction_and_par_value_change_are_events(raw):
     assert ev.loc["3520", "kind"] == "減資" and ev.loc["3520", "factor"] == pytest.approx(10.54 / 5.53)
     assert ev.loc["6548", "kind"] == "面額變更" and ev.loc["6548", "factor"] == pytest.approx(0.1)
     assert str(ev.loc["3520", "ex_date"].date()) == "2019-01-02"
+
+
+def test_manual_event_fills_a_gap_but_official_tables_win(raw, monkeypatch):
+    """8101 華冠 2024-11-19:三張官方表都沒有 → 用證交所價格表核對過的手動事件(1.90 → 9.50,5 倍);
+    官方表之後有同一檔同一天的事件時,用官方的,不重複、也不相乘。"""
+    monkeypatch.setattr(ca, "MANUAL_EVENTS", (dict(code="8101", ex_date="2024-11-19", pre_close=1.90, ref_price=9.50,
+                                                  kind="減資(手動)", market="TWSE", evidence="測試"),))
+    ev = ca.build_events().set_index("code")
+    assert ev.loc["8101", "factor"] == pytest.approx(5.0) and ev.loc["8101", "kind"] == "減資(手動)"
+    assert str(ev.loc["8101", "ex_date"].date()) == "2024-11-19"
+    _capital(raw, "減資", [{"ex_date": "1131119", "code": "8101", "pre_close": "1.90", "ref_price": "9.40"}])
+    ev = ca.build_events()
+    assert (ev["code"] == "8101").sum() == 1
+    assert ev.set_index("code").loc["8101", "kind"] == "減資"
+    assert ev.set_index("code").loc["8101", "factor"] == pytest.approx(9.40 / 1.90)
+
+
+def test_every_manual_event_has_evidence():
+    for r in ca.MANUAL_EVENTS:
+        assert len(r.get("evidence", "")) > 20, r
+        assert 0.01 <= r["ref_price"] / r["pre_close"] <= 100, r
 
 
 def test_old_dividend_files_must_be_refetched(raw):
