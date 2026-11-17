@@ -12,7 +12,7 @@
    照論文寫的標籤 **0.671**，收盤價、20 天的標籤 **0.724**（依各類比例加權的 AUC；信賴區間下界都遠高於 0.6249）。
    照事先講好的規則，算「比論文好」。
 2. **高出來的分數主要在猜「會不會動」，不是猜方向**：「時間到 vs 有碰到線」AUC 0.79～0.84；
-   有碰到線的樣本裡「先跌 vs 先漲」只有 0.54～0.57，跟台股主標籤的測試期（0.562）差不多。
+   有碰到線的樣本裡「先跌 vs 先漲」只有 0.54～0.57，跟台股主標籤的測試期（0.564）差不多。
 3. **正確率、F1 的進步跟論文差不多**：扣掉「全部猜最多那一類」，我們正確率 +0.08～+0.10、加權 F1 +0.22～+0.25；
    論文是 +0.079、+0.246。我們的數字看起來比較高，是因為兩邊的類別比例不同。
 4. **一個特徵就很接近**：只用 `atr_14`，收盤價、20 天的標籤就有 0.669，已經比論文高；照論文寫的標籤是 0.610，模型才多贏一截。
@@ -120,7 +120,7 @@ LSTM 不是用 PyCaret 跑的，算法沒寫，這裡假設跟 XGBoost 一樣（
 
 1. **「會不會動」很好猜，而且主要靠波動度**：±9% 都沒碰到，代表這檔股票本來就不太會動，一個 ATR 就有 0.72～0.73。
    三類一平均，這部分就把整體 AUC 拉上來，跟台股 SOTA 標籤的情況一樣（見 [`FINAL_TEST.md`](FINAL_TEST.md)「為什麼 SOTA 標籤的分數比較高」）。
-2. **方向一樣難**：先跌 vs 先漲 0.54～0.57，跟台股急漲事件的主標籤（測試期 0.562）差不多。
+2. **方向一樣難**：先跌 vs 先漲 0.54～0.57，跟台股急漲事件的主標籤（測試期 0.564）差不多。
    換市場、換樣本、樣本多 100 倍，猜方向的能力都差不多。
 3. **模型變大、多加論文指標，方向只多不到 0.01**：瓶頸在資訊，不在模型容量。
 
@@ -141,7 +141,7 @@ LSTM 不是用 PyCaret 跑的，算法沒寫，這裡假設跟 XGBoost 一樣（
 
 > Under the paper's setting (KOSPI + KOSDAQ, every stock-day, the same chronological split), our frozen LightGBM reaches
 > a weighted AUC of 0.67–0.72 versus 0.625 for the paper's LSTM. Most of the gain comes from predicting whether a barrier is
-> hit at all (AUC 0.79–0.84); direction among barrier hits stays at 0.54–0.57, close to our Taiwan result (0.562).
+> hit at all (AUC 0.79–0.84); direction among barrier hits stays at 0.54–0.57, close to our Taiwan result (0.564).
 
 ## 重現
 

@@ -12,10 +12,10 @@
 | 資料 | 已完成 | 台股資料包 `e0d7b104ee98`（2016-01 起，含外部市場資料 13 個序列）、韓股資料包 `993a8af415bf`（群組雲端資料夾） | [`GETTING_STARTED.md`](GETTING_STARTED.md)、[`MARKET_DATA.md`](MARKET_DATA.md)、[`KR_DATA.md`](KR_DATA.md) |
 | 標籤 | 已完成 | 主標籤 `MAIN`（±10%、20 天）定案 | [`LABELS.md`](LABELS.md) |
 | 特徵 | 已完成 | 技術指標 56 個 + 融資融券 10 個（主力模型用的那一組）；論文指標 9 個、K 線型態 15 個也試過，開發期都沒有幫助 | [`FEATURES.md`](FEATURES.md) |
-| 模型 | 大部分完成 | 邏輯迴歸、LightGBM、隨機森林、XGBoost、CatBoost 同一套流程，差不到可以分辨；LSTM 還沒接進來 | [`MODEL_COMPARISON.md`](MODEL_COMPARISON.md) |
-| 最終測試 | 已完成（注意：測試期已經看過） | 台股 2024–2026，AUROC 0.562 | [`FINAL_TEST.md`](FINAL_TEST.md) |
+| 模型 | 大部分完成 | 邏輯迴歸、LightGBM、隨機森林、XGBoost、CatBoost 同一套流程，四種樹模型差不到可以分辨、邏輯迴歸略差；LSTM 還沒接進來 | [`MODEL_COMPARISON.md`](MODEL_COMPARISON.md) |
+| 最終測試 | 已完成（注意：測試期已經看過） | 台股 2024–2026，AUROC 0.564（11-17 換十年資料包重跑；第一次 0.562） | [`FINAL_TEST.md`](FINAL_TEST.md) |
 | 跟 SOTA 比 | 已完成 | 韓股 Kang (2025)、Chung & Kim (2026) 兩篇的任務設定都跑過 | [`KR_SOTA_COMPARISON.md`](KR_SOTA_COMPARISON.md)、[`KR_CHUNG_COMPARISON.md`](KR_CHUNG_COMPARISON.md) |
-| 可解釋性（SHAP） | 資料已完成，圖在做 | 資料：`notebooks/danny/shap_frozen.py`；圖：Linda 的分支 `feat/linda-shap-analysis`（還沒合併） | [`notebooks/danny/README.md`](../notebooks/danny/README.md) |
+| 可解釋性（SHAP） | 資料已完成，圖要重畫 | 資料：`notebooks/danny/shap_frozen.py`；圖：Linda 的分支 `feat/linda-shap-analysis`（還沒合併，是舊資料包畫的，要用新資料包重跑再畫） | [`notebooks/danny/README.md`](../notebooks/danny/README.md) |
 | 報告用的圖 | 已完成 | 10 張，中英文各一份，`docs/figures/`；重畫用 `notebooks/danny/make_report_figures.py` | [`REPORT_KIT.md`](REPORT_KIT.md) |
 
 ## 每個人的下一步

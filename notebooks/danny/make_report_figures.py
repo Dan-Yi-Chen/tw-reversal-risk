@@ -25,87 +25,87 @@ OUT = REPO / "docs" / "figures"
 plt = None          # main() 才載入 matplotlib：測試只讀 NUMBERS，不需要裝 matplotlib
 
 # ============================================================================ 數字(全部從文件或程式輸出抄來)
-# doc：數字出現在哪份文件(可以列好幾份)；run：文件沒有寫、由哪支程式印出來(資料包 9a226b0775d6 / 韓股 993a8af415bf)。
+# doc：數字出現在哪份文件(可以列好幾份)；run：文件沒有寫、由哪支程式印出來(資料包 e0d7b104ee98 / 韓股 993a8af415bf)。
 NUMBERS = {
     # ---- 資料：每年的事件數與反轉比例(依預測日 t+1 的年份)
     "events_by_year": {
         "run": "python notebooks/danny/make_report_figures.py --from-data",
-        "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
-        "n": [1654, 4151, 4170, 2316, 2749, 3565, 3477, 4754],
-        "reversal_pct": [55.1, 46.0, 52.6, 58.5, 52.7, 55.7, 50.7, 54.1],
+        "years": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+        "n": [1791, 2229, 2382, 1698, 4154, 4176, 2319, 2749, 3570, 3485, 5446],
+        "reversal_pct": [56.7, 55.7, 59.7, 54.8, 46.1, 52.5, 58.4, 52.7, 55.7, 50.6, 55.0],
     },
     # ---- 開發期三年(驗證 2021、2022、2023)的 AUROC
     "dev_auroc": {
         "doc": "docs/MODEL_COMPARISON.md",            # 「開發期三輪」LightGBM 那一列
-        "model": [0.558, 0.563, 0.552],
+        "model": [0.580, 0.570, 0.572],
     },
     "dev_baseline": {
         "doc": "docs/EVALUATION.md",                  # 「主標籤」表的跌幅規則那一列
-        "baseline": [0.523, 0.495, 0.512],
+        "baseline": [0.522, 0.496, 0.512],
     },
     "dev_ci": {                                       # 整天重抽 1000 次的 95% 區間
         "run": "model_comparison.py(主模型)、make_report_figures.py --from-data(跌幅規則)",
-        "model_lo": [0.534, 0.538, 0.529], "model_hi": [0.582, 0.589, 0.573],
-        "baseline_lo": [0.498, 0.466, 0.488], "baseline_hi": [0.547, 0.522, 0.532],
+        "model_lo": [0.557, 0.545, 0.551], "model_hi": [0.603, 0.596, 0.593],
+        "baseline_lo": [0.496, 0.466, 0.488], "baseline_hi": [0.545, 0.522, 0.532],
     },
     # ---- 測試期 2024、2025、2026、合計(已看過)
     "test_auroc": {
         "doc": "docs/FINAL_TEST.md",                  # 「每一年的 AUROC」表
-        "model": [0.525, 0.585, 0.572, 0.562],
-        "baseline": [0.534, 0.525, 0.527, 0.529],
+        "model": [0.537, 0.583, 0.571, 0.564],
+        "baseline": [0.533, 0.525, 0.521, 0.527],
     },
     "test_ci": {                                      # 合計那一格 FINAL_TEST 也有；各年的只在程式輸出
         "run": "python notebooks/danny/final_test.py",
-        "model_lo": [0.505, 0.546, 0.537, 0.540], "model_hi": [0.544, 0.621, 0.609, 0.583],
-        "baseline_lo": [0.511, 0.503, 0.506, 0.516], "baseline_hi": [0.555, 0.548, 0.548, 0.543],
+        "model_lo": [0.518, 0.547, 0.541, 0.546], "model_hi": [0.557, 0.615, 0.600, 0.585],
+        "baseline_lo": [0.511, 0.501, 0.500, 0.513], "baseline_hi": [0.555, 0.548, 0.541, 0.540],
     },
     "test_reversal": {
         "doc": "docs/FINAL_TEST.md",                  # 「反轉比例」那一列
-        "all_pct": [55.7, 50.7, 54.1, 53.6],
+        "all_pct": [55.7, 50.6, 55.0, 54.0],
     },
-    "test_top20": {                                   # 合計的 61.9% 在 FINAL_TEST；各年的只在程式輸出
+    "test_top20": {                                   # 合計的 63.3% 在 FINAL_TEST；各年的只在程式輸出
         "run": "python notebooks/danny/final_test.py",
-        "top20_pct": [61.4, 59.8, 64.5, 61.9],
+        "top20_pct": [62.6, 59.5, 66.6, 63.3],
     },
     # ---- 五種模型
     "models": {
         "doc": ["docs/MODEL_COMPARISON.md", "docs/EVALUATION.md"],   # 開發期的跌幅規則 0.510 在 EVALUATION
         "names": ["LightGBM", "隨機森林", "XGBoost", "CatBoost", "邏輯迴歸"],
         "names_en": ["LightGBM", "Random forest", "XGBoost", "CatBoost", "Logistic regression"],
-        "dev_mean": [0.558, 0.565, 0.556, 0.559, 0.550],
-        "test": [0.562, 0.564, 0.562, 0.562, 0.556],
-        "test_lo": [0.540, 0.542, 0.540, 0.540, 0.532],
-        "test_hi": [0.583, 0.585, 0.583, 0.583, 0.578],
-        "baseline_dev": 0.510, "baseline_test": 0.529, "baseline_test_lo": 0.516, "baseline_test_hi": 0.543,
+        "dev_mean": [0.574, 0.574, 0.570, 0.570, 0.552],
+        "test": [0.564, 0.563, 0.564, 0.562, 0.552],
+        "test_lo": [0.546, 0.543, 0.544, 0.541, 0.531],
+        "test_hi": [0.585, 0.584, 0.583, 0.582, 0.572],
+        "baseline_dev": 0.510, "baseline_test": 0.527, "baseline_test_lo": 0.513, "baseline_test_hi": 0.540,
     },
     # ---- 特徵：加進去之後 AUROC 多多少(同一批事件、整天重抽的 95% 區間)
     "gain_margin_dev": {                              # 56 個 → 56 + 融資融券 10 個；點估計也在 FEATURES.md
         "run": "python notebooks/danny/margin_and_mars.py(第 3 段，LightGBM，重抽 500 次)",
-        "d": [0.010, 0.010, 0.016], "lo": [0.002, -0.001, 0.006], "hi": [0.018, 0.021, 0.025],
+        "d": [0.011, 0.012, 0.014], "lo": [0.002, 0.002, 0.006], "hi": [0.019, 0.022, 0.023],
     },
     "gain_margin_test": {
         "doc": "docs/FINAL_TEST.md",                  # 「加融資融券」那一列的 2024–2026 合計
-        "d": [0.007], "lo": [0.002], "hi": [0.013],
+        "d": [0.009], "lo": [0.003], "hi": [0.014],
     },
     "gain_paper": {
         "doc": "docs/FEATURES.md",                    # 「SOTA 論文的指標有沒有用」
-        "d": [-0.003, 0.005, 0.003], "lo": [-0.008, -0.001, -0.004], "hi": [0.002, 0.011, 0.009],
+        "d": [-0.002, 0.002, 0.001], "lo": [-0.007, -0.005, -0.006], "hi": [0.003, 0.007, 0.007],
     },
     "gain_candle": {
         "doc": "docs/FEATURES.md",                    # 「K 線型態有沒有用」
-        "d": [-0.004, 0.001, 0.001], "lo": [-0.009, -0.005, -0.006], "hi": [0.001, 0.007, 0.009],
+        "d": [-0.003, 0.002, 0.005], "lo": [-0.008, -0.004, -0.001], "hi": [0.002, 0.008, 0.010],
     },
     "gain_placebo": {
         "doc": "docs/FEATURES.md",                    # 同一張表的對照組(15 欄在事件之間打亂)
-        "d": [-0.003, 0.002, -0.002], "lo": [-0.008, -0.006, -0.008], "hi": [0.003, 0.009, 0.004],
+        "d": [-0.001, -0.002, 0.004], "lo": [-0.005, -0.007, -0.003], "hi": [0.004, 0.004, 0.009],
     },
     # ---- 標籤敏感度：開發期三年平均 AUROC。列 = 天數 10/20/30 × 上下線 ±7/±10/±13%，欄 = 急漲 ≥ 10/15/20%
     "label_sensitivity": {
         "doc": "docs/LABEL_SENSITIVITY.md",
-        "auroc": [[0.553, 0.552, 0.556], [0.554, 0.554, 0.547], [0.553, 0.551, 0.547],
-                  [0.558, 0.553, 0.547], [0.557, 0.558, 0.538], [0.558, 0.551, 0.533],
-                  [0.554, 0.549, 0.552], [0.553, 0.552, 0.545], [0.547, 0.550, 0.539]],
-        "events_20d": [31658, 15040, 8080],
+        "auroc": [[0.562, 0.561, 0.558], [0.567, 0.566, 0.560], [0.567, 0.563, 0.557],
+                  [0.563, 0.567, 0.551], [0.564, 0.574, 0.556], [0.565, 0.568, 0.546],
+                  [0.563, 0.562, 0.555], [0.565, 0.566, 0.554], [0.559, 0.561, 0.542]],
+        "events_20d": [46224, 21498, 11387],
     },
     # ---- 韓股：Kang (2025) 的任務(每檔每天都標、三類)，測試期 2022-09-30～2024-12-31(已看過)
     "kr_kang": {
@@ -127,6 +127,9 @@ NUMBERS = {
         "val_rvol": 0.806, "val_raw": 0.782, "val_drop_covid": 0.829, "val_mkt_label": 0.832,
     },
 }
+
+# 2026 年只有部分月份:標籤要湊滿 20 個交易日,資料包到 2026-11-16,最後一個事件是 2026-10-15
+PARTIAL_2026 = ("2026\n1–10 月", "2026\nJan–Oct")
 
 # ============================================================================ 樣式
 INK, MUTED, GRID, AXIS, SOFT = "#0F1B2D", "#546375", "#E3E8EE", "#B8C2CC", "#EEF2F6"
@@ -253,34 +256,39 @@ def fig_events_by_year(t):
     """02 每年的事件數、反轉比例。"""
     d = NUMBERS["events_by_year"]
     years = d["years"]
-    labels = [str(y) if y != 2026 else t("2026\n1–8 月", "2026\nJan–Aug") for y in years]
+    labels = [str(y) if y != 2026 else t(*PARTIAL_2026) for y in years]
     fig, (a1, a2) = new_fig(ncols=2)
     xs = list(range(len(years)))
+    first_test, right = years.index(2024), len(years) - 0.4      # 2024 以後是測試期
+    many = len(years) > 9                                         # 年份多的時候字小一點,數字才不會擠在一起
+    small, label = (12, 15) if many else (16, 17)
     for ax in (a1, a2):
-        ax.axvspan(4.5, 7.6, color=SOFT, zorder=0, lw=0)
+        ax.axvspan(first_test - 0.5, right, color=SOFT, zorder=0, lw=0)
         hgrid(ax)
         ax.set_xticks(xs)
-        ax.set_xticklabels(labels, fontsize=17)
-        ax.set_xlim(-0.6, 7.6)
+        ax.set_xticklabels(labels, fontsize=small + 2)
+        ax.set_xlim(-0.6, right)
     a1.bar(xs, d["n"], width=0.62, color=NAVY, zorder=2)
     for x, n in zip(xs, d["n"]):
-        a1.text(x, n + 80, f"{n:,}", ha="center", va="bottom", fontsize=16, color=INK)
-    a1.set_ylim(0, 5400)
-    a1.set_yticks([0, 1000, 2000, 3000, 4000, 5000])
-    a1.set_yticklabels(["0", "1,000", "2,000", "3,000", "4,000", "5,000"])
+        a1.text(x, n + 80, f"{n:,}", ha="center", va="bottom", fontsize=small, color=INK)
+    top_n = 1000 * (max(d["n"]) // 1000 + 2)
+    a1.set_ylim(0, top_n)
+    a1.set_yticks(list(range(0, top_n, 1000)))
+    a1.set_yticklabels([f"{v:,}" for v in range(0, top_n, 1000)])
     a1.set_title(t("事件數", "Events"), loc="left", color=INK, pad=14)
     a2.bar(xs, d["reversal_pct"], width=0.62, color=DOWN, zorder=2)
     for x, v in zip(xs, d["reversal_pct"]):
-        a2.text(x, v + 1, pct(v), ha="center", va="bottom", fontsize=16, color=INK)
+        a2.text(x, v + 1, pct(v), ha="center", va="bottom", fontsize=small, color=INK)
     a2.set_ylim(0, 70)
     a2.set_yticks([0, 25, 50])
     a2.set_yticklabels(["0%", "25%", "50%"])
     a2.axhline(50, color=AXIS, lw=1.5, zorder=1)
     a2.set_title(t("反轉比例", "Reversal rate"), loc="left", color=INK, pad=14)
-    for ax, top in ((a1, 5400), (a2, 70)):
-        ax.text(2, top * 0.985, t("開發期", "Development"), ha="center", va="top", fontsize=17, color=MUTED)
-        ax.text(6.05, top * 0.985, t("測試期（已看過）", "Test (already seen)"), ha="center", va="top",
-                fontsize=17, color=MUTED)
+    for ax, top in ((a1, top_n), (a2, 70)):
+        ax.text((first_test - 1) / 2, top * 0.985, t("開發期", "Development"), ha="center", va="top",
+                fontsize=label, color=MUTED)
+        ax.text((first_test + len(years) - 1) / 2, top * 0.985, t("測試期（已看過）", "Test (already seen)"),
+                ha="center", va="top", fontsize=label, color=MUTED)
     return fig
 
 
@@ -293,7 +301,7 @@ def fig_auroc_by_year(t):
     m_lo, m_hi = dc["model_lo"] + tc["model_lo"], dc["model_hi"] + tc["model_hi"]
     b_lo, b_hi = dc["baseline_lo"] + tc["baseline_lo"], dc["baseline_hi"] + tc["baseline_hi"]
     xs = [0, 1, 2, 3.6, 4.6, 5.6, 6.8]
-    labels = ["2021", "2022", "2023", "2024", "2025", t("2026\n1–8 月", "2026\nJan–Aug"), t("2024–26\n合計", "2024–26\noverall")]
+    labels = ["2021", "2022", "2023", "2024", "2025", t(*PARTIAL_2026), t("2024–26\n合計", "2024–26\noverall")]
     fig, ax = new_fig()
     ax.axvspan(2.9, 7.4, color=SOFT, zorder=0, lw=0)
     ax.axvline(6.2, color="white", lw=4, zorder=0)
@@ -324,7 +332,7 @@ def fig_top20(t):
     """04 測試期：模型分數最高的 20% 事件，實際反轉比例 vs 全部事件。"""
     a, m = NUMBERS["test_reversal"]["all_pct"], NUMBERS["test_top20"]["top20_pct"]
     xs = [0, 1, 2, 3.25]
-    labels = ["2024", "2025", t("2026\n1–8 月", "2026\nJan–Aug"), t("2024–26\n合計", "2024–26\noverall")]
+    labels = ["2024", "2025", t(*PARTIAL_2026), t("2024–26\n合計", "2024–26\noverall")]
     fig, ax = new_fig()
     hgrid(ax)
     ax.axvline(2.62, color=GRID, lw=1.5, zorder=0)
