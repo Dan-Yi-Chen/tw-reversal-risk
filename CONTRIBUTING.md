@@ -197,8 +197,8 @@ notebooks/brian/     個人
 **只有負責資料的人跑 `twdata all`。** 其他人匯入他打包的資料:
 
 ```bash
-twdata import-data twdata_tidy_2019-01-02_2026-09-22_9a226b0775d6.zip --force
-twdata fingerprint          # 印出指紋:這份是 9a226b0775d6,三個人要一樣
+twdata import-data twdata_tidy_2016-01-04_2026-11-16_d7507e576c2a.zip --force
+twdata fingerprint          # 印出指紋:這份是 d7507e576c2a,三個人要一樣
 ```
 
 之後新打包的資料包檔名會帶指紋(`twdata_tidy_起始日_結束日_指紋.zip`),匯入後印出的指紋要跟檔名最後那串一樣。

@@ -42,18 +42,18 @@ AUROC：隨便挑一個反轉事件和一個延續事件，模型給反轉事件
 | 試新特徵、算 SHAP、取 LSTM 的輸入序列 | [`notebooks/danny/README.md`](notebooks/danny/README.md) |
 | 改程式、開 PR | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 
-已經拿到資料包（`twdata_tidy_2019-01-02_2026-09-22_9a226b0775d6.zip`）的話，在專案資料夾執行下面一行，就會建環境、安裝、測試、匯入、檢查。跑完印出的指紋要是 `9a226b0775d6`。
+已經拿到資料包（`twdata_tidy_2016-01-04_2026-11-16_d7507e576c2a.zip`）的話，在專案資料夾執行下面一行，就會建環境、安裝、測試、匯入、檢查。跑完印出的指紋要是 `d7507e576c2a`。
 
 Windows：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\Users\你\Downloads\twdata_tidy_2019-01-02_2026-09-22_9a226b0775d6.zip
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\Users\你\Downloads\twdata_tidy_2016-01-04_2026-11-16_d7507e576c2a.zip
 ```
 
 Mac／Linux：
 
 ```bash
-IMPORT=~/Downloads/twdata_tidy_2019-01-02_2026-09-22_9a226b0775d6.zip bash run.sh
+IMPORT=~/Downloads/twdata_tidy_2016-01-04_2026-11-16_d7507e576c2a.zip bash run.sh
 ```
 
 ## 各文件在哪裡
