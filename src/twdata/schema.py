@@ -146,7 +146,24 @@ MARGIN = Table(
     "融資融券餘額。候選假說之一(未驗證):上漲後融資高 → 斷頭賣壓 → 急殺",
 )
 
-ALL_TABLES: dict[str, Table] = {t.name: t for t in (PRICES, UNIVERSE, CORP_ACTIONS, DISPOSITION, MARGIN)}
+MARKET = Table(
+    "market", ("series", "date"),
+    (
+        Column("series", "object", "", "序列代號:TAIEX、TPEX、KOSPI、KOSDAQ、SP500、NASDAQ、SOX、VIX、GOLD、WTI、BRENT、USDTWD、UST10Y"),
+        Column("date", "datetime64[ns]", "", "該市場當地的交易日"),
+        Column("open", "float64", "見 unit", "開盤(只有收盤的序列是空值)", required=False),
+        Column("high", "float64", "見 unit", "最高", required=False),
+        Column("low", "float64", "見 unit", "最低", required=False),
+        Column("close", "float64", "見 unit", "收盤 / 當天的值。WTI 2020-04-20 是負的,是真的"),
+        Column("usable_from", "datetime64[ns]", "",
+               "台股哪一天收盤後可以用:台股、韓股 = date;美國收盤的序列 = date + 1 天。**合併一律用這欄**,不要用 date"),
+        Column("unit", "object", "", "單位(長表各序列不同,所以放這裡):點、美元/盎司、美元/桶、新台幣/美元、%"),
+        Column("source", "object", "", "來源:finmind、naver、cboe、fred"),
+    ),
+    "外部市場資料(指數、VIX、黃金、油價、匯率、美債殖利率),每個序列每天一列。說明見 market.py",
+)
+
+ALL_TABLES: dict[str, Table] = {t.name: t for t in (PRICES, UNIVERSE, CORP_ACTIONS, DISPOSITION, MARGIN, MARKET)}
 
 
 class SchemaError(ValueError):

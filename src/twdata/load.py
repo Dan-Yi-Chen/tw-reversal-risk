@@ -49,6 +49,51 @@ def load_margin(start=None, end=None, *, codes=None) -> pd.DataFrame:
     return m.reset_index(drop=True)
 
 
+def load_market(series=None, start=None, end=None) -> pd.DataFrame:
+    """外部市場資料(長表:series, date, open, high, low, close, usable_from, unit, source)。
+
+    🔴 要接到台股的日期上,用 `usable_from`(或直接用 `market_asof`),不要用 `date`:
+    美國收盤的序列(美股、VIX、黃金、油價、匯率、美債)台股隔天才能用。說明見 `twdata.market`。
+    `start` / `end` 篩的是 `date`。
+    """
+    m = load_table("market")
+    if m is None or m.empty:
+        raise FileNotFoundError("這份資料沒有外部市場資料。跟資料負責人拿新的資料包,或跑 `twdata market` 再 `twdata build`")
+    if series is not None:
+        want = [series] if isinstance(series, str) else list(series)
+        unknown = sorted(set(want) - set(m["series"]))
+        if unknown:
+            raise KeyError(f"沒有這些序列:{unknown};有的是 {sorted(m['series'].unique())}")
+        m = m[m["series"].isin(want)]
+    if start is not None:
+        m = m[m["date"] >= pd.Timestamp(start)]
+    if end is not None:
+        m = m[m["date"] <= pd.Timestamp(end)]
+    return m.reset_index(drop=True)
+
+
+def market_asof(dates, series=None, *, column: str = "close", max_age_days: int = 10) -> pd.DataFrame:
+    """每個台股日期 D:各序列在「D 收盤後」已經知道的最新值(`usable_from` ≤ D)。
+
+        ctx = market_asof(lab["date"], ["VIX", "SP500"])     # index = 去重複、排好序的日期,一欄一個序列
+        lab = lab.merge(ctx, left_on="date", right_index=True, how="left")
+
+    台股 D 日拿到的是美國 D−1(含)以前最後一個交易日的值;韓股、台股是當天的值。
+    最新值的 `usable_from` 比 D 早超過 `max_age_days` 天就給空值(那個市場停太久,不拿舊值充數)。
+    """
+    m = load_market(series)
+    d = pd.DatetimeIndex(pd.to_datetime(pd.Series(dates)).dropna().unique()).sort_values()
+    left = pd.DataFrame({"date": d})
+    out = pd.DataFrame(index=d)
+    out.index.name = "date"
+    for name, g in m.groupby("series", sort=True):
+        right = g.loc[g[column].notna(), ["usable_from", column]].sort_values("usable_from")
+        j = pd.merge_asof(left, right, left_on="date", right_on="usable_from", direction="backward")
+        stale = (j["date"] - j["usable_from"]).dt.days > max_age_days
+        out[name] = j[column].where(~stale).to_numpy()
+    return out
+
+
 def load_prices(start=None, end=None, *, codes=None, markets=None,
                 adjust: bool = True, drop_disposed: bool = False,
                 common_only: bool = True, source: str | None = None,

@@ -318,4 +318,15 @@ def build_all(log=print) -> dict:
     else:
         log("  [寫出] margin.parquet · 0 列(還沒抓,跑 `twdata margin`)")
 
-    return {"prices": len(px), "corp_actions": len(ev), "disposition": len(dp), "margin": len(mg)}
+    log("[build] 外部市場…")
+    from . import market
+    mk = market.build_market(log=log)
+    if len(mk):
+        mk = schema.validate(mk, schema.MARKET)
+        mk.to_parquet(C.TIDY / "market.parquet", index=False)
+        log(f"  [寫出] market.parquet · {mk['series'].nunique()} 個序列 · {len(mk):,} 列")
+    else:
+        log("  [略過] 還沒抓外部市場資料(跑 `twdata market`)")
+
+    return {"prices": len(px), "corp_actions": len(ev), "disposition": len(dp), "margin": len(mg),
+            "market": len(mk)}

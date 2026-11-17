@@ -4,6 +4,7 @@
     twdata fetch --from 2020-01-01        # 抓逐日全市場行情(可續跑,中斷再跑不會重抓)
     twdata corp-actions --from 2020-01    # 抓除權息
     twdata disposition --from 2020-01     # 抓處置股
+    twdata market --from 2016-01-01       # 抓外部市場資料(指數、VIX、黃金、油價、匯率、美債)
     twdata build                          # raw → tidy parquet
     twdata doctor                         # 品質檢查(有 FAIL 回 exit 1)
     twdata doctor --as-of 2026-09-22      # 固定截止日的研究資料:新鮮度跟截止日比,不跟今天比
@@ -52,7 +53,9 @@ def main(argv=None) -> int:
                            ("fetch-finmind", "抓日行情(FinMind,主要來源)"),
                            ("margin", "抓融資融券(FinMind)"),
                            ("corp-actions", "抓除權息"),
-                           ("disposition", "抓處置股"), ("all", "全部跑一遍")]:
+                           ("disposition", "抓處置股"),
+                           ("market", "抓外部市場資料(指數、VIX、黃金、油價、匯率、美債)"),
+                           ("all", "全部跑一遍")]:
         p = sub.add_parser(name, help=helptext)
         p.add_argument("--from", dest="start", default="2020-01-01", help="起始日 YYYY-MM-DD(預設 2020-01-01)")
         p.add_argument("--to", dest="end", default="today", help="結束日,預設今天")
@@ -180,6 +183,9 @@ def main(argv=None) -> int:
         corporate_actions.fetch_range(start, end, force=force)
     elif args.cmd == "disposition":
         disposition.fetch_range(start, end, force=force)
+    elif args.cmd == "market":
+        from . import market
+        print(market.fetch_range(start, end, force=force))
     elif args.cmd == "build":
         print(build_mod.build_all())
     elif args.cmd == "doctor":
@@ -196,6 +202,9 @@ def main(argv=None) -> int:
         corporate_actions.fetch_range(start, end, force=force)
         print("[抓取] 處置股")
         disposition.fetch_range(start, end, force=force)
+        print("[抓取] 外部市場")
+        from . import market
+        market.fetch_range(start, end, force=force)
         print("[build]")
         build_mod.build_all()
         rc = quality.doctor(as_of=None if args.end.lower() in ("today", "今天") else args.end)
