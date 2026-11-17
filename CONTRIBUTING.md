@@ -22,7 +22,7 @@ FinMind 免費 token(拉高請求額度,強烈建議):
 setx FINMIND_TOKEN "你的token"   # 設完要重開終端機
 ```
 
-> 🔴 **token 不要寫進程式碼、不要 commit。** 只走環境變數。
+> **注意:token 不要寫進程式碼、不要 commit。** 只走環境變數。
 > `.gitignore` 已經擋掉 `.env`,但最保險的是根本不要建那個檔。
 
 ---
@@ -31,9 +31,9 @@ setx FINMIND_TOKEN "你的token"   # 設完要重開終端機
 
 | 路徑 | 誰寫 | 可不可以砍 |
 |---|---|---|
-| `data/raw/` | 只有 `fetch` 系列 | ❌ **不要砍** —— 重抓要好幾小時 |
-| `data/tidy/` | 只有 `build` 與 `import-data` | ✅ 隨時可砍,`twdata build` 重生(匯入的人重新匯入) |
-| `data/tidy_backup_<時間>/` | `import-data` 換資料時,原本的 `data/tidy/` 整個搬到這裡 | ✅ 確認新資料沒問題就可以砍 |
+| `data/raw/` | 只有 `fetch` 系列 | **不要砍** —— 重抓要好幾小時 |
+| `data/tidy/` | 只有 `build` 與 `import-data` | 隨時可砍,`twdata build` 重生(匯入的人重新匯入) |
+| `data/tidy_backup_<時間>/` | `import-data` 換資料時,原本的 `data/tidy/` 整個搬到這裡 | 確認新資料沒問題就可以砍 |
 
 自己的檔案不要存在 `data/tidy/` —— 匯入資料包時它會跟著舊資料一起搬到備份資料夾。
 
@@ -45,7 +45,7 @@ raw 是「當時交易所給我們什麼」的歷史紀錄,改了就失去對照
 
 ---
 
-## 📐 規格只有一個正本
+## 規格只有一個正本
 
 **所有 tidy 表的欄位、型別、單位定義在 `src/twdata/schema.py`。**
 
@@ -64,7 +64,7 @@ CI 會檢查兩者一致,不一致就擋下來。
 
 ---
 
-## 🔌 新增一個資料來源
+## 新增一個資料來源
 
 例如要加「三大法人買賣超」。三個步驟,不需要動 `build.py` 也不需要動 `cli.py`:
 
@@ -102,7 +102,7 @@ Source("institutional", "三大法人買賣超", schema.INSTITUTIONAL,
 * **`fetch` 只寫 `data/raw/`,`build` 只讀 `data/raw/`。build 不可以連網。**
   這樣才能砍掉 tidy 重跑而不用重抓。
 * **`fetch` 要可續跑**:已抓過的跳過,中斷再跑不重抓也不漏。
-* 🔴 **抓不到要丟例外,不要回空表。** 「沒有資料」和「抓失敗」必須分得出來。
+* **抓不到要丟例外,不要回空表。** 「沒有資料」和「抓失敗」必須分得出來。
   靜默退回是本專案的第 9 條資料地雷 —— 曾經有端點下線後回 HTTP 200 + 一個 404 網頁。
 * **原子寫入**:用 `net.write_atomic` / `net.save_gz_json`,不要 `open().write()`。
   中途斷掉會留下半個 gzip 檔,讀起來像壞資料而不是缺資料,超難除錯。
@@ -118,7 +118,7 @@ from twdata import load_prices, load_universe, load_margin
 px = load_prices(adjust=True, with_margin=True)     # 全部資料;專題不要加起始日
 ```
 
-🔴 **不要自己 `pd.read_parquet('data/tidy/...')`。**
+**不要自己 `pd.read_parquet('data/tidy/...')`。**
 直接讀到的是未還原價,而且沒有濾掉興櫃時期、沒有套處置旗標。
 之前有專案就是各處自己讀檔,同一份資料在不同腳本裡有不同的清洗程度,
 兩張圖對不起來追了很久。**一個入口,一種清洗。**
@@ -145,7 +145,7 @@ twdata build              # 規格驗證會在這裡擋下不合格的表
 twdata doctor             # 資料品質檢查
 ```
 
-### 🔴 推之前先在「沒有資料的環境」再跑一次測試
+### 推之前先在「沒有資料的環境」再跑一次測試
 
 CI 是在一台**全新、沒有任何資料**的機器上跑的。你本機有 `data/`,
 所以某些測試可能**偷偷依賴了你本機的資料**而你不知道 —— 本機過、CI 掛。
