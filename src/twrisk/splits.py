@@ -24,7 +24,8 @@ import pandas as pd
 
 from .labels import HOLDOUT_START
 
-DEV_START = pd.Timestamp("2019-01-01")
+# 訓練從資料第一天開始用。2026-11 資料包往前補到 2016-01(原本 2019-01);驗證年不變。
+DEV_START = pd.Timestamp("2016-01-01")
 DEV_VALID_YEARS = (2021, 2022, 2023)
 
 

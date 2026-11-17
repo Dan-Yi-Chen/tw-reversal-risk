@@ -51,18 +51,20 @@ def main():
     folds = {name[-4:]: (data[tr], data[va]) for name, tr, va in walk_forward(data)}
     dev = data[data["y"].notna()]
     year = dev["date"].dt.year
+    years = sorted(year.unique())                     # 資料從哪一年開始就從哪一年算
+    span = f"{years[0]}–{years[-1]}"
     print(f"開發期事件 {len(dev):,} 個,反轉 {dev['y'].mean():.1%};K 線型態最多 {dev[NEW].isna().mean().max():.2%} 是空值")
 
-    print("\n## 1. 陰陽線與反轉(2019–2023 合計)")
+    print(f"\n## 1. 陰陽線與反轉({span} 合計)")
     for label, body in (("當天(第一根收跌)", dev["k_body"]), ("前一天(高點那天)", dev["cdl_body_prev"])):
         grp = dev.groupby(color(body))["y"].agg(["size", "mean"]).reindex(["紅 K", "黑 K", "收盤 = 開盤"])
         print(f"  {label}:" + "  ".join(f"{k} {r['size'] / len(dev):.0%}(反轉 {r['mean']:.1%})"
                                          for k, r in grp.iterrows()))
-    print("\n  型態              出現      出現時反轉  沒出現時反轉  每年的差距(2019 … 2023,百分點)")
+    print(f"\n  型態              出現      出現時反轉  沒出現時反轉  每年的差距({years[0]} … {years[-1]},百分點)")
     for c in PATTERNS:
         on = dev[c] == 1
         gaps = [100 * (dev.loc[on & (year == y), "y"].mean() - dev.loc[~on & (year == y), "y"].mean())
-                for y in range(2019, 2024)]
+                for y in years]
         print(f"  {CANDLE_FEATURES[c][0]:6s} {on.sum():5,} 個({on.mean():5.1%})   {dev.loc[on, 'y'].mean():.1%}"
               f"       {dev.loc[~on, 'y'].mean():.1%}     " + " ".join(f"{g:+5.1f}" for g in gaps))
 
@@ -105,7 +107,7 @@ def main():
           f"單獨當分數的 AUROC {auroc(dev['y'].astype(int), flat.astype(float)):.3f}")
     print("  逐年反轉(一字線 / 全部):" + "  ".join(
         f"{y} {dev.loc[flat & (year == y), 'y'].mean():.1%} / {dev.loc[year == y, 'y'].mean():.1%}"
-        for y in range(2019, 2024)))
+        for y in years))
     raw = px.loc[px["adj_close"].notna(), ["code", "date", "close"]].sort_values(["code", "date"])
     raw["ret_raw"] = raw["close"] / raw.groupby("code")["close"].shift(1) - 1       # 漲停是用未還原價算的
     peak = (dev[["code", "date"]].merge(ev[["code", "date", "peak_date"]], on=["code", "date"], how="left")
