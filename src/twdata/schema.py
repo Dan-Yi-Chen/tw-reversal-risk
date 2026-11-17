@@ -135,7 +135,7 @@ MARGIN = Table(
         Column("code", "object", "", "證券代號"),
         Column("date", "datetime64[ns]", "", "日期。⚠️ 盤後公布 —— 不可用同日融資解釋同日報酬(前視)"),
         Column("margin_balance", "float64", "張", "融資餘額"),
-        Column("margin_limit", "float64", "張", "融資限額", required=False),
+        Column("margin_limit", "float64", "張", "融資限額。停止融資(來源註記 O)那天記 0 —— 來源 2017-08-11 以前照樣給限額,整理時統一(見 DATA_HAZARDS 第 14 條)", required=False),
         Column("margin_buy", "float64", "張", "融資買進", required=False),
         Column("margin_sell", "float64", "張", "融資賣出", required=False),
         Column("short_balance", "float64", "張", "融券餘額", required=False),

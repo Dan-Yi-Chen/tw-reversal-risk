@@ -77,7 +77,7 @@
 | `code` | object | — | 證券代號 |
 | `date` | datetime64[ns] | — | 日期。⚠️ 盤後公布 —— 不可用同日融資解釋同日報酬(前視) |
 | `margin_balance` | float64 | 張 | 融資餘額 |
-| `margin_limit`(選填) | float64 | 張 | 融資限額 |
+| `margin_limit`(選填) | float64 | 張 | 融資限額。停止融資(來源註記 O)那天記 0 —— 來源 2017-08-11 以前照樣給限額,整理時統一(見 DATA_HAZARDS 第 14 條) |
 | `margin_buy`(選填) | float64 | 張 | 融資買進 |
 | `margin_sell`(選填) | float64 | 張 | 融資賣出 |
 | `short_balance`(選填) | float64 | 張 | 融券餘額 |
