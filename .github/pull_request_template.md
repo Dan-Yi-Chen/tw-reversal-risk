@@ -4,7 +4,7 @@
 
 ## 影響範圍
 
-- [ ] 資料層 `src/twdata/`(🔴 會影響所有人拿到的資料,請特別仔細看)
+- [ ] 資料層 `src/twdata/`(注意:會影響所有人拿到的資料,請特別仔細看)
 - [ ] 特徵 `src/twrisk/features/`
 - [ ] 模型 `src/twrisk/models/`
 - [ ] 文件

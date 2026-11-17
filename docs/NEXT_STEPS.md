@@ -1,21 +1,22 @@
-# 接下來做什麼（2026-11-10 更新）
+# 接下來做什麼（2026-11-17 更新）
 
 給組員：現在做到哪、每個人下一步做什麼。分工照 [`PROJECT_PLAN.md`](PROJECT_PLAN.md)「實作分工」那張表，時程也看那份。
 第一次用這個專案的人先照 [`GETTING_STARTED.md`](GETTING_STARTED.md) 匯入資料。
+**整理期末報告先看 [`REPORT_KIT.md`](REPORT_KIT.md)**：每一節的結論、數字和圖（中英文各一份）都在那裡。
 **試新特徵、算 SHAP、取 LSTM 的序列都有現成的工具**，用法在 [`notebooks/danny/README.md`](../notebooks/danny/README.md)。
 
 ## 現在做到哪
 
-| 部分 | 狀態 | 看哪份 |
-|---|---|---|
-| 資料 | ✅ 台股資料包 `9a226b0775d6`、韓股資料包 `993a8af415bf`（群組雲端資料夾） | [`GETTING_STARTED.md`](GETTING_STARTED.md)、[`KR_DATA.md`](KR_DATA.md) |
-| 標籤 | ✅ 主標籤 `MAIN`（±10%、20 天）定案 | [`LABELS.md`](LABELS.md) |
-| 特徵 | ✅ 技術指標 56 個 + 融資融券 10 個（主力模型用的那一組）；論文指標 9 個、K 線型態 15 個也試過，開發期都沒有幫助 | [`FEATURES.md`](FEATURES.md) |
-| 模型 | ✅ 邏輯迴歸、LightGBM、隨機森林、XGBoost、CatBoost 同一套流程，差不到可以分辨；⬜ LSTM | [`MODEL_COMPARISON.md`](MODEL_COMPARISON.md) |
-| 最終測試 | 🔴 台股 2024–2026 已經看過（AUROC 0.562） | [`FINAL_TEST.md`](FINAL_TEST.md) |
-| 跟 SOTA 比 | ✅ 韓股 Kang (2025)、Chung & Kim (2026) 兩篇的任務設定都跑過 | [`KR_SOTA_COMPARISON.md`](KR_SOTA_COMPARISON.md)、[`KR_CHUNG_COMPARISON.md`](KR_CHUNG_COMPARISON.md) |
-| 可解釋性（SHAP） | ✅ 資料：`notebooks/danny/shap_frozen.py`；⬜ 圖 | [`notebooks/danny/README.md`](../notebooks/danny/README.md) |
-| EDA 圖 | ⬜ | — |
+| 部分 | 狀態 | 內容 | 看哪份 |
+|---|---|---|---|
+| 資料 | 已完成 | 台股資料包 `9a226b0775d6`、韓股資料包 `993a8af415bf`（群組雲端資料夾） | [`GETTING_STARTED.md`](GETTING_STARTED.md)、[`KR_DATA.md`](KR_DATA.md) |
+| 標籤 | 已完成 | 主標籤 `MAIN`（±10%、20 天）定案 | [`LABELS.md`](LABELS.md) |
+| 特徵 | 已完成 | 技術指標 56 個 + 融資融券 10 個（主力模型用的那一組）；論文指標 9 個、K 線型態 15 個也試過，開發期都沒有幫助 | [`FEATURES.md`](FEATURES.md) |
+| 模型 | 大部分完成 | 邏輯迴歸、LightGBM、隨機森林、XGBoost、CatBoost 同一套流程，差不到可以分辨；LSTM 還沒接進來 | [`MODEL_COMPARISON.md`](MODEL_COMPARISON.md) |
+| 最終測試 | 已完成（注意：測試期已經看過） | 台股 2024–2026，AUROC 0.562 | [`FINAL_TEST.md`](FINAL_TEST.md) |
+| 跟 SOTA 比 | 已完成 | 韓股 Kang (2025)、Chung & Kim (2026) 兩篇的任務設定都跑過 | [`KR_SOTA_COMPARISON.md`](KR_SOTA_COMPARISON.md)、[`KR_CHUNG_COMPARISON.md`](KR_CHUNG_COMPARISON.md) |
+| 可解釋性（SHAP） | 資料已完成，圖在做 | 資料：`notebooks/danny/shap_frozen.py`；圖：Linda 的分支 `feat/linda-shap-analysis`（還沒合併） | [`notebooks/danny/README.md`](../notebooks/danny/README.md) |
+| 報告用的圖 | 已完成 | 10 張，中英文各一份，`docs/figures/`；重畫用 `notebooks/danny/make_report_figures.py` | [`REPORT_KIT.md`](REPORT_KIT.md) |
 
 ## 每個人的下一步
 
@@ -38,17 +39,17 @@
    （LightGBM，技術指標 56 + 融資融券 10）。前 15 名、各組合計、三年穩定度、相依圖要的資料都在 `data/shap_frozen/`。
    SHAP 只拿來解釋，不要因為它回頭改模型或挑特徵。
    - 錯誤分析也用同一個檔：`shap_dev.parquet` 有開發期分數、標籤和分組欄位（年份、能不能融資、急漲幅度、大盤前 20 天漲跌）。
-2. **EDA 與報告的圖**：數字一律從各份文件抄，不要自己另外算一份。
+2. **EDA 與報告的圖**：已經有 10 張（[`REPORT_KIT.md`](REPORT_KIT.md)「圖表清單」）。要改圖就改 `notebooks/danny/make_report_figures.py` 再跑一次；數字一律從各份文件抄，不要自己另外算一份。
 3. **報告、簡報主筆**。
 
 ### Danny（評估、整合）
 
-- ✅ 起手工具：`try_features.py`、`shap_frozen.py`、LSTM 序列（`twrisk.sequences`）。
+- 已完成：起手工具（`try_features.py`、`shap_frozen.py`、LSTM 序列 `twrisk.sequences`）；報告素材與圖（[`REPORT_KIT.md`](REPORT_KIT.md)）。
 - 審查 PR、整合期末報告、簡報 H／I 段。
 
 ## 大家都要遵守
 
-1. 🔴 **測試期都已經看過了**：台股 2024–2026、韓股兩篇的測試期都是。之後**調參、挑特徵只能用開發期**
+1. **測試期都已經看過了**：台股 2024–2026、韓股兩篇的測試期都是。之後**調參、挑特徵只能用開發期**
    （台股 `walk_forward` 三輪；韓股 Chung 用驗證季末），開發期差不到 0.03 不算進步。
    新特徵一律用 `notebooks/danny/try_features.py` 量，三條規則都過才算有幫助，不要自己另寫一套。
 2. 真的要再跑測試期，先寫好規格（要比什麼、怎麼判讀），跑完的數字一律標「測試期已經看過」。
