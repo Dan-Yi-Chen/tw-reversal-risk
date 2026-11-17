@@ -62,7 +62,7 @@ lab = lab.merge(ctx, left_on="date", right_index=True, how="left")
 
 （`twdata build` 會重算，結果寫在 `data/_meta/market_cross_check.json`。下面是建資料包那次的結果。）
 
-資料包 `d7507e576c2a`（2016-01-04 ～ 2026-11-16，2026-11-17 建）：
+資料包 `e0d7b104ee98`（2016-01-04 ～ 2026-11-16，2026-11-17 建）：
 
 | 比對 | 共同天數 | 結果 | 說明 |
 |---|---:|---|---|

@@ -14,25 +14,25 @@
 ### 組員(大部分人是這個)—— 10 分鐘
 
 資料已經有人抓好了,你**不用自己抓**。跟負責資料的組員拿資料包(群組的雲端資料夾,
-現在那份是 `twdata_tidy_2016-01-04_2026-11-16_d7507e576c2a.zip`,2016-01 起,含外部市場資料),下載後在專案資料夾開終端機貼:
+現在那份是 `twdata_tidy_2016-01-04_2026-11-16_e0d7b104ee98.zip`,2016-01 起,含外部市場資料),下載後在專案資料夾開終端機貼:
 
 **Windows**
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\Users\你\Downloads\twdata_tidy_2016-01-04_2026-11-16_d7507e576c2a.zip
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\Users\你\Downloads\twdata_tidy_2016-01-04_2026-11-16_e0d7b104ee98.zip
 ```
 
 **Mac / Linux**
 ```bash
-IMPORT=~/Downloads/twdata_tidy_2016-01-04_2026-11-16_d7507e576c2a.zip bash run.sh
+IMPORT=~/Downloads/twdata_tidy_2016-01-04_2026-11-16_e0d7b104ee98.zip bash run.sh
 ```
 
 > 小提醒:路徑不會打?把 zip 檔**直接拖進終端機視窗**,路徑會自動貼上。
 
-> **已經匯入過舊資料包(指紋 `9a226b0775d6` 或 `cf229ef3fdfb`)的人**:先 `git pull`,再用上面同一行指令匯入新的資料包。
+> **已經匯入過舊資料包(指紋 `9a226b0775d6`、`cf229ef3fdfb`,或 11-17 晚上短暫放過的 `d7507e576c2a`)的人**:先 `git pull`,再用上面同一行指令匯入新的資料包。
 > 新版從 2016 年開始、多了外部市場資料(見 [`MARKET_DATA.md`](MARKET_DATA.md)),也修了幾個資料和標籤的問題,
 > 事件和標籤數字會改變(舊資料會自動搬到 `data/tidy_backup_<時間>/`)。
 
-跑完最後會印出一行**指紋**,這份資料包應該是 **`d7507e576c2a`**。
+跑完最後會印出一行**指紋**,這份資料包應該是 **`e0d7b104ee98`**。
 **把它貼到群組,跟其他人的比對 —— 一樣才代表你們用的是同一份資料。**
 不需要申請 FinMind token。
 

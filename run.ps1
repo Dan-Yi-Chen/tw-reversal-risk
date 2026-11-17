@@ -7,9 +7,9 @@
 
     🟢 **組員用這個**(匯入共用資料,10 分鐘搞定,不用抓好幾小時):
 
-        powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\路徑\twdata_tidy_2016-01-04_2026-11-16_d7507e576c2a.zip
+        powershell -ExecutionPolicy Bypass -File .\run.ps1 -Import C:\路徑\twdata_tidy_2016-01-04_2026-11-16_e0d7b104ee98.zip
 
-    (群組雲端上目前那一份。跑完最後印出的指紋應該是 d7507e576c2a)
+    (群組雲端上目前那一份。跑完最後印出的指紋應該是 e0d7b104ee98)
 
     負責抓資料的人,想抓不同的期間:
 
