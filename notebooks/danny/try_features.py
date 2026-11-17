@@ -1,4 +1,4 @@
-"""新特徵有沒有幫助?一個指令,跟凍結的模型比(只用開發期 2019–2023)。
+"""新特徵有沒有幫助?一個指令,跟凍結的模型比(只用開發期 2016–2023)。
 
     pip install -e ".[models]"
     python notebooks/danny/try_features.py twrisk.features:candle_features              # 共用區的特徵函式
@@ -206,7 +206,7 @@ def main(argv=None):
     data = build_data(px, new)
     dev = data[data["y"].notna()]
     print(f"新特徵 {len(cols)} 個:{', '.join(cols)}")
-    print(f"開發期事件 {len(dev):,} 個,反轉 {dev['y'].mean():.1%}(資料包 9a226b0775d6 應該是 15,040 個、52.0%)")
+    print(f"開發期事件 {len(dev):,} 個,反轉 {dev['y'].mean():.1%}(資料包 e0d7b104ee98 應該是 21,498 個、53.6%)")
     cov = coverage(data, cols)
     print("\n## 新特徵在開發期事件上的檢查")
     print(cov.to_string(formatters={"有值": "{:.1%}".format}))

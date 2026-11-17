@@ -1,4 +1,4 @@
-"""凍結模型的 SHAP 值和開發期分數:給 SHAP 圖和錯誤分析用(只用開發期 2019–2023)。
+"""凍結模型的 SHAP 值和開發期分數:給 SHAP 圖和錯誤分析用(只用開發期 2016–2023)。
 
     pip install -e ".[models]"
     python notebooks/danny/shap_frozen.py          # 約 1 分鐘;輸出 data/shap_frozen/(不進 git)
@@ -138,8 +138,8 @@ def main():
     groups.to_csv(OUT / "features.csv", index=False, encoding="utf-8-sig")
 
     years = sorted(shap_dev["year"].unique())
-    print(f"開發期驗證年的事件 {len(shap_dev):,} 個(資料包 9a226b0775d6 應該是 9,235 個),特徵 {len(BASE)} 個")
-    print("模型分數的 AUROC(應該跟 FINAL_TEST 開發期一樣:0.558、0.563、0.552):  " + "  ".join(
+    print(f"開發期驗證年的事件 {len(shap_dev):,} 個(資料包 e0d7b104ee98 應該是 9,244 個),特徵 {len(BASE)} 個")
+    print("模型分數的 AUROC(應該跟 FINAL_TEST 開發期一樣:0.580、0.570、0.572):  " + "  ".join(
         f"{yr} {auroc(g['y'].astype(int), g['score']):.3f}" for yr, g in shap_dev.groupby("year")))
     raw = shap_dev.filter(like="shap_").sum(axis=1)
     print(f"分數(機率平均)和 SHAP 解釋的 log-odds 平均,排序相關 {shap_dev['score'].corr(raw, method='spearman'):.4f}")

@@ -1,4 +1,4 @@
-"""K 線型態(陰陽線、前一根 K 棒、頭部型態)加進來有沒有用?(只用開發期 2019–2023)
+"""K 線型態(陰陽線、前一根 K 棒、頭部型態)加進來有沒有用?(只用開發期 2016–2023)
 
     pip install -e ".[models]"
     python notebooks/danny/candle_patterns.py

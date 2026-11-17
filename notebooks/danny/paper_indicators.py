@@ -1,4 +1,4 @@
-"""SOTA 論文的指標(一目均衡表、Stochastic RSI、CMF、120 / 240 天 EMA)加進來有沒有用?(只用開發期 2019–2023)
+"""SOTA 論文的指標(一目均衡表、Stochastic RSI、CMF、120 / 240 天 EMA)加進來有沒有用?(只用開發期 2016–2023)
 
     pip install -e ".[models]"
     python notebooks/danny/paper_indicators.py

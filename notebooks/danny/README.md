@@ -45,7 +45,7 @@ python notebooks/danny/shap_frozen.py
 
 | 檔案 | 內容 | 拿來做 |
 |---|---|---|
-| `shap_dev.parquet` | 2021–2023 每個事件一列（9,235 個）：`score`（模型分數）、`y`（1 = 反轉）、分組欄位、66 個特徵值、66 個 SHAP（`shap_特徵名`） | 相依圖、錯誤分析 |
+| `shap_dev.parquet` | 2021–2023 每個事件一列（9,244 個）：`score`（模型分數）、`y`（1 = 反轉）、分組欄位、66 個特徵值、66 個 SHAP（`shap_特徵名`） | 相依圖、錯誤分析 |
 | `importance.csv` | 每個特徵的平均 \|SHAP\|（三年合計、每一年）和每一年的名次 | 前 15 名、三年穩定度 |
 | `group_importance.csv` | 日 K、週 K、背離、融資融券各一列（每個事件先把組內 SHAP 加起來，再取平均 \|SHAP\|） | 各組合計 |
 | `features.csv` | 每個特徵屬於哪一組、中文名稱、公式 | 圖上的名字 |
@@ -97,3 +97,4 @@ for name, tr, va in walk_forward(lab):
 - `final_test.py`:重現最終測試(2024–2026)的數字。結果寫在 `docs/FINAL_TEST.md`。注意:測試期已經看過,不要拿來改模型。
 - `sota_label_breakdown.py`:SOTA 標籤的三類平均 AUROC 拆成每一類(為什麼比主標籤高)。結果寫在 `docs/FINAL_TEST.md`。
 - `label_sensitivity.py`:標籤敏感度(急漲門檻 10/15/20%、天數 10/20/30、上下線 ±7/10/13%,只用開發期)。結果寫在 `docs/LABEL_SENSITIVITY.md`。
+- `training_years.py`:十年資料包多了 2016–2018 年的訓練資料,開發期、測試期的 AUROC 各變多少(同一批事件,只改訓練從哪一年開始)。結果寫在 `docs/FINAL_TEST.md`「跟第一次跑比」。
