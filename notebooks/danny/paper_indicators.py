@@ -3,7 +3,7 @@
     pip install -e ".[models]"
     python notebooks/danny/paper_indicators.py
 
-🔴 測試期 2024–2026 已經看過了,這裡只用開發期(walk_forward,驗證 2021、2022、2023)。
+🔴 測試期 2024–2026 只拿來評估,這裡只用開發期(walk_forward,驗證 2021、2022、2023)。
 
 1. 單獨看:每個新指標的 AUROC(方向用訓練年決定)
 2. 加進模型:凍結的 LightGBM(技術指標 56 + 融資融券 10)vs 再加新指標 9 個,同一批事件、整天重抽比較

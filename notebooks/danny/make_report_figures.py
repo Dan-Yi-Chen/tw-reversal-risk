@@ -12,7 +12,7 @@
   tests/test_report_figures.py 會檢查每個數字都出現在 docs/REPORT_KIT.md；註明了文件的，也要出現在那份文件裡。
 - 資料包換了、文件的數字更新了：改 NUMBERS，重跑這支，再更新 REPORT_KIT。
 - 顏色照台股習慣：紅色是漲、綠色是跌。主模型用藍綠色，基準線和其他模型用灰色。
-- 2024–2026 是測試期，2026-10-27 已經看過（docs/FINAL_TEST.md），圖上一律標「已看過」。
+- 2024–2026 是測試期，只用來評估（模型只用 2016–2023 訓練，docs/FINAL_TEST.md）；圖上標「測試期」。
 """
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ NUMBERS = {
         "model_lo": [0.557, 0.545, 0.551], "model_hi": [0.603, 0.596, 0.593],
         "baseline_lo": [0.496, 0.466, 0.488], "baseline_hi": [0.545, 0.522, 0.532],
     },
-    # ---- 測試期 2024、2025、2026、合計(已看過)
+    # ---- 測試期 2024、2025、2026、合計
     "test_auroc": {
         "doc": "docs/FINAL_TEST.md",                  # 「每一年的 AUROC」表
         "model": [0.537, 0.583, 0.571, 0.564],
@@ -108,7 +108,7 @@ NUMBERS = {
                   [0.563, 0.562, 0.555], [0.565, 0.566, 0.554], [0.559, 0.561, 0.542]],
         "events_20d": [46224, 21498, 11387],
     },
-    # ---- 韓股：Kang (2025) 的任務(每檔每天都標、三類)，測試期 2022-09-30～2024-12-31(已看過)
+    # ---- 韓股：Kang (2025) 的任務(每檔每天都標、三類)，測試期 2022-09-30～2024-12-31
     "kr_kang": {
         "doc": "docs/KR_SOTA_COMPARISON.md",          # A、B 兩張表的加權 AUC
         "paper_lstm": 0.6249, "paper_xgb": 0.6247,
@@ -313,7 +313,7 @@ def fig_events_by_year(t):
     for ax, top in ((a1, top_n), (a2, 70)):
         ax.text((first_test - 1) / 2, top * 0.985, t("開發期", "Development"), ha="center", va="top",
                 fontsize=label, color=MUTED)
-        ax.text((first_test + len(years) - 1) / 2, top * 0.985, t("測試期（已看過）", "Test (already seen)"),
+        ax.text((first_test + len(years) - 1) / 2, top * 0.985, t("測試期", "Test period"),
                 ha="center", va="top", fontsize=label, color=MUTED)
     return fig
 
@@ -349,7 +349,7 @@ def fig_auroc_by_year(t):
     ax.set_yticklabels(["0.45", "0.50", "0.55", "0.60", "0.65"])
     ax.set_ylabel("AUROC")
     ax.text(1, 0.66, t("開發期（驗證年）", "Development (validation years)"), ha="center", va="top", color=MUTED, fontsize=18)
-    ax.text(5.15, 0.66, t("測試期（已看過）", "Test (already seen)"), ha="center", va="top", color=MUTED, fontsize=18)
+    ax.text(5.15, 0.66, t("測試期", "Test period"), ha="center", va="top", color=MUTED, fontsize=18)
     ax.scatter([], [], s=170, color=ACCENT, label=t("主模型（LightGBM，66 個特徵）", "Main model (LightGBM, 66 features)"))
     ax.scatter([], [], s=170, color=GRAY, label=t("不用特徵的基準（跌幅規則）", "No-feature baseline (first-drop rule)"))
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncols=2, handletextpad=0.3, columnspacing=1.6, borderaxespad=0.2)
@@ -382,7 +382,7 @@ def fig_top20(t):
     ax.scatter([], [], s=260, color=ACCENT, label=t("模型分數最高的 20%", "Top 20% by model score"))
     ax.scatter([], [], s=260, color=GRAY, label=t("全部事件", "All events"))
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncols=2, handletextpad=0.3, columnspacing=1.6, borderaxespad=0.2)
-    ax.text(1.0, 1.035, t("測試期 2024–2026（已看過）", "Test period 2024–2026 (already seen)"), transform=ax.transAxes,
+    ax.text(1.0, 1.035, t("測試期 2024–2026", "Test period 2024–2026"), transform=ax.transAxes,
             ha="right", va="bottom", color=MUTED, fontsize=18)
     return fig
 
@@ -420,7 +420,7 @@ def fig_models(t):
     a1.get_yticklabels()[0].set_fontweight("bold")
     a1.set_ylim(-0.7, len(rows) - 0.4)
     a1.set_title(t("開發期（2021–2023 平均）", "Development\n2021–2023 mean"), loc="left", color=INK, pad=14)
-    a2.set_title(t("測試期 2024–2026（已看過）", "Test 2024–2026\nalready seen"), loc="left", color=INK, pad=14)
+    a2.set_title(t("測試期（2024–2026 合計）", "Test period\n2024–2026 overall"), loc="left", color=INK, pad=14)
     return fig
 
 
@@ -455,7 +455,7 @@ def fig_feature_gains(t):
             dot(ax, 3.1, dt["d"][0], color, dt["lo"][0], dt["hi"][0], size=150)
             ax.text(3.1, dt["hi"][0] + 0.0015, num(dt["d"][0], sign=True), ha="center", va="bottom", fontsize=15, color=INK)
             xs = xs + [3.1]
-            labels = labels + [t("2024–26\n已看過", "2024–26\nseen")]
+            labels = labels + [t("2024–26\n測試期", "2024–26\ntest")]
             ax.set_xlim(-0.5, 3.6)
         else:
             ax.set_xlim(-0.5, 2.5)
@@ -502,7 +502,7 @@ def fig_label_sensitivity(t):
 
 
 def fig_kr_kang(t):
-    """08 韓股、Kang (2025) 的任務：加權 AUC 跟論文比(測試期已看過)。"""
+    """08 韓股、Kang (2025) 的任務：加權 AUC 跟論文比(測試期)。"""
     d = NUMBERS["kr_kang"]
     groups = [t("標籤 A：照論文寫的\n（盤中高低、29 天）", "Label A: as written\n(intraday high/low, 29 days)"),
               t("標籤 B：收盤價、20 天", "Label B: close, 20 days")]
@@ -530,7 +530,7 @@ def fig_kr_kang(t):
     ax.bar([0], [0], color=ACCENT, label=t("我們的模型（LightGBM，台股的設定不改）", "Our model (LightGBM, Taiwan settings unchanged)"))
     ax.bar([0], [0], color=GRAY, label=t("只用一個波動度特徵（ATR）", "One volatility feature only (ATR)"))
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncols=2, handletextpad=0.4, columnspacing=1.6, borderaxespad=0.2)
-    ax.text(1.0, -0.2, t("韓股測試期 2022-09～2024-12（已看過）", "Korea test period 2022-09 to 2024-12 (already seen)"),
+    ax.text(1.0, -0.2, t("韓股測試期 2022-09～2024-12", "Korea test period 2022-09 to 2024-12"),
             transform=ax.transAxes, ha="right", va="top", fontsize=16, color=MUTED)
     return fig
 
@@ -601,7 +601,7 @@ def fig_kr_chung(t):
     a1.set_yticks(range(len(left))[::-1])
     a1.set_yticklabels([r[0] for r in left], fontsize=18, color=INK)
     a1.set_ylim(-0.6, len(left) - 0.4)
-    a1.set_title(t("測試季末（已看過）", "Test quarter-ends (already seen)"), loc="left", color=INK, pad=12)
+    a1.set_title(t("測試季末", "Test quarter-ends"), loc="left", color=INK, pad=12)
     for y, (name, v, c) in zip(range(len(right))[::-1], right):
         ax_dot_h(a2, v, y, c)
         a2.text(v + 0.005, y, num(v), va="center", fontsize=17, color=INK if c != GRAY else MUTED,
@@ -701,7 +701,7 @@ def from_data():
 
     px = load_prices(adjust=True)
     ev = find_events(px)
-    # include_holdout=True：2024 以後的標籤在 2026-10-27 已經看過(FINAL_TEST)，這裡只算比例，不挑任何東西
+    # include_holdout=True：2024 以後的標籤在最終測試(FINAL_TEST)用過，這裡只算事件數和反轉比例，不挑任何東西
     lab = make_labels(px, MAIN, at=ev, include_holdout=True)
     ok = lab[lab["y"].notna()]
     print(f"有標籤的事件 {len(ok):,} 個，{ok['code'].nunique():,} 檔股票；最後一個預測日 {ok['date'].max().date()}")

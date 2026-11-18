@@ -11,6 +11,7 @@
    F1 為什麼不適合(Lipton et al. 2014);機率校準與 Brier 分數(Niculescu-Mizil & Caruana 2005)
 4. 多兩個驗證年(S4):2019、2020 也跟跌幅規則比
 5. 實際意義(C1):模型分數十等分(切點只用過去的分數)之後 20 天的結果
+6. 顯著性:十等分最危險兩組 vs 最安全兩組、MCC、開發期每年「主模型 − 跌幅規則」的區間(每 20 個交易日一塊重抽)
 
 判準和程式都在跑之前登記(docs/SETTINGS_CHECK.md「怎麼測的」)。
 🔴 只看開發期 2016–2023。測試期 2024–2026 這支不會跑;不論結果,最終測試凍結的模型不改。
@@ -419,3 +420,98 @@ if extra:
         print(f"  {X}(訓練 {int(tr.sum()):,} / 驗證 {int(va.sum()):,},反轉 {y.mean():.1%})  "
               f"凍結 {auc(y, sA):.3f} [{lo_a:.3f}, {hi_a:.3f}]  跌幅規則 {auc(y, sD):.3f} [{lo_d:.3f}, {hi_d:.3f}]  "
               f"差 {dd:+.3f} [{lo:+.3f}, {hi:+.3f}]  |  技術 56 {auc(y, sT):.3f} → 66 差 {dm:+.3f} [{lm:+.3f}, {hm:+.3f}]")
+
+
+# ---------------------------------------------------------------- 附註 2:顯著性(不重新訓練,用凍結參數的樣本外分數)
+# 這一段在 notes 的 s_sig.py(讀存下的分數)和 repo 的 settings_check.py(剛訓練的分數)逐字相同,兩邊數字要一樣。
+def boot_ci(groups, n, fn, seed=0):
+    """每 20 個交易日一塊重抽:fn(列號) 回傳一串統計量;回傳點估計、2.5 和 97.5 百分位。"""
+    rng = np.random.default_rng(seed)
+    point = np.asarray(fn(np.arange(n)), dtype=float)
+    draws = np.full((N_BOOT, point.size), np.nan)
+    for i in range(N_BOOT):
+        ii = np.concatenate([groups[k] for k in rng.integers(0, len(groups), len(groups))])
+        draws[i] = fn(ii)
+    lo, hi = np.nanpercentile(draws, [2.5, 97.5], axis=0)
+    return point, lo, hi
+
+
+def block_groups(blk):
+    return [np.flatnonzero(blk == k) for k in np.unique(blk)]
+
+
+def sig(lo, hi):
+    return "顯著" if lo > 0 or hi < 0 else "不顯著"
+
+
+rows_sig = []
+for Y in OUTER:
+    s_in, y_in = inner_pool(Y, model_fn)
+    sub = ev.loc[folds[Y][1], ["y", "outcome", "hold_ret", "block"]].copy()
+    sub["score"] = scores[(0, Y)]
+    sub["grp"] = np.searchsorted(np.percentile(s_in, np.arange(10, 100, 10)), sub["score"].to_numpy(), side="right") + 1
+    sub["pred"] = (sub["score"].to_numpy() >= thresholds(s_in, y_in)["T1 平衡正確率"]).astype(int)
+    sub["Y"] = Y
+    rows_sig.append(sub)
+P = pd.concat(rows_sig, ignore_index=True)
+yy, grp, pred = P["y"].astype(int).to_numpy(), P["grp"].to_numpy(), P["pred"].to_numpy()
+fell = (P["outcome"].astype(str) == "fell_first").to_numpy(float)
+hold = P["hold_ret"].to_numpy(float)
+top, bot = grp >= 9, grp <= 2
+if MODE == "confirm":
+    assert list(np.bincount(grp, minlength=11)[1:]) == [695, 979, 1152, 1315, 1166, 1072, 937, 883, 613, 432], \
+        "十等分跟正式跑對不上(先停)"
+
+
+def c1_fn(ii):
+    t, b = ii[top[ii]], ii[bot[ii]]
+    return [fell[t].mean() - fell[b].mean(), hold[t].mean() - hold[b].mean(), yy[t].mean() - yy[b].mean(),
+            fell[t].mean() - fell[ii].mean(), hold[t].mean() - hold[ii].mean(),
+            fell[b].mean() - fell[ii].mean(), hold[b].mean() - hold[ii].mean()]
+
+
+def s3_fn(ii):
+    return [matthews_corrcoef(yy[ii], pred[ii]), balanced_accuracy_score(yy[ii], pred[ii]) - 0.5]
+
+
+def pp(v, lo, hi):          # 比例、報酬:百分點
+    return f"{100 * v:+.1f} 個百分點 [{100 * lo:+.1f}, {100 * hi:+.1f}] {sig(lo, hi)}"
+
+
+print(f"\n## 附註 2:顯著性(每 20 個交易日一塊重抽 {N_BOOT} 次,95% 區間不含 0 才叫顯著;{NY}合計時各年的區塊一起抽)")
+v, lo, hi = boot_ci(block_groups(P["block"].to_numpy()), len(P), c1_fn)
+print(f"### 1. 十等分:最危險兩組(9–10,{int(top.sum()):,} 個)對最安全兩組(1–2,{int(bot.sum()):,} 個),{NY}合計")
+for i, name in enumerate(["先跌 10% 的比例差", "抱 20 天平均報酬差", "反轉比例差(附)",
+                          "最危險兩組 − 全部:先跌 10%", "最危險兩組 − 全部:抱 20 天",
+                          "最安全兩組 − 全部:先跌 10%", "最安全兩組 − 全部:抱 20 天"]):
+    print(f"  {name:<18s} {pp(v[i], lo[i], hi[i])}")
+print("  逐年(附報):最危險兩組 − 最安全兩組")
+for Y in OUTER:
+    m = (P["Y"] == Y).to_numpy()
+    idx = np.flatnonzero(m)
+    sub_groups = [g for g in (np.flatnonzero(P["block"].to_numpy()[idx] == k) for k in np.unique(P["block"].to_numpy()[idx]))]
+    vy, ly, hy = boot_ci(sub_groups, len(idx), lambda ii, idx=idx: c1_fn(idx[ii])[:2])
+    print(f"  {Y}  先跌 10% {pp(vy[0], ly[0], hy[0])}   抱 20 天 {pp(vy[1], ly[1], hy[1])}"
+          f"   (最危險 {int(top[idx].sum())} 個、最安全 {int(bot[idx].sum())} 個)")
+
+print(f"### 2. 分類(T1 平衡正確率門檻),{NY}合計")
+v, lo, hi = boot_ci(block_groups(P["block"].to_numpy()), len(P), s3_fn)
+print(f"  MCC                {v[0]:.3f} [{lo[0]:.3f}, {hi[0]:.3f}] {sig(lo[0], hi[0])}(全部猜反轉是 0)")
+print(f"  平衡正確率 − 0.5    {v[1]:+.3f} [{lo[1]:+.3f}, {hi[1]:+.3f}] {sig(lo[1], hi[1])}")
+for Y in OUTER:
+    m = np.flatnonzero((P["Y"] == Y).to_numpy())
+    gy = [np.flatnonzero(P["block"].to_numpy()[m] == k) for k in np.unique(P["block"].to_numpy()[m])]
+    vy, ly, hy = boot_ci(gy, len(m), lambda ii, m=m: s3_fn(m[ii]))
+    print(f"  {Y}(附報)  MCC {vy[0]:.3f} [{ly[0]:.3f}, {hy[0]:.3f}] {sig(ly[0], hy[0])}   "
+          f"平衡正確率 − 0.5 {vy[1]:+.3f} [{ly[1]:+.3f}, {hy[1]:+.3f}]")
+
+print("### 3. 開發期 AUROC:主模型 − 跌幅規則(方向在各年那一折的訓練期決定)")
+per_b, dif_b = [], []
+for Y in OUTER:
+    y, a, b, blk = yv(Y), drop_scores(Y), scores[(0, Y)], blk_of(Y)
+    dd, l2, h2 = boot(y, a, b, blk)
+    per_b.append((y, a, b, blk))
+    dif_b.append(dd)
+    print(f"  {Y}  主模型 {auc(y, b):.3f}  跌幅規則 {auc(y, a):.3f}  差 {dd:+.3f} [{l2:+.3f}, {h2:+.3f}] {sig(l2, h2)}")
+(_, _), (l95, h95) = mean_ci(per_b)
+print(f"  {NY}平均差 {np.mean(dif_b):+.3f} [{l95:+.3f}, {h95:+.3f}] {sig(l95, h95)}")

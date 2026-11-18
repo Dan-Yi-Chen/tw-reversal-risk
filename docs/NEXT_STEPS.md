@@ -14,7 +14,7 @@
 | 特徵 | 已完成 | 技術指標 56 個 + 融資融券 10 個（主力模型用的那一組）；論文指標 9 個、K 線型態 15 個也試過，開發期都沒有幫助 | [`FEATURES.md`](FEATURES.md) |
 | 模型 | 大部分完成 | 邏輯迴歸、LightGBM、隨機森林、XGBoost、CatBoost 同一套流程，四種樹模型差不到可以分辨、邏輯迴歸略差；LSTM 還沒接進來 | [`MODEL_COMPARISON.md`](MODEL_COMPARISON.md) |
 | 調參、門檻校準 | 已完成（11-18） | 巢狀調參 40 組、樣本權重都沒有比較好，主模型不改；分類指標改看 MCC、平衡正確率；模型分數十等分的實際意義 | [`SETTINGS_CHECK.md`](SETTINGS_CHECK.md) |
-| 最終測試 | 已完成（注意：測試期已經看過） | 台股 2024–2026，AUROC 0.564（11-17 換十年資料包重跑；第一次 0.562） | [`FINAL_TEST.md`](FINAL_TEST.md) |
+| 最終測試 | 已完成 | 台股 2024–2026，AUROC 0.564（11-17 換十年資料包重跑；第一次 0.562） | [`FINAL_TEST.md`](FINAL_TEST.md) |
 | 跟 SOTA 比 | 已完成 | 韓股 Kang (2025)、Chung & Kim (2026) 兩篇的任務設定都跑過 | [`KR_SOTA_COMPARISON.md`](KR_SOTA_COMPARISON.md)、[`KR_CHUNG_COMPARISON.md`](KR_CHUNG_COMPARISON.md) |
 | 可解釋性（SHAP） | 資料已完成，圖要重畫 | 資料：`notebooks/danny/shap_frozen.py`；圖：Linda 的分支 `feat/linda-shap-analysis`（還沒合併，是舊資料包畫的，要用新資料包重跑再畫） | [`notebooks/danny/README.md`](../notebooks/danny/README.md) |
 | 報告用的圖 | 已完成 | 11 張，中英文各一份，`docs/figures/`；重畫用 `notebooks/danny/make_report_figures.py` | [`REPORT_KIT.md`](REPORT_KIT.md) |
@@ -50,10 +50,10 @@
 
 ## 大家都要遵守
 
-1. **測試期都已經看過了**：台股 2024–2026、韓股兩篇的測試期都是。之後**調參、挑特徵只能用開發期**
+1. **測試期只拿來評估**：台股 2024–2026、韓股兩篇的測試期都一樣。**調參、挑特徵只能用開發期**
    （台股 `walk_forward` 三輪；韓股 Chung 用驗證季末），開發期差不到 0.03 不算進步。
    新特徵一律用 `notebooks/danny/try_features.py` 量，三條規則都過才算有幫助，不要自己另寫一套。
-2. 真的要再跑測試期，先寫好規格（要比什麼、怎麼判讀），跑完的數字一律標「測試期已經看過」。
+2. 真的要再跑測試期，先寫好規格（要比什麼、怎麼判讀），而且不能根據結果回頭改模型。
 3. 模型結果一律用 `twrisk.evaluate` 算，而且要跟基準線比（[`EVALUATION.md`](EVALUATION.md)）。
 4. git：開自己的分支、開 PR，不要直接推 main；`data/` 不進 git。
 

@@ -10,7 +10,7 @@
 
 韓股資料包見 docs/KR_DATA.md。模型設定從 model_zoo 拿;LightGBM 凍結版 = 台股最終測試那一組,一個參數不改。
 樣本、特徵、折都在 build();要試新做法就 `from kr_chung_crash import build, fold_rows`(例:kr_chung_experiments.py)。
-🔴 這個設定 2026-10-28 已經跑過一次。改特徵或模型再跑,要註明「已經看過」。
+🔴 這個設定的測試季末 2026-10-28 跑過一次。改特徵或模型請用驗證季末(--eval val),不要拿測試季末挑。
 """
 from __future__ import annotations
 

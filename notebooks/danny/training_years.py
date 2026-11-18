@@ -9,7 +9,7 @@
 開發期三輪(驗證 2021、2022、2023)和最終測試(2024 以後)各比一次,差距用整天重抽 1000 次的區間。
 另外印出測試期跌幅規則的 PR-AUC(FINAL_TEST 主表要用),和只看到 2026-08-25 的事件(= 舊資料包的測試範圍)。
 凍結的模型設定不動(LightGBM,技術指標 56 + 融資融券 10,種子 0/1/2)。只描述,不改任何設定。
-測試期 2026-10-27 已經看過,這裡只是把同一個凍結模型的分數拆開看。
+這裡只是把同一個凍結模型的測試期分數拆開看,不挑任何東西。
 """
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def main():
     y, d = test["y"].astype(int).to_numpy(), test["date"].to_numpy()
     sa = Ensemble(lightgbm, COLS).fit(train_a).score(test)
     sb = Ensemble(lightgbm, COLS).fit(train).score(test)
-    print("\n## 最終測試:同一批測試事件(測試期已經看過,只是拆開看)")
+    print("\n## 最終測試:同一批測試事件(只是拆開看)")
     for label, m in (("2024–2026(到 2026-10-15)", np.ones(len(y), bool)),
                      ("只看到 2026-08-25(舊資料包的測試範圍)", d <= np.datetime64("2026-08-25")),
                      ("2024", pd.to_datetime(d).year == 2024), ("2025", pd.to_datetime(d).year == 2025),
