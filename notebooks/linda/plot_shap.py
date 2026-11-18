@@ -95,5 +95,70 @@ for ax,f in zip(axes,features[:3]):
     ax.scatter(x[valid],y[valid],s=6,alpha=.25);ax.axhline(0,color='gray',lw=.8)
     ax.set_xlabel(f);ax.set_ylabel('SHAP value');ax.set_title(f)
 fig.suptitle('SHAP Dependence — Top 3 Features');save('06_shap_dependence_top3.png')
+
+# 7 Feature-SHAP direction heatmap (Spearman rank correlation)
+# Positive: larger feature values tend to have larger SHAP contributions.
+# Negative: larger feature values tend to have smaller SHAP contributions.
+# This is NOT correlation with actual reversal labels.
+if 'year' not in df.columns:
+    raise ValueError("Column 'year' is required for the direction heatmap")
+
+heatmap_years = [2021, 2022, 2023]
+year_numeric = pd.to_numeric(df['year'], errors='coerce')
+heatmap_rows = []
+for feature in features:
+    shap_col = 'shap_' + feature
+    if feature not in df.columns or shap_col not in df.columns:
+        raise ValueError(f'Missing feature or SHAP column: {feature}, {shap_col}')
+    x = pd.to_numeric(df[feature], errors='coerce')
+    phi = pd.to_numeric(df[shap_col], errors='coerce')
+    valid = np.isfinite(x) & np.isfinite(phi)
+    row = {'feature': feature}
+    for year in heatmap_years:
+        mask = valid & (year_numeric == year)
+        # Correlation is undefined for fewer than 3 observations or constant values.
+        row[str(year)] = (x[mask].corr(phi[mask], method='spearman')
+                          if mask.sum() >= 3 and x[mask].nunique() > 1
+                          and phi[mask].nunique() > 1 else np.nan)
+        row[f'n_{year}'] = int(mask.sum())
+    row['Overall'] = (x[valid].corr(phi[valid], method='spearman')
+                      if valid.sum() >= 3 and x[valid].nunique() > 1
+                      and phi[valid].nunique() > 1 else np.nan)
+    row['n_overall'] = int(valid.sum())
+    heatmap_rows.append(row)
+
+heatmap_df = pd.DataFrame(heatmap_rows)
+heatmap_df.to_csv(OUT/'07_feature_shap_direction.csv', index=False,
+                  encoding='utf-8-sig')
+
+heatmap_cols = ['2021', '2022', '2023', 'Overall']
+heatmap_values = heatmap_df[heatmap_cols].to_numpy(dtype=float)
+fig, ax = plt.subplots(figsize=(9, 8))
+from matplotlib.colors import TwoSlopeNorm
+cmap = plt.get_cmap('RdBu_r').copy()
+cmap.set_bad('#dddddd')
+im = ax.imshow(np.ma.masked_invalid(heatmap_values), aspect='auto',
+               cmap=cmap, norm=TwoSlopeNorm(vmin=-1, vcenter=0, vmax=1))
+ax.set_xticks(np.arange(len(heatmap_cols)), heatmap_cols)
+ax.set_yticks(np.arange(len(features)), features)
+ax.set_title('Feature–SHAP Direction — Spearman Correlation (Top 15)')
+for i in range(len(features)):
+    for j in range(len(heatmap_cols)):
+        value = heatmap_values[i, j]
+        label = f'{value:+.2f}' if np.isfinite(value) else 'N/A'
+        color = 'white' if np.isfinite(value) and abs(value) >= 0.6 else 'black'
+        ax.text(j, i, label, ha='center', va='center', color=color, fontsize=9)
+colorbar = fig.colorbar(im, ax=ax, shrink=0.85)
+colorbar.set_label('Spearman correlation (feature value vs. its SHAP)')
+ax.set_xlabel('Validation year / pooled development events')
+fig.text(0.5, 0.015,
+         'Red: positive monotonic association   |   Blue: negative monotonic association',
+         ha='center', fontsize=9)
+fig.tight_layout(rect=[0, 0.035, 1, 1])
+fig.savefig(OUT/'07_feature_shap_direction_heatmap.png', dpi=200,
+            bbox_inches='tight')
+plt.close(fig)
+print('Saved direction heatmap and CSV to:', OUT)
+
 print('Saved charts to:',OUT)
 print('SHAP rows used:',len(df))
