@@ -39,7 +39,7 @@ SHAP 值表示特徵對模型輸出的**貢獻**，不是特徵與真實反轉�
 ## 2. 七張圖表逐張分析
 
 ### 01. Frozen LightGBM — Top 15 Features（特徵重要度）
-![Top 15 Feature Importance](notebooks/linda/charts/01_top15_importance.png)
+![Top 15 Feature Importance](../notebooks/linda/charts/01_top15_importance.png)
 
 **圖表意義：**依整體開發集的 `Mean Absolute SHAP` 排序。前三名依序為：`w_high_gap_52`（約 0.092）、`w_macd_hist`（約 0.076）、`ma_gap_5`（約 0.076）。
 
