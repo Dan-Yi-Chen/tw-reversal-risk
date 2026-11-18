@@ -39,14 +39,14 @@ SHAP 值表示特徵對模型輸出的**貢獻**，不是特徵與真實反轉�
 ## 2. 七張圖表逐張分析
 
 ### 01. Frozen LightGBM — Top 15 Features（特徵重要度）
-notebooks/linda/charts/01_top15_importance.png
+![Top 15 Feature Importance](charts/01_top15_importance.png)
 
 **圖表意義：**依整體開發集的 `Mean Absolute SHAP` 排序。前三名依序為：`w_high_gap_52`（約 0.092）、`w_macd_hist`（約 0.076）、`ma_gap_5`（約 0.076）。
 
 **解讀：**模型對**距歷史高點的位置、週動能、短期均線乖離**最敏感。前十五名也包含 KD、AR、背離、波動區間與週 K 線型態，顯示模型整合多種技術資訊。此圖只表示貢獻**大小**，無法判定高值會提高或降低反轉預測；必須搭配圖 05–07。
 
 ### 02. Feature Group Net Contribution（群組淨貢獻）
-notebooks/linda/charts/02_group_importance.png
+![Feature Group Net Contribution](charts/02_group_importance.png)
 **圖表意義：**先對同組特徵的 SHAP 加總，再取絕對值並跨樣本平均，即 `mean(|Σ group SHAP|)`；這和「將每個特徵的平均絕對 SHAP 直接相加」不同，同組正負貢獻可能互相抵銷。
 
 | 群組 | 圖中貢獻（約） | 解讀 |
@@ -59,7 +59,7 @@ notebooks/linda/charts/02_group_importance.png
 **解讀：**模型對週 K、日 K 群組的淨貢獻幅度較大。但群組包含的特徵數不同，因此**不能**直接解讀成「週 K 比日 K 更有效」，更不能當成移除群組後的效能差。
 
 ### 03. Yearly Mean Absolute SHAP — Top 15（年度重要度熱力圖）
-notebooks/linda/charts/03_yearly_importance_heatmap.png
+![Yearly Mean Absolute SHAP](charts/03_yearly_importance_heatmap.png)
 **圖表意義：**每格代表某特徵在該年度的平均絕對 SHAP，顏色越深表示對當年預測影響越大。這回答的是「同一特徵在不同年份是否同樣重要？」
 
 - **`w_high_gap_52`**：2021–2023 都有顯著貢獻，2022 特別高；距一年高點的位置是跨年度重要訊號。
@@ -72,7 +72,7 @@ notebooks/linda/charts/03_yearly_importance_heatmap.png
 **研究意義：**模型可能在不同年份依賴不同訊號，但需要加入市場報酬、波動、事件數與實際預測效能，才能檢驗是否屬於市場情境變化。
 
 ### 04. Yearly Rank Changes — Overall Top 15（年度排名變化）
-notebooks/linda/charts/04_yearly_rank_changes.png
+![Yearly Rank Changes](charts/04_yearly_rank_changes.png)
 **圖表意義：**比較同一批「整體前 15 名」特徵在各年度的**全體特徵排名**；縱軸數字越小越重要。因此圖上會出現 20、30 名等名次，並不矛盾。
 
 | 特徵 | 2021 | 2022 | 2023 | 解讀 |
@@ -87,7 +87,7 @@ notebooks/linda/charts/04_yearly_rank_changes.png
 **最值得強調：**`kd_d` 從 2021 年第 21 名上升到 2022、2023 年第 2 名，是年度重要度結構改變的明顯例子。`w_high_gap_52` 則展現較穩定的核心地位。**排名上升不等於真實預測能力上升**，仍需與該年度實際反轉標籤及模型效能比對。
 
 ### 05. SHAP Distribution — Top 15（Beeswarm 分布圖）
-notebooks/linda/charts/05_shap_beeswarm.png
+![SHAP Distribution](charts/05_shap_beeswarm.png)
 **讀法：**每個點代表一個樣本的特徵 SHAP。橫軸左負右正；**紅色＝特徵值較高，藍色＝較低**。紅點在右表示高值通常推升正類預測，紅點在左則相反。點的水平散布也呈現影響程度與異質性。
 
 | 特徵 | 圖中主要顏色／位置 | 對模型正類預測的傾向 |
@@ -113,7 +113,7 @@ notebooks/linda/charts/05_shap_beeswarm.png
 **背離指標特別提醒：**`div_macd_20` 和 `div_turnover_20` 的正值通常推高模型輸出，但依 `features.csv` 的定義，**負值才是在價格創高條件下對應頂背離／價漲量縮**。因此不能把圖中「正向 SHAP」誤寫成「頂背離越明顯，反轉風險越高」。
 
 ### 06. SHAP Dependence — Top 3（前三特徵依賴圖）
-notebooks/linda/charts/06_shap_dependence_top3.png
+![SHAP Dependence](charts/06_shap_dependence_top3.png)
 **讀法：**橫軸為實際特徵值，縱軸為該特徵 SHAP；可觀察非線性、可能的轉換區間，以及同值不同 SHAP 的情形（其他特徵交互作用的可能跡象）。以下區間皆為**依圖目測的近似範圍，不是已驗證的決策門檻**。
 
 #### 06-A. `w_high_gap_52`：距 52 週高點
@@ -144,7 +144,7 @@ notebooks/linda/charts/06_shap_dependence_top3.png
 **圖 06 核心結論：**LightGBM 的判斷包含非線性與區間效應；依賴圖提供值得驗證的假說，但**不證明存在唯一或因果性的金融門檻**。
 
 ### 07. Feature–SHAP Direction — Spearman Correlation（方向相關性熱力圖）
-notebooks/linda/charts/07_feature_shap_direction_heatmap.png
+![Feature–SHAP Direction](charts/07_feature_shap_direction_heatmap.png)
 **圖表意義：**計算每個特徵值與該特徵 SHAP 值的 Spearman 相關係數。紅色為正向單調關係，藍色為負向單調關係。這裡**不是特徵之間的相關係數**，也不是特徵與真實反轉的相關係數。
 
 | 特徵 | 2021 | 2022 | 2023 | Overall | 解讀 |
