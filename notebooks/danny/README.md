@@ -97,4 +97,5 @@ for name, tr, va in walk_forward(lab):
 - `final_test.py`:重現最終測試(2024–2026)的數字。結果寫在 `docs/FINAL_TEST.md`。注意:測試期已經看過,不要拿來改模型。
 - `sota_label_breakdown.py`:SOTA 標籤的三類平均 AUROC 拆成每一類(為什麼比主標籤高)。結果寫在 `docs/FINAL_TEST.md`。
 - `label_sensitivity.py`:標籤敏感度(急漲門檻 10/15/20%、天數 10/20/30、上下線 ±7/10/13%,只用開發期)。結果寫在 `docs/LABEL_SENSITIVITY.md`。
+- `settings_check.py`:報告設定再檢查(只用開發期):巢狀調參 40 組、樣本權重(平均獨特性)、門檻與機率、2019–2020 兩個驗證年、模型分數十等分。結果寫在 `docs/SETTINGS_CHECK.md`;`--quick` 約 1 分鐘只測程式。
 - `training_years.py`:十年資料包多了 2016–2018 年的訓練資料,開發期、測試期的 AUROC 各變多少(同一批事件,只改訓練從哪一年開始)。結果寫在 `docs/FINAL_TEST.md`「跟第一次跑比」。

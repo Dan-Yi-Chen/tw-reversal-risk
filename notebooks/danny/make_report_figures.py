@@ -126,6 +126,14 @@ NUMBERS = {
         "paper_no_vkospi": [0.775, 0.788], "paper_catboost": 0.841,
         "val_rvol": 0.806, "val_raw": 0.782, "val_drop_covid": 0.829, "val_mkt_label": 0.832,
     },
+    # ---- 開發期 2021–2023：模型分數十等分(切點只用前兩年的分數)之後 20 天的結果，1 = 最安全
+    "risk_deciles": {
+        "doc": "docs/SETTINGS_CHECK.md",              # 「4. 分數的實際意義(十等分)」
+        "fell_pct": [29.2, 34.0, 38.3, 38.4, 39.2, 40.5, 39.6, 42.0, 46.0, 46.1],    # 先跌 10%
+        "rose_pct": [53.4, 45.4, 41.5, 39.8, 36.2, 36.9, 34.4, 33.2, 27.2, 25.5],    # 先漲 10%
+        "hold_pct": [4.8, 2.6, 0.7, -0.5, 0.3, 0.2, 0.8, -0.3, -2.2, -2.7],         # t+2 開盤買、抱 20 天平均(未扣成本)
+        "all_pct": [38.9, 38.2, 0.5],                                                # 全部事件:先跌、先漲、抱 20 天
+    },
 }
 
 # 2026 年只有部分月份:標籤要湊滿 20 個交易日,資料包到 2026-11-16,最後一個事件是 2026-10-15
@@ -583,6 +591,54 @@ def fig_kr_chung(t):
     return fig
 
 
+def fig_risk_deciles(t):
+    """11 開發期：模型分數十等分(切點只用過去兩年的分數)，之後 20 天的結果。"""
+    d = NUMBERS["risk_deciles"]
+    xs = list(range(1, 11))
+    labels = [t("1\n最安全", "1\nsafest")] + [str(x) for x in range(2, 10)] + [t("10\n最危險", "10\nriskiest")]
+    fig, (a1, a2) = new_fig(ncols=2, gridspec_kw={"width_ratios": [1.15, 1]})
+    for ax in (a1, a2):
+        hgrid(ax)
+        ax.set_xticks(xs)
+        ax.set_xticklabels(labels, fontsize=16)
+        ax.set_xlim(0.4, 10.6)
+    a1.set_xlabel(t("模型分數十等分（切點只用前兩年的分數）", "Model-score decile (cut points from the previous two years)"),
+                  fontsize=17)
+    fell, rose = d["fell_pct"], d["rose_pct"]
+    for v, other, color, name in ((fell, rose, DOWN, t("先跌 10%", "Fell 10% first")),
+                                  (rose, fell, UP, t("先漲 10%", "Rose 10% first"))):
+        a1.plot(xs, v, color=color, lw=3, zorder=2, solid_capstyle="round")
+        a1.scatter(xs, v, s=130, color=color, edgecolors="white", linewidths=2, zorder=3, label=name)
+        for i in (0, 9):                                  # 只標兩端，十組的數字在 SETTINGS_CHECK.md
+            above = v[i] >= other[i]
+            a1.text(xs[i], v[i] + (2.2 if above else -2.2), pct(v[i]), ha="center", va="bottom" if above else "top",
+                    fontsize=17, color=INK, fontweight="bold")
+    top = 10 * (int(max(fell + rose)) // 10 + 2)
+    a1.set_ylim(0, top)
+    a1.set_yticks(list(range(0, top, 20)))
+    a1.set_yticklabels([f"{v}%" for v in range(0, top, 20)])
+    a1.set_title(t("之後 20 天先碰到哪一條線", "Which line is hit first within 20 days"), loc="left", color=INK, pad=14)
+    a1.legend(loc="upper center", ncols=2, handletextpad=0.3, columnspacing=1.6)
+    hold, all_hold = d["hold_pct"], d["all_pct"][2]
+    a2.bar(xs, hold, width=0.62, color=[UP if v >= 0 else DOWN for v in hold], zorder=2)
+    for x, v in zip(xs, hold):              # 軸上已經有 %，長條上只寫數字，才不會擠在一起
+        a2.text(x, v + (0.25 if v >= 0 else -0.25), num(v, 1, sign=True), ha="center",
+                va="bottom" if v >= 0 else "top", fontsize=14, color=INK)
+    a2.axhline(0, color=INK, lw=1.5, zorder=1)
+    a2.axhline(all_hold, color=GRAY, lw=1.5, ls=(0, (4, 3)), zorder=1)
+    a2.text(10.55, all_hold, t(f"全部 {num(all_hold, 1, sign=True)}%", f"All {num(all_hold, 1, sign=True)}%"),
+            ha="right", va="bottom", fontsize=15, color=MUTED)
+    lo, hi = min(hold + [0]), max(hold + [0])
+    pad = (hi - lo) * 0.18 + 0.5
+    a2.set_ylim(lo - pad, hi + pad)
+    a2.yaxis.set_major_formatter(lambda v, _: num(v, 0, sign=v != 0) + "%")
+    a2.set_title(t("抱 20 天的平均報酬", "Mean 20-day holding return"), loc="left", color=INK, pad=14)
+    a2.set_xlabel(t("開發期 2021–2023；t+2 開盤買、t+21 收盤賣，未扣成本",
+                    "Dev. 2021–23; buy t+2 open, sell t+21 close, no costs"),
+                  fontsize=15, color=MUTED)
+    return fig
+
+
 FIGURES = [
     ("01_event_label", fig_event_label),
     ("02_events_by_year", fig_events_by_year),
@@ -594,6 +650,7 @@ FIGURES = [
     ("08_kr_kang", fig_kr_kang),
     ("09_kr_two_questions", fig_kr_two_questions),
     ("10_kr_chung", fig_kr_chung),
+    ("11_risk_deciles", fig_risk_deciles),
 ]
 
 
