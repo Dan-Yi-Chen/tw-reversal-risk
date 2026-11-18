@@ -34,10 +34,12 @@ def _written(key, field, v):
     """這個數字在文件裡會怎麼寫。"""
     if isinstance(v, str):
         return v
-    if key == "events_by_year" and field == "n" or field == "events_20d":
+    if field in ("n", "events_20d") or field.endswith("_n"):          # 事件數:千分位、整數
         return f"{v:,}"
     if field.endswith("_pct"):
         return f"{v:.1f}%"
+    if field.endswith("_pp"):                                          # 百分點:帶正負號、一位小數
+        return f"{v:+.1f}"
     if key.startswith("gain_"):
         return f"{v:+.3f}"
     if key == "kr_kang":

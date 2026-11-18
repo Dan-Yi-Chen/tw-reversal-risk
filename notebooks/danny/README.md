@@ -2,7 +2,7 @@
 
 ## 給組員的起手工具
 
-三樣東西，照著打指令就好，不用自己設計評估流程。先裝一次（要先匯入資料包 `9a226b0775d6`）：
+三樣東西，照著打指令就好，不用自己設計評估流程。先裝一次（要先匯入資料包 `e0d7b104ee98`）：
 
 ```bash
 pip install -e ".[models]"
@@ -45,7 +45,7 @@ python notebooks/danny/shap_frozen.py
 
 | 檔案 | 內容 | 拿來做 |
 |---|---|---|
-| `shap_dev.parquet` | 2021–2023 每個事件一列（9,235 個）：`score`（模型分數）、`y`（1 = 反轉）、分組欄位、66 個特徵值、66 個 SHAP（`shap_特徵名`） | 相依圖、錯誤分析 |
+| `shap_dev.parquet` | 2021–2023 每個事件一列（9,244 個）：`score`（模型分數）、`y`（1 = 反轉）、分組欄位、66 個特徵值、66 個 SHAP（`shap_特徵名`） | 相依圖、錯誤分析 |
 | `importance.csv` | 每個特徵的平均 \|SHAP\|（三年合計、每一年）和每一年的名次 | 前 15 名、三年穩定度 |
 | `group_importance.csv` | 日 K、週 K、背離、融資融券各一列（每個事件先把組內 SHAP 加起來，再取平均 \|SHAP\|） | 各組合計 |
 | `features.csv` | 每個特徵屬於哪一組、中文名稱、公式 | 圖上的名字 |
@@ -94,6 +94,9 @@ for name, tr, va in walk_forward(lab):
 - `paper_indicators.py`:SOTA 論文的指標(一目均衡表、Stochastic RSI、CMF、120 / 240 天 EMA)加進來有沒有用(只用開發期)。結果寫在 `docs/FEATURES.md` 最後一段。
 - `candle_patterns.py`:K 線型態(陰陽線、前一根 K 棒、吞噬、烏雲罩頂、夜星等)加進來有沒有用(只用開發期)。結果寫在 `docs/FEATURES.md` 最後一段。
 - `kr_paper_label_check.py`:韓股資料 × 論文的標籤,樣本數、三類比例跟論文 Table I 對不對得上。結果寫在 `docs/KR_DATA.md`。
-- `final_test.py`:重現最終測試(2024–2026)的數字。結果寫在 `docs/FINAL_TEST.md`。注意:測試期已經看過,不要拿來改模型。
+- `final_test.py`:重現最終測試(2024–2026)的數字。結果寫在 `docs/FINAL_TEST.md`。注意:測試期只拿來評估,不要拿來改模型。
 - `sota_label_breakdown.py`:SOTA 標籤的三類平均 AUROC 拆成每一類(為什麼比主標籤高)。結果寫在 `docs/FINAL_TEST.md`。
 - `label_sensitivity.py`:標籤敏感度(急漲門檻 10/15/20%、天數 10/20/30、上下線 ±7/10/13%,只用開發期)。結果寫在 `docs/LABEL_SENSITIVITY.md`。
+- `settings_check.py`:報告設定再檢查(只用開發期):巢狀調參 40 組、樣本權重(平均獨特性)、門檻與機率、2019–2020 兩個驗證年、模型分數十等分。結果寫在 `docs/SETTINGS_CHECK.md`;`--quick` 約 1 分鐘只測程式。
+- `market_check.py`:外部資料的研究(只用開發期):大盤波動三等分的反轉比例(2019–2023 探索、2016–2018 確認)、扣掉大盤的標籤看效果還在不在。外部特徵加進模型用 `try_features.py twrisk.features:market_features`。結果寫在 `docs/MARKET_CHECK.md`;`--placebo` 只測程式。
+- `training_years.py`:十年資料包多了 2016–2018 年的訓練資料,開發期、測試期的 AUROC 各變多少(同一批事件,只改訓練從哪一年開始)。結果寫在 `docs/FINAL_TEST.md`「跟第一次跑比」。

@@ -87,6 +87,15 @@ SETTLE_DAYS = 7          # 期間結束幾天後抓到的才算定案
 
 _COLUMNS = ["code", "ex_date", "pre_close", "ref_price", "ref_theoretical", "factor", "kind", "market"]
 
+# 官方三張公司行為表(除權息、減資、面額變更)都沒有,但交易所自己的價格表查得到的事件。
+# 每一筆都要附證據(哪一張表、哪一天、哪個數字);官方表之後補上同一天的同一檔時,用官方的。
+MANUAL_EVENTS: tuple[dict, ...] = (
+    dict(code="8101", ex_date="2024-11-19", pre_close=1.90, ref_price=9.50, kind="減資(手動)", market="TWSE",
+         evidence="證交所 STOCK_DAY 8101:2024-08-21 收盤 1.90(停止買賣前最後一個交易日);"
+                  "證交所股價升降幅度 TWT84U 2024-11-19:開盤競價基準 9.50、漲停 10.45(恢復買賣);"
+                  "9.50 ÷ 1.90 = 5.0(每 1,000 股換 200 股)。2026-11-17 查核。"),
+)
+
 
 def _months(start: dt.date, end: dt.date):
     y, m = start.year, start.month
@@ -200,9 +209,27 @@ def _capital_events() -> pd.DataFrame:
     return df.drop_duplicates(subset=["code", "ex_date"], keep="last")[_COLUMNS]
 
 
+def _manual_events() -> pd.DataFrame:
+    if not MANUAL_EVENTS:
+        return pd.DataFrame(columns=_COLUMNS)
+    df = pd.DataFrame([{**r, "ref_theoretical": r["ref_price"]} for r in MANUAL_EVENTS])
+    df["ex_date"] = pd.to_datetime(df["ex_date"])
+    df["factor"] = df["ref_price"] / df["pre_close"]
+    return df[_COLUMNS]
+
+
 def build_events() -> pd.DataFrame:
-    """所有事件 → DataFrame(code, ex_date, pre_close, ref_price, ref_theoretical, factor, kind, market)。"""
+    """所有事件 → DataFrame(code, ex_date, pre_close, ref_price, ref_theoretical, factor, kind, market)。
+
+    官方表沒有的事件用 `MANUAL_EVENTS` 補;同一檔同一天官方表也有的話,只用官方的。
+    """
     parts = [f for f in (_dividend_events(), _capital_events()) if not f.empty]
+    manual = _manual_events()
+    if parts and not manual.empty:
+        have = pd.MultiIndex.from_frame(pd.concat(parts)[["code", "ex_date"]])
+        manual = manual[~pd.MultiIndex.from_frame(manual[["code", "ex_date"]]).isin(have)]
+    if not manual.empty:
+        parts.append(manual)
     if not parts:
         return pd.DataFrame(columns=_COLUMNS)
     ev = pd.concat(parts, ignore_index=True).sort_values(["code", "ex_date"])

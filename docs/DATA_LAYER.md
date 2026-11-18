@@ -77,7 +77,7 @@ data/
 | `twdata all --from 2020-01-01` | 以上全部 |
 | `twdata sources` | 列出所有已註冊的資料來源與執行順序 |
 | `twdata schema` | 重新產生 `docs/SCHEMA.md`(改過 schema.py 之後要跑) |
-| `twdata package` | 把 `data/tidy/` 打包成 zip 分享給組員(2019 年起約 100 MB,檔名帶起訖日與指紋) |
+| `twdata package` | 把 `data/tidy/` 打包成 zip 分享給組員(2016 年起約 140 MB,檔名帶起訖日與指紋) |
 | `twdata import-data 檔案.zip` | 匯入組員分享的資料包:先核對指紋,通過才換掉 `data/tidy/`(舊的搬到 `data/tidy_backup_<時間>/`) |
 | `twdata fingerprint` | 印出本機資料的指紋 —— **三個人要一樣** |
 
@@ -131,7 +131,7 @@ setx FINMIND_TOKEN "你的token"    # 設完要重開終端機
 
 **開始分析之前請先讀 [`DATA_HAZARDS.md`](DATA_HAZARDS.md)。**
 
-裡面是十三條台股資料最常見的錯誤(其中後三條是本專案自己交叉比對量出來的)——
+裡面是十四條台股資料最常見的錯誤(其中後四條是本專案自己交叉比對量出來的)——
 存活者偏誤、除權息沒還原、成交量單位差 1000 倍、停牌股被前值填充、
 處置股公告的結束日不是真的結束日、拿「代號 名稱」當鍵…… 以及本專案分別怎麼處理。
 

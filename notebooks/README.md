@@ -16,10 +16,10 @@ from twdata import load_prices
 from twrisk.labels import find_events, make_labels, MAIN
 from twrisk.splits import walk_forward
 
-px = load_prices(adjust=True)            # 全部資料(2019 起)。不要加起始日:切資料要用 2019 年起的歷史
+px = load_prices(adjust=True)            # 全部資料(2016 起)。不要加起始日:切資料要用 2016 年起的歷史
 ev = find_events(px)                     # 急漲後第一根下跌的事件
 lab = make_labels(px, MAIN, at=ev)       # y:1 = 反轉、0 = 延續(2024 年以後的遮掉)
-print(lab["y"].notna().sum())            # 應該是 15040;對不上就是資料不是最新那一份
+print(lab["y"].notna().sum())            # 應該是 21498;對不上就是資料不是最新那一份
 
 from twrisk.features import technical_features
 lab = lab.merge(technical_features(px), on=["code", "date"], how="left")   # 加上 71 個技術指標特徵(日 K + 週 K)

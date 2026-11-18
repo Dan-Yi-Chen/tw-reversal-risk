@@ -242,6 +242,7 @@ def build_margin() -> pd.DataFrame:
     if not rows:
         return pd.DataFrame(columns=list(_MARGIN_MAP.values()))
     df = pd.DataFrame(rows)
+    suspended = df["Note"].astype(str).str.contains("O", regex=False) if "Note" in df.columns else None
     have = {k: v for k, v in _MARGIN_MAP.items() if k in df.columns}
     df = df[list(have)].rename(columns=have)
     df["date"] = pd.to_datetime(df["date"])
@@ -249,6 +250,13 @@ def build_margin() -> pd.DataFrame:
     for c in df.columns:
         if c not in ("date", "code"):
             df[c] = pd.to_numeric(df[c], errors="coerce")
+    # 停止融資(註記 Note 有 "O")那天,融資限額一律記 0 ——「不能融資」只有一種寫法。
+    # 來源在 2017-08-11 換了表示法:之前停止融資的股票照樣給限額(2016-01 ~ 2017-08-10 共 56,261 列),
+    # 之後才記 0。不統一的話,2017-08 以前不能融資的股票會被當成可以融資(m_eligible = 1、使用率接近 0)。
+    # 2017-08-11 以後「註記有 O」跟「限額 = 0」逐列一致(346,505 列,只有 1 列例外);
+    # 註記有 O 的列,有融資買進的只有 0.09%。2026-11-17 查,見 docs/DATA_HAZARDS.md 第 14 條。
+    if suspended is not None and "margin_limit" in df.columns:
+        df.loc[suspended.to_numpy(), "margin_limit"] = 0.0
     # 融資使用率 = 餘額 / 限額。這比絕對餘額好用:它已經對股本大小正規化過。
     if {"margin_balance", "margin_limit"} <= set(df.columns):
         lim = df["margin_limit"].where(df["margin_limit"] > 0)

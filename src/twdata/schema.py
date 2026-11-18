@@ -135,7 +135,7 @@ MARGIN = Table(
         Column("code", "object", "", "證券代號"),
         Column("date", "datetime64[ns]", "", "日期。⚠️ 盤後公布 —— 不可用同日融資解釋同日報酬(前視)"),
         Column("margin_balance", "float64", "張", "融資餘額"),
-        Column("margin_limit", "float64", "張", "融資限額", required=False),
+        Column("margin_limit", "float64", "張", "融資限額。停止融資(來源註記 O)那天記 0 —— 來源 2017-08-11 以前照樣給限額,整理時統一(見 DATA_HAZARDS 第 14 條)", required=False),
         Column("margin_buy", "float64", "張", "融資買進", required=False),
         Column("margin_sell", "float64", "張", "融資賣出", required=False),
         Column("short_balance", "float64", "張", "融券餘額", required=False),
@@ -146,7 +146,24 @@ MARGIN = Table(
     "融資融券餘額。候選假說之一(未驗證):上漲後融資高 → 斷頭賣壓 → 急殺",
 )
 
-ALL_TABLES: dict[str, Table] = {t.name: t for t in (PRICES, UNIVERSE, CORP_ACTIONS, DISPOSITION, MARGIN)}
+MARKET = Table(
+    "market", ("series", "date"),
+    (
+        Column("series", "object", "", "序列代號:TAIEX、TPEX、KOSPI、KOSDAQ、SP500、NASDAQ、SOX、VIX、GOLD、WTI、BRENT、USDTWD、UST10Y"),
+        Column("date", "datetime64[ns]", "", "該市場當地的交易日"),
+        Column("open", "float64", "見 unit", "開盤(只有收盤的序列是空值)", required=False),
+        Column("high", "float64", "見 unit", "最高", required=False),
+        Column("low", "float64", "見 unit", "最低", required=False),
+        Column("close", "float64", "見 unit", "收盤 / 當天的值。WTI 2020-04-20 是負的,是真的"),
+        Column("usable_from", "datetime64[ns]", "",
+               "台股哪一天收盤後可以用:台股、韓股 = date;美國收盤的序列 = date + 1 天。**合併一律用這欄**,不要用 date"),
+        Column("unit", "object", "", "單位(長表各序列不同,所以放這裡):點、美元/盎司、美元/桶、新台幣/美元、%"),
+        Column("source", "object", "", "來源:finmind、naver、cboe、fred"),
+    ),
+    "外部市場資料(指數、VIX、黃金、油價、匯率、美債殖利率),每個序列每天一列。說明見 market.py",
+)
+
+ALL_TABLES: dict[str, Table] = {t.name: t for t in (PRICES, UNIVERSE, CORP_ACTIONS, DISPOSITION, MARGIN, MARKET)}
 
 
 class SchemaError(ValueError):

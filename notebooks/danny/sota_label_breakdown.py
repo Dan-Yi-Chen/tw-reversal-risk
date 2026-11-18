@@ -4,7 +4,7 @@
     python notebooks/danny/sota_label_breakdown.py
 
 模型是凍結的 LightGBM(技術指標 56 個 + 融資融券 10 個,3 個種子平均),不調參。
-開發期 = walk_forward(驗證 2021、2022、2023);測試期 = final_split,只是把已經公布的分數拆開看(測試期已經看過)。
+開發期 = walk_forward(驗證 2021、2022、2023);測試期 = final_split,只是把已經公布的分數拆開看。
 
 1. 每一類各自的 AUROC(one-vs-rest)、F1,模型猜每一類的比例
 2. 只看有碰到線的事件:先跌 vs 先漲分不分得出來(這才是跟主標籤一樣的方向題)

@@ -1,4 +1,4 @@
-"""標籤敏感度:急漲門檻、天數、上下線換一換,事件數、反轉比例、凍結模型的開發期 AUROC 怎麼變(只用 2019–2023)。
+"""標籤敏感度:急漲門檻、天數、上下線換一換,事件數、反轉比例、凍結模型的開發期 AUROC 怎麼變(只用 2016–2023)。
 
     pip install -e ".[models]"
     python notebooks/danny/label_sensitivity.py      # 約 10 分鐘;結果存 data/label_sensitivity/(不進 git)
@@ -6,11 +6,11 @@
 27 格 = 急漲門檻(5 天漲 10%、15%、20%)× 天數(10、20、30 個交易日)× 上下線(±7%、±10%、±13%)。
 其他都照主標籤:從 t+1 收盤價起算、用收盤價碰線、都沒碰到就看最後一天收盤 ≤ 起點記反轉。
 每一格:
-  - 事件數、反轉比例:預測日在 2019–2023、標籤完整的事件(2024 年以後的標籤本來就遮掉)
+  - 事件數、反轉比例:預測日在 2016–2023、標籤完整的事件(2024 年以後的標籤本來就遮掉)
   - 先跌、先漲、都沒碰到各占多少(看標籤是怎麼來的)
   - AUROC:凍結的模型設定(LightGBM、技術指標 56 + 融資融券 10、種子 0/1/2)用那一格的標籤重新訓練,
     開發期 walk_forward 三輪(驗證 2021、2022、2023),三年平均
-主標籤那一格(15%、20 天、±10%)應該是 15,040 個、反轉 52.0%、AUROC 0.558(跟 docs/FINAL_TEST.md 的開發期一樣)。
+主標籤那一格(15%、20 天、±10%)應該是 21,498 個、反轉 53.6%、AUROC 0.574(跟 docs/FINAL_TEST.md 的開發期一樣)。
 
 🔴 只是分析,主標籤不改。也不要從 27 格裡挑「最好的」標籤:格子越多,越容易有一格剛好偏高。
 """
@@ -29,7 +29,7 @@ from twdata import load_prices
 from twrisk.evaluate import auroc
 from twrisk.features import margin_features, technical_features
 from twrisk.labels import EVENT_RISE, MAIN, find_events, make_labels
-from twrisk.splits import walk_forward
+from twrisk.splits import DEV_START, walk_forward
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "label_sensitivity"
 BASE = TECH + MARGIN
@@ -91,7 +91,7 @@ def main():
     res = pd.DataFrame(rows)
     res.to_csv(OUT / "results.csv", index=False, encoding="utf-8-sig")
 
-    print("\n## 事件數(2019–2023)")
+    print(f"\n## 事件數({DEV_START.year}–2023)")
     print(grid(res, "events", lambda v: f"{int(v):,}"))
     print("\n## 反轉比例")
     print(grid(res, "reversal", lambda v: f"{v:.1%}"))

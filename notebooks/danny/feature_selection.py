@@ -1,4 +1,4 @@
-"""LightGBM + 特徵篩選(只用開發期 2019–2023;2024 年以後沒有看)。
+"""LightGBM + 特徵篩選(只用開發期 2016–2023;2024 年以後沒有看)。
 
     pip install -e ".[models]"                 # 第一次:裝 scikit-learn 和 lightgbm
     python notebooks/danny/feature_selection.py
@@ -7,7 +7,7 @@
 
 1. 全部特徵:LightGBM、邏輯迴歸在三輪驗證(2021、2022、2023)的 AUROC
 2. 重要性:在 2021、2022 兩輪的驗證年做排列重要性(打亂一個欄位,AUROC 掉多少)
-3. 去重複:2019–2022 年的事件上 |Spearman 相關| > 0.85 的分成一群,每群留重要性最高的一個
+3. 去重複:2023 年以前(2016–2022)的事件上 |Spearman 相關| > 0.85 的分成一群,每群留重要性最高的一個
 4. 只用每群代表重算排列重要性,兩年都 > 0 的留下 = 選出來的特徵
 5. 2023 年確認:選出來的 vs 全部 vs 同樣個數隨機挑(5 次) vs 原本 22 個日 K 指標
 """
@@ -133,7 +133,7 @@ def main():
     tr, va = folds["2023"]
     y, dates = va["y"].astype(int).to_numpy(), va["date"].to_numpy()
     s_all = Ensemble(lightgbm, allc).fit(tr).score(va)
-    print(f"\n## 5. 2023 年確認(訓練 2019–2022)")
+    print(f"\n## 5. 2023 年確認(訓練 {tr['date'].dt.year.min()}–2022)")
     print(f"  LightGBM 全部 {len(allc)} 個: {auroc(y, s_all):.3f}")
     for label, cols in ((f"選出來的 {len(chosen)} 個", chosen), (f"每群代表 {len(reps)} 個", reps),
                         ("原本 22 個", ORIGINAL_22)):

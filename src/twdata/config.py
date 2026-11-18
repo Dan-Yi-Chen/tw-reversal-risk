@@ -20,6 +20,7 @@ RAW_TPEX = RAW / "tpex_daily"
 RAW_ISIN = RAW / "isin"
 RAW_CORP = RAW / "corp_actions"
 RAW_DISP = RAW / "disposition"
+RAW_MARKET = RAW / "market"           # 外部市場資料(指數、VIX、黃金、油價、匯率、美債),見 market.py
 
 FETCH_LOG = META / "fetch_log.jsonl"
 

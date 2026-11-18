@@ -1,4 +1,4 @@
-"""融資融券特徵有沒有用?MARS 式的分段直線模型跟邏輯迴歸、LightGBM 比起來如何?(只用開發期 2019–2023)
+"""融資融券特徵有沒有用?MARS 式的分段直線模型跟邏輯迴歸、LightGBM 比起來如何?(只用開發期 2016–2023)
 
     pip install -e ".[models]"
     python notebooks/danny/margin_and_mars.py
@@ -84,7 +84,7 @@ def main():
     print(f"開發期事件 {len(dev):,} 個;有融資融券資料 {dev['m_eligible'].notna().mean():.1%},"
           f"可以融資 {dev['m_eligible'].eq(1).mean():.1%}")
 
-    print("\n## 1. 反轉比例(2019–2023 合計),依特徵分 5 等分(低 → 高)")
+    print(f"\n## 1. 反轉比例({dev['date'].dt.year.min()}–{dev['date'].dt.year.max()} 合計),依特徵分 5 等分(低 → 高)")
     print(f"  可以融資 {dev.loc[dev['m_eligible'] == 1, 'y'].mean():.3f}  不能融資 {dev.loc[dev['m_eligible'] == 0, 'y'].mean():.3f}")
     for c in MARGIN[1:]:
         q = pd.qcut(dev[c], 5, labels=False, duplicates="drop")
