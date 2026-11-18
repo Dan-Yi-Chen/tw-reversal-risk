@@ -21,8 +21,9 @@
 """
 from .candle import CANDLE_FEATURES, candle_features
 from .margin import MARGIN_FEATURES, margin_features
+from .market import MARKET_FEATURES, market_by_date, market_features
 from .paper import PAPER_FEATURES, paper_features
 from .technical import FEATURES, technical_features
 
 __all__ = ["FEATURES", "technical_features", "MARGIN_FEATURES", "margin_features", "PAPER_FEATURES", "paper_features",
-           "CANDLE_FEATURES", "candle_features"]
+           "CANDLE_FEATURES", "candle_features", "MARKET_FEATURES", "market_features", "market_by_date"]

@@ -137,6 +137,20 @@ NUMBERS = {
         "n": [695, 979, 1152, 1315, 1166, 1072, 937, 883, 613, 432],                 # 各組事件數(切點用過去的分數,所以不一樣多)
         "all_n": [9244],
     },
+    # ---- 外部資料:9 個外部特徵加進主模型(開發期,try_features.py 整天重抽 500 次)
+    "gain_market": {
+        "doc": "docs/MARKET_CHECK.md",                # 「1. 加進模型」
+        "d": [-0.000, -0.017, 0.006], "lo": [-0.020, -0.047, -0.018], "hi": [0.019, 0.010, 0.027],
+    },
+    # ---- 外部資料:大盤波動高 − 低三等分的反轉比例差(百分點;每 20 個交易日一塊重抽 1000 次)
+    # 列:探索 2019–2023、確認 2016–2018、開發期股價本身、開發期扣掉大盤(加權/櫃買)、開發期扣掉等權報酬指數(附報)
+    "market_vol_gap": {
+        "doc": "docs/MARKET_CHECK.md",                # 「2. 大盤波動三等分」「3. 扣掉大盤」
+        "d_pp": [-15.1, -3.2, -13.6, -7.2, -3.4],
+        "lo_pp": [-24.9, -11.1, -21.1, -11.6, -6.4],
+        "hi_pp": [-5.2, 5.0, -5.7, -2.9, -0.2],
+        "n": [15096, 6334, 21430],                    # 三段期間的事件數(後三列是同一批事件)
+    },
 }
 
 # 2026 年只有部分月份:標籤要湊滿 20 個交易日,資料包到 2026-11-16,最後一個事件是 2026-10-15
@@ -664,6 +678,53 @@ def fig_risk_deciles(t):
     return fig
 
 
+def fig_market(t):
+    """12 外部資料:加進主模型的增益(左);大盤波動高 − 低的反轉比例差,股價本身 vs 扣掉大盤(右)。"""
+    g, v = NUMBERS["gain_market"], NUMBERS["market_vol_gap"]
+    fig, (a1, a2) = new_fig(ncols=2, gridspec_kw={"width_ratios": [0.8, 1.45]})
+    hgrid(a1)
+    a1.axhline(0, color=INK, lw=1.5, zorder=1)
+    for x, d_, lo, hi in zip([0, 1, 2], g["d"], g["lo"], g["hi"]):
+        dot(a1, x, d_, GRAY, lo, hi, size=160)
+        a1.text(x + 0.12, d_ + 0.0015, num(d_, sign=True), ha="left", va="bottom", fontsize=16, color=MUTED)
+    a1.set_xticks([0, 1, 2])
+    a1.set_xticklabels(["2021", "2022", "2023"], fontsize=17)
+    a1.set_xlim(-0.5, 2.7)
+    a1.set_ylim(-0.055, 0.035)
+    a1.set_yticks([-0.04, -0.02, 0, 0.02])
+    a1.set_yticklabels(["−0.04", "−0.02", "0", "+0.02"], fontsize=16)
+    a1.set_ylabel(t("AUROC 增加多少", "AUROC gain"))
+    a1.set_title(t("9 個外部特徵加進主模型", "9 external features added to the model"), loc="left", color=INK, pad=14,
+                 fontsize=19)
+    n = v["n"]
+    rows = [
+        (t(f"探索 2019–2023（{n[0]:,} 個）", f"Exploration 2019–23 (n={n[0]:,})"), ACCENT),
+        (t(f"確認 2016–2018（{n[1]:,} 個）", f"Confirmation 2016–18 (n={n[1]:,})"), ACCENT),
+        (t(f"開發期 2016–2023（{n[2]:,} 個）", f"Dev. 2016–23 (n={n[2]:,})"), ACCENT),
+        (t("同上，扣掉大盤（加權／櫃買指數）", "Same, market-adjusted (TAIEX/TPEX)"), NAVY),
+        (t("同上，扣掉等權報酬指數（附報）", "Same, adj. by equal-wt return index"), GRAY),
+    ]
+    ys = list(range(len(rows)))[::-1]
+    a2.xaxis.grid(True, color=GRID, lw=1)
+    a2.set_axisbelow(True)
+    a2.spines["left"].set_visible(False)
+    a2.axvline(0, color=INK, lw=1.5, zorder=1)
+    for y, (label, color), d_, lo, hi in zip(ys, rows, v["d_pp"], v["lo_pp"], v["hi_pp"]):
+        ax_dot_h(a2, d_, y, color, lo, hi, size=190)
+        a2.text(d_, y + 0.17, num(d_, 1, sign=True), va="bottom", ha="center", fontsize=16,      # 標在點的上方,不壓到 0 那條線
+                color=INK if color != GRAY else MUTED, fontweight="bold" if color == ACCENT else "normal")
+    a2.set_yticks(ys)
+    a2.set_yticklabels([r[0] for r in rows], fontsize=16, color=INK)
+    a2.set_ylim(-0.6, len(rows) - 0.4)
+    a2.set_xlim(-28, 10)
+    a2.set_xticks([-25, -20, -15, -10, -5, 0, 5])
+    a2.set_xticklabels(["−25", "−20", "−15", "−10", "−5", "0", "+5"], fontsize=15)
+    a2.set_xlabel(t("大盤波動高 − 低：反轉比例差（百分點）", "High − low market volatility: reversal-rate gap (pp)"), fontsize=16)
+    a2.set_title(t("大盤波動高的時候，急漲後比較少反轉", "Fewer reversals when market volatility is high"), loc="left",
+                 color=INK, pad=14, fontsize=19)
+    return fig
+
+
 FIGURES = [
     ("01_event_label", fig_event_label),
     ("02_events_by_year", fig_events_by_year),
@@ -676,6 +737,7 @@ FIGURES = [
     ("09_kr_two_questions", fig_kr_two_questions),
     ("10_kr_chung", fig_kr_chung),
     ("11_risk_deciles", fig_risk_deciles),
+    ("12_market", fig_market),
 ]
 
 

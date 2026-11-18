@@ -9,6 +9,7 @@
 - 主模型用 66 個:技術指標 71 個去掉 15 個高度重複的,剩 56 個,加融資融券 10 個(最終測試凍結的那一組)。
 - 融資融券是唯一三年都有幫助的一組(開發期 +0.011、+0.012、+0.014,三年的區間都不含 0;測試期 +0.009)。
 - 論文的指標 9 個、K 線型態 15 個加進去,開發期都沒有幫助(三年的區間都含 0;K 線型態也跟「多 15 欄亂數」的對照組分不出來)。
+- 外部市場狀態 9 個(`market_features`:VIX、加權指數波動、美股、費半、韓股、黃金、油價、匯率、美債)加進去也沒有幫助(−0.000、−0.017、+0.006);大盤狀態的描述性發現見 [`MARKET_CHECK.md`](MARKET_CHECK.md)。
 - 單一特徵幾乎看不出方向;挑「重要」的特徵也挑不出比較好的組合。
 
 ![各種特徵加進去之後 AUROC 多多少](figures/zh/06_feature_gains.png)
@@ -182,6 +183,18 @@ data = data.merge(paper_features(px), on=["code", "date"], how="left")   # 再�
 | `ema_gap_240` | EMA 乖離 | close / EMA240 − 1 |
 
 論文另外用的 EMA 5、20、60 天,上面已經有同天數的均線乖離(`ma_gap_5/20/60`,簡單平均);其他指標(RSI、CCI、MFI、MACD、ADX、ATR、布林通道、OBV)上面都有。
+
+## 外部市場狀態(另一個函式)
+
+9 個外部特徵放在 `market_features`(同一天每檔股票都一樣),欄位和對齊方式寫在 `src/twrisk/features/market.py` 最上面:
+
+```python
+from twrisk.features import market_features
+
+ext = market_features(px)          # code、date + 9 欄;美國的序列隔一天才能用
+```
+
+跟凍結的 66 個比:`python notebooks/danny/try_features.py twrisk.features:market_features`。開發期沒有幫助,結果和大盤狀態的研究在 [`MARKET_CHECK.md`](MARKET_CHECK.md)。
 
 ## K 線型態(另一個函式)
 

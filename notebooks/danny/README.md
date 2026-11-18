@@ -98,4 +98,5 @@ for name, tr, va in walk_forward(lab):
 - `sota_label_breakdown.py`:SOTA 標籤的三類平均 AUROC 拆成每一類(為什麼比主標籤高)。結果寫在 `docs/FINAL_TEST.md`。
 - `label_sensitivity.py`:標籤敏感度(急漲門檻 10/15/20%、天數 10/20/30、上下線 ±7/10/13%,只用開發期)。結果寫在 `docs/LABEL_SENSITIVITY.md`。
 - `settings_check.py`:報告設定再檢查(只用開發期):巢狀調參 40 組、樣本權重(平均獨特性)、門檻與機率、2019–2020 兩個驗證年、模型分數十等分。結果寫在 `docs/SETTINGS_CHECK.md`;`--quick` 約 1 分鐘只測程式。
+- `market_check.py`:外部資料的研究(只用開發期):大盤波動三等分的反轉比例(2019–2023 探索、2016–2018 確認)、扣掉大盤的標籤看效果還在不在。外部特徵加進模型用 `try_features.py twrisk.features:market_features`。結果寫在 `docs/MARKET_CHECK.md`;`--placebo` 只測程式。
 - `training_years.py`:十年資料包多了 2016–2018 年的訓練資料,開發期、測試期的 AUROC 各變多少(同一批事件,只改訓練從哪一年開始)。結果寫在 `docs/FINAL_TEST.md`「跟第一次跑比」。

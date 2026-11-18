@@ -3,6 +3,8 @@
 老師希望考慮外部資料：大盤、別的市場、恐慌指數、商品、利率。這些都放在台股資料包裡的 `market` 表，
 跟股價用同一個指紋，三個人拿到的一定是同一份。程式在 `src/twdata/market.py`。
 
+**研究結果**（加進模型有沒有用、大盤波動跟反轉的關係、扣掉大盤之後還在不在）在 [`MARKET_CHECK.md`](MARKET_CHECK.md)；9 個外部特徵的共用函式是 `twrisk.features.market_features`（已經用 `usable_from` 對齊好）。
+
 ## 怎麼用
 
 ```python

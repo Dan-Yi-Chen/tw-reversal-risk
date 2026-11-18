@@ -13,11 +13,12 @@
 | 標籤 | 已完成 | 主標籤 `MAIN`（±10%、20 天）定案 | [`LABELS.md`](LABELS.md) |
 | 特徵 | 已完成 | 技術指標 56 個 + 融資融券 10 個（主力模型用的那一組）；論文指標 9 個、K 線型態 15 個也試過，開發期都沒有幫助 | [`FEATURES.md`](FEATURES.md) |
 | 模型 | 大部分完成 | 邏輯迴歸、LightGBM、隨機森林、XGBoost、CatBoost 同一套流程，四種樹模型差不到可以分辨、邏輯迴歸略差；LSTM 還沒接進來 | [`MODEL_COMPARISON.md`](MODEL_COMPARISON.md) |
+| 外部資料 | 已完成（11-18） | 9 個外部特徵加進模型沒有幫助；大盤波動高時急漲後比較少反轉，約一半來自之後的大盤反彈（描述性） | [`MARKET_CHECK.md`](MARKET_CHECK.md) |
 | 調參、門檻校準 | 已完成（11-18） | 巢狀調參 40 組、樣本權重都沒有比較好，主模型不改；分類指標改看 MCC、平衡正確率；模型分數十等分的實際意義 | [`SETTINGS_CHECK.md`](SETTINGS_CHECK.md) |
 | 最終測試 | 已完成 | 台股 2024–2026，AUROC 0.564（11-17 換十年資料包重跑；第一次 0.562） | [`FINAL_TEST.md`](FINAL_TEST.md) |
 | 跟 SOTA 比 | 已完成 | 韓股 Kang (2025)、Chung & Kim (2026) 兩篇的任務設定都跑過 | [`KR_SOTA_COMPARISON.md`](KR_SOTA_COMPARISON.md)、[`KR_CHUNG_COMPARISON.md`](KR_CHUNG_COMPARISON.md) |
 | 可解釋性（SHAP） | 資料已完成，圖要重畫 | 資料：`notebooks/danny/shap_frozen.py`；圖：Linda 的分支 `feat/linda-shap-analysis`（還沒合併，是舊資料包畫的，要用新資料包重跑再畫） | [`notebooks/danny/README.md`](../notebooks/danny/README.md) |
-| 報告用的圖 | 已完成 | 11 張，中英文各一份，`docs/figures/`；重畫用 `notebooks/danny/make_report_figures.py` | [`REPORT_KIT.md`](REPORT_KIT.md) |
+| 報告用的圖 | 已完成 | 12 張，中英文各一份，`docs/figures/`；重畫用 `notebooks/danny/make_report_figures.py` | [`REPORT_KIT.md`](REPORT_KIT.md) |
 
 ## 每個人的下一步
 
@@ -40,7 +41,7 @@
    （LightGBM，技術指標 56 + 融資融券 10）。前 15 名、各組合計、三年穩定度、相依圖要的資料都在 `data/shap_frozen/`。
    SHAP 只拿來解釋，不要因為它回頭改模型或挑特徵。
    - 錯誤分析也用同一個檔：`shap_dev.parquet` 有開發期分數、標籤和分組欄位（年份、能不能融資、急漲幅度、大盤前 20 天漲跌）。
-2. **EDA 與報告的圖**：已經有 11 張（[`REPORT_KIT.md`](REPORT_KIT.md)「圖表清單」）。要改圖就改 `notebooks/danny/make_report_figures.py` 再跑一次；數字一律從各份文件抄，不要自己另外算一份。
+2. **EDA 與報告的圖**：已經有 12 張（[`REPORT_KIT.md`](REPORT_KIT.md)「圖表清單」）。要改圖就改 `notebooks/danny/make_report_figures.py` 再跑一次；數字一律從各份文件抄，不要自己另外算一份。
 3. **報告、簡報主筆**。
 
 ### Danny（評估、整合）
