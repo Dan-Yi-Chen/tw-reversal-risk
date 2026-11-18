@@ -7,6 +7,7 @@
 輸出：docs/figures/zh/、docs/figures/en/（檔名一樣）、docs/figures/overview.png（全部中文圖的縮圖）。
 
 - 圖上只放數字和圖，說明寫在 docs/REPORT_KIT.md。
+- 分組的比例、AUROC 這類數字，圖上要寫每一組的事件數(用 n_row)，看的人才知道哪一組的樣本少。
 - 數字全部在下面的 NUMBERS，每一組都註明出處：哪份文件，或哪支程式的輸出。
   tests/test_report_figures.py 會檢查每個數字都出現在 docs/REPORT_KIT.md；註明了文件的，也要出現在那份文件裡。
 - 資料包換了、文件的數字更新了：改 NUMBERS，重跑這支，再更新 REPORT_KIT。
@@ -133,6 +134,8 @@ NUMBERS = {
         "rose_pct": [53.4, 45.4, 41.5, 39.8, 36.2, 36.9, 34.4, 33.2, 27.2, 25.5],    # 先漲 10%
         "hold_pct": [4.8, 2.6, 0.7, -0.5, 0.3, 0.2, 0.8, -0.3, -2.2, -2.7],         # t+2 開盤買、抱 20 天平均(未扣成本)
         "all_pct": [38.9, 38.2, 0.5],                                                # 全部事件:先跌、先漲、抱 20 天
+        "n": [695, 979, 1152, 1315, 1166, 1072, 937, 883, 613, 432],                 # 各組事件數(切點用過去的分數,所以不一樣多)
+        "all_n": [9244],
     },
 }
 
@@ -214,6 +217,21 @@ def dot(ax, x, y, color, lo=None, hi=None, size=170, zorder=3):
 
 def new_fig(**kw):
     return plt.subplots(figsize=FIGSIZE, layout="constrained", **kw)
+
+
+def n_row(ax, xs, ns, caption, x0):
+    """每一組的樣本數:灰色小字排在圖框下緣,說明放在左邊上一行(y 用圖框的比例,不受刻度影響)。"""
+    tr = ax.get_xaxis_transform()
+    for x, k in zip(xs, ns):
+        ax.text(x, 0.03, f"{k:,}", transform=tr, ha="center", va="bottom", fontsize=14, color=MUTED)
+    ax.text(x0, 0.095, caption, transform=tr, ha="left", va="bottom", fontsize=14, color=MUTED)
+
+
+def events_in(*years):
+    """NUMBERS 裡每一年的事件數(依預測日 t+1 的年份);給好幾年就加起來。"""
+    d = NUMBERS["events_by_year"]
+    by = dict(zip(d["years"], d["n"]))
+    return sum(by[y] for y in years)
 
 
 # ============================================================================ 圖
@@ -324,7 +342,9 @@ def fig_auroc_by_year(t):
     ax.set_xticks(xs)
     ax.set_xticklabels(labels, fontsize=18)
     ax.set_xlim(-0.6, 7.4)
-    ax.set_ylim(0.44, 0.665)
+    ax.set_ylim(0.425, 0.665)
+    n_row(ax, xs, [events_in(y) for y in (2021, 2022, 2023, 2024, 2025, 2026)] + [events_in(2024, 2025, 2026)],
+          t("事件數", "Events"), -0.55)
     ax.set_yticks([0.45, 0.50, 0.55, 0.60, 0.65])
     ax.set_yticklabels(["0.45", "0.50", "0.55", "0.60", "0.65"])
     ax.set_ylabel("AUROC")
@@ -354,6 +374,8 @@ def fig_top20(t):
     ax.set_xticklabels(labels)
     ax.set_xlim(-0.5, 3.8)
     ax.set_ylim(46, 68)
+    n_row(ax, xs, [events_in(2024), events_in(2025), events_in(2026), events_in(2024, 2025, 2026)],
+          t("事件數（前 20% 約是其中五分之一）", "Events (the top 20% is about one fifth)"), -0.45)
     ax.set_yticks([50, 55, 60, 65])
     ax.set_yticklabels(["50%", "55%", "60%", "65%"])
     ax.set_ylabel(t("實際反轉比例", "Actual reversal rate"))
@@ -604,6 +626,9 @@ def fig_risk_deciles(t):
         ax.set_xlim(0.4, 10.6)
     a1.set_xlabel(t("模型分數十等分（切點只用前兩年的分數）", "Model-score decile (cut points from the previous two years)"),
                   fontsize=17)
+    # 兩邊是同樣的十組,事件數只寫在左圖(右圖比較窄,寫兩次會擠在一起)
+    n_row(a1, xs, d["n"], t(f"各組事件數（共 {d['all_n'][0]:,} 個；右圖同一組）",
+                             f"Events per group (total {d['all_n'][0]:,}; same groups on the right)"), 0.45)
     fell, rose = d["fell_pct"], d["rose_pct"]
     for v, other, color, name in ((fell, rose, DOWN, t("先跌 10%", "Fell 10% first")),
                                   (rose, fell, UP, t("先漲 10%", "Rose 10% first"))):
