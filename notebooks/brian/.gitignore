@@ -4,6 +4,7 @@
 !/.gitattributes
 !/README.md
 !/feature32/
+!/sota_review/
 !/team/
 
 # Override repo-wide data/ exclusion for the small frozen evidence tables.

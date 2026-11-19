@@ -1,10 +1,12 @@
 # 台股急漲後反轉風險：特徵研究結論
 
-更新日期：2026/11/02。
+更新日期：2026/11/16。
 
-**目前實測表現最佳的特徵組合為開發期精選32欄。** 在完成相同固定模型驗證的三組方案中，其2024–2026三時段等權平均AUROC為**0.569303**，高於嚴格分期20的0.562905及技術融資基準66的0.560613；平均AP與前20%反轉率亦最高。2026為部分年度。
+**目前採用 XGBoost＋34欄。** 34欄由原32欄加上個股與大盤60期相關、大盤距60期高點。2019–2023訓練、2024–2026固定比較的平均AUROC為0.5876，原32欄為0.5724。2026為部分年度。
 
-## 使用這32欄特徵
+專題二元標籤與Kang逐日三類標籤均有同樣本實測。詳見[本輪特徵與SOTA結果](sota_review/results.md)及[34欄取用方式](sota_review/README.md)。以下圖表保留為先前研究歷程。
+
+## 原32欄套件
 
 組員使用入口：[feature32/README.md](feature32/README.md)。包含獨立特徵產生程式、固定32欄名單、中文公式及依賴版本；可從tidy資料重建，或從已算好的特徵表選取固定32欄。程式不依賴本機封存研究與Danny目錄。
 
@@ -13,7 +15,7 @@ python -m pip install -r notebooks/brian/feature32/requirements.txt
 python notebooks/brian/feature32/build.py --data-dir "D:\path\to\tidy" --end 2026-09-22
 ```
 
-指令從repo根目錄執行，輸出資料預設在`feature32/outputs/`並被Git忽略。推送內容限本README、Git忽略／換行設定、`feature32/`程式／定義及`team/`研究圖表／證據；原始資料、模型權重、Notebook及完整歷次研究留在本機。
+從 repo 根目錄執行。原32欄套件將結果寫至忽略目錄 feature32/outputs/。最新34欄的使用、資料與實驗檔案見 [sota_review](sota_review/README.md)。
 
 ## 主要結論
 
@@ -59,7 +61,7 @@ python notebooks/brian/feature32/build.py --data-dir "D:\path\to\tidy" --end 202
 
 完整公式及各組差異：[特徵清單與定義](team/04_feature_catalog.md)、[90欄CSV字典](team/data/feature_catalog.csv)。
 
-## 2019–2023訓練、2024–2026固定模型驗證
+## 先前 LightGBM 特徵比較
 
 最終訓練採14,801筆2024前已成熟事件，排除239筆跨2024標籤。各方案使用相同訓練母體與LightGBM參數，三種子平均機率；驗證期不重訓、不調整特徵。
 

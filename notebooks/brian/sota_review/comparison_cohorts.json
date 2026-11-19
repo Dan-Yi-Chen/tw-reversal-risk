@@ -1,0 +1,695 @@
+{
+  "source_commit": "3c187fd",
+  "danny_source_sha256": "68295831236f637e5f0b18464db5812be3865489fec5ab0390f01f2112f0f55e",
+  "danny_reused": [
+    "sample",
+    "metrics"
+  ],
+  "label_source_sha256": "9e02ce80b1398a69678d44ba61396b1ad5fc7e5a0f505ddc8f24bafc2e4ecf8c",
+  "market": "Taiwan",
+  "daily_sampling_seed": 161126,
+  "daily_cap_per_calendar_month": 1400,
+  "window": 100,
+  "warmup": "Full 100 valid daily OHLCV quotes, including prediction day.",
+  "label_maturity": "MAIN and Kang training require label_end before 2024-01-01.",
+  "main_full_mature_train": 14801,
+  "main_full_mature_later": 11796,
+  "main_common_train": 13810,
+  "main_common_later": 11556,
+  "full_daily_with_mature_kang_labels_and_warmup_before_ohlcv_filter": 3065484,
+  "daily_sample_months": [
+    {
+      "month": "2024-01",
+      "train": false,
+      "eligible": 38952,
+      "sampled": 1400
+    },
+    {
+      "month": "2024-02",
+      "train": false,
+      "eligible": 23128,
+      "sampled": 1400
+    },
+    {
+      "month": "2024-03",
+      "train": false,
+      "eligible": 37408,
+      "sampled": 1400
+    },
+    {
+      "month": "2024-04",
+      "train": false,
+      "eligible": 35708,
+      "sampled": 1400
+    },
+    {
+      "month": "2024-05",
+      "train": false,
+      "eligible": 39473,
+      "sampled": 1400
+    },
+    {
+      "month": "2024-06",
+      "train": false,
+      "eligible": 34163,
+      "sampled": 1400
+    },
+    {
+      "month": "2024-07",
+      "train": false,
+      "eligible": 37848,
+      "sampled": 1400
+    },
+    {
+      "month": "2024-08",
+      "train": false,
+      "eligible": 39701,
+      "sampled": 1400
+    },
+    {
+      "month": "2024-09",
+      "train": false,
+      "eligible": 36069,
+      "sampled": 1400
+    },
+    {
+      "month": "2024-10",
+      "train": false,
+      "eligible": 34355,
+      "sampled": 1400
+    },
+    {
+      "month": "2024-11",
+      "train": false,
+      "eligible": 38116,
+      "sampled": 1400
+    },
+    {
+      "month": "2024-12",
+      "train": false,
+      "eligible": 39945,
+      "sampled": 1400
+    },
+    {
+      "month": "2025-01",
+      "train": false,
+      "eligible": 27297,
+      "sampled": 1400
+    },
+    {
+      "month": "2025-02",
+      "train": false,
+      "eligible": 34691,
+      "sampled": 1400
+    },
+    {
+      "month": "2025-03",
+      "train": false,
+      "eligible": 38498,
+      "sampled": 1400
+    },
+    {
+      "month": "2025-04",
+      "train": false,
+      "eligible": 36719,
+      "sampled": 1400
+    },
+    {
+      "month": "2025-05",
+      "train": false,
+      "eligible": 36793,
+      "sampled": 1400
+    },
+    {
+      "month": "2025-06",
+      "train": false,
+      "eligible": 38682,
+      "sampled": 1400
+    },
+    {
+      "month": "2025-07",
+      "train": false,
+      "eligible": 42329,
+      "sampled": 1400
+    },
+    {
+      "month": "2025-08",
+      "train": false,
+      "eligible": 39083,
+      "sampled": 1400
+    },
+    {
+      "month": "2025-09",
+      "train": false,
+      "eligible": 39064,
+      "sampled": 1400
+    },
+    {
+      "month": "2025-10",
+      "train": false,
+      "eligible": 37300,
+      "sampled": 1400
+    },
+    {
+      "month": "2025-11",
+      "train": false,
+      "eligible": 37270,
+      "sampled": 1400
+    },
+    {
+      "month": "2025-12",
+      "train": false,
+      "eligible": 41045,
+      "sampled": 1400
+    },
+    {
+      "month": "2026-01",
+      "train": false,
+      "eligible": 39543,
+      "sampled": 1400
+    },
+    {
+      "month": "2026-02",
+      "train": false,
+      "eligible": 22623,
+      "sampled": 1400
+    },
+    {
+      "month": "2026-03",
+      "train": false,
+      "eligible": 41562,
+      "sampled": 1400
+    },
+    {
+      "month": "2026-04",
+      "train": false,
+      "eligible": 37942,
+      "sampled": 1400
+    },
+    {
+      "month": "2026-05",
+      "train": false,
+      "eligible": 38180,
+      "sampled": 1400
+    },
+    {
+      "month": "2026-06",
+      "train": false,
+      "eligible": 40239,
+      "sampled": 1400
+    },
+    {
+      "month": "2026-07",
+      "train": false,
+      "eligible": 42054,
+      "sampled": 1400
+    },
+    {
+      "month": "2026-08",
+      "train": false,
+      "eligible": 14731,
+      "sampled": 1400
+    },
+    {
+      "month": "2019-06",
+      "train": true,
+      "eligible": 24823,
+      "sampled": 1400
+    },
+    {
+      "month": "2019-07",
+      "train": true,
+      "eligible": 37558,
+      "sampled": 1400
+    },
+    {
+      "month": "2019-08",
+      "train": true,
+      "eligible": 34579,
+      "sampled": 1400
+    },
+    {
+      "month": "2019-09",
+      "train": true,
+      "eligible": 31411,
+      "sampled": 1400
+    },
+    {
+      "month": "2019-10",
+      "train": true,
+      "eligible": 34801,
+      "sampled": 1400
+    },
+    {
+      "month": "2019-11",
+      "train": true,
+      "eligible": 35008,
+      "sampled": 1400
+    },
+    {
+      "month": "2019-12",
+      "train": true,
+      "eligible": 36758,
+      "sampled": 1400
+    },
+    {
+      "month": "2020-01",
+      "train": true,
+      "eligible": 25063,
+      "sampled": 1400
+    },
+    {
+      "month": "2020-02",
+      "train": true,
+      "eligible": 31694,
+      "sampled": 1400
+    },
+    {
+      "month": "2020-03",
+      "train": true,
+      "eligible": 36896,
+      "sampled": 1400
+    },
+    {
+      "month": "2020-04",
+      "train": true,
+      "eligible": 33461,
+      "sampled": 1400
+    },
+    {
+      "month": "2020-05",
+      "train": true,
+      "eligible": 33483,
+      "sampled": 1400
+    },
+    {
+      "month": "2020-06",
+      "train": true,
+      "eligible": 33727,
+      "sampled": 1400
+    },
+    {
+      "month": "2020-07",
+      "train": true,
+      "eligible": 38882,
+      "sampled": 1400
+    },
+    {
+      "month": "2020-08",
+      "train": true,
+      "eligible": 35459,
+      "sampled": 1400
+    },
+    {
+      "month": "2020-09",
+      "train": true,
+      "eligible": 37056,
+      "sampled": 1400
+    },
+    {
+      "month": "2020-10",
+      "train": true,
+      "eligible": 31921,
+      "sampled": 1400
+    },
+    {
+      "month": "2020-11",
+      "train": true,
+      "eligible": 35419,
+      "sampled": 1400
+    },
+    {
+      "month": "2020-12",
+      "train": true,
+      "eligible": 38810,
+      "sampled": 1400
+    },
+    {
+      "month": "2021-01",
+      "train": true,
+      "eligible": 33781,
+      "sampled": 1400
+    },
+    {
+      "month": "2021-02",
+      "train": true,
+      "eligible": 22006,
+      "sampled": 1400
+    },
+    {
+      "month": "2021-03",
+      "train": true,
+      "eligible": 37430,
+      "sampled": 1400
+    },
+    {
+      "month": "2021-04",
+      "train": true,
+      "eligible": 32406,
+      "sampled": 1400
+    },
+    {
+      "month": "2021-05",
+      "train": true,
+      "eligible": 35804,
+      "sampled": 1400
+    },
+    {
+      "month": "2021-06",
+      "train": true,
+      "eligible": 35841,
+      "sampled": 1400
+    },
+    {
+      "month": "2021-07",
+      "train": true,
+      "eligible": 37734,
+      "sampled": 1400
+    },
+    {
+      "month": "2021-08",
+      "train": true,
+      "eligible": 37611,
+      "sampled": 1400
+    },
+    {
+      "month": "2021-09",
+      "train": true,
+      "eligible": 34161,
+      "sampled": 1400
+    },
+    {
+      "month": "2021-10",
+      "train": true,
+      "eligible": 34170,
+      "sampled": 1400
+    },
+    {
+      "month": "2021-11",
+      "train": true,
+      "eligible": 37620,
+      "sampled": 1400
+    },
+    {
+      "month": "2021-12",
+      "train": true,
+      "eligible": 37602,
+      "sampled": 1400
+    },
+    {
+      "month": "2022-01",
+      "train": true,
+      "eligible": 30799,
+      "sampled": 1400
+    },
+    {
+      "month": "2022-02",
+      "train": true,
+      "eligible": 25698,
+      "sampled": 1400
+    },
+    {
+      "month": "2022-03",
+      "train": true,
+      "eligible": 39379,
+      "sampled": 1400
+    },
+    {
+      "month": "2022-04",
+      "train": true,
+      "eligible": 32530,
+      "sampled": 1400
+    },
+    {
+      "month": "2022-05",
+      "train": true,
+      "eligible": 35910,
+      "sampled": 1400
+    },
+    {
+      "month": "2022-06",
+      "train": true,
+      "eligible": 36069,
+      "sampled": 1400
+    },
+    {
+      "month": "2022-07",
+      "train": true,
+      "eligible": 36058,
+      "sampled": 1400
+    },
+    {
+      "month": "2022-08",
+      "train": true,
+      "eligible": 39535,
+      "sampled": 1400
+    },
+    {
+      "month": "2022-09",
+      "train": true,
+      "eligible": 36127,
+      "sampled": 1400
+    },
+    {
+      "month": "2022-10",
+      "train": true,
+      "eligible": 34291,
+      "sampled": 1400
+    },
+    {
+      "month": "2022-11",
+      "train": true,
+      "eligible": 37953,
+      "sampled": 1400
+    },
+    {
+      "month": "2022-12",
+      "train": true,
+      "eligible": 37955,
+      "sampled": 1400
+    },
+    {
+      "month": "2023-01",
+      "train": true,
+      "eligible": 22487,
+      "sampled": 1400
+    },
+    {
+      "month": "2023-02",
+      "train": true,
+      "eligible": 31297,
+      "sampled": 1400
+    },
+    {
+      "month": "2023-03",
+      "train": true,
+      "eligible": 40144,
+      "sampled": 1400
+    },
+    {
+      "month": "2023-04",
+      "train": true,
+      "eligible": 29672,
+      "sampled": 1400
+    },
+    {
+      "month": "2023-05",
+      "train": true,
+      "eligible": 38509,
+      "sampled": 1400
+    },
+    {
+      "month": "2023-06",
+      "train": true,
+      "eligible": 35134,
+      "sampled": 1400
+    },
+    {
+      "month": "2023-07",
+      "train": true,
+      "eligible": 36953,
+      "sampled": 1400
+    },
+    {
+      "month": "2023-08",
+      "train": true,
+      "eligible": 38695,
+      "sampled": 1400
+    },
+    {
+      "month": "2023-09",
+      "train": true,
+      "eligible": 35148,
+      "sampled": 1400
+    },
+    {
+      "month": "2023-10",
+      "train": true,
+      "eligible": 35139,
+      "sampled": 1400
+    },
+    {
+      "month": "2023-11",
+      "train": true,
+      "eligible": 24418,
+      "sampled": 1400
+    }
+  ],
+  "daily_sample_rows": 120400,
+  "acute_diag_rows": 11381,
+  "main_rebuilt32_diagnostics": {
+    "ret_1": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "ret_20": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "kd_d": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "bb_pct_b": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "psy_12": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "flow_ratio_20": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "div_rsi_20": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "div_macd_20": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "w_ret_1": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "w_macd_hist": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "w_bb_pct_b": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "w_high_gap_52": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "w_atr_14": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "w_bb_width": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "w_volatility_20": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "w_di_plus_14": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "w_di_minus_14": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "w_mfi_14": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "w_br_26": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "w_k_body": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "w_k_upper": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "m_util": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "m_util_chg_5": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "m_util_chg_20": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "m_buy_ratio": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "s_ratio": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "rally_acceleration_2v3": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "rally_efficiency_5": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "amount_concentration5": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "market_median_ret5": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "market_return_iqr1": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    },
+    "market_surge_share5": {
+      "max_abs_error": 0.0,
+      "nan_mask_differences": 0
+    }
+  },
+  "paper_feature_columns": [
+    "rsi_14",
+    "cci_20",
+    "mfi_14",
+    "macd",
+    "macd_signal",
+    "macd_hist",
+    "adx_14",
+    "atr_14",
+    "bb_pct_b",
+    "bb_width",
+    "flow_ratio_20",
+    "ichi_conv_gap",
+    "ichi_base_gap",
+    "ichi_span_a_gap",
+    "ichi_span_b_gap",
+    "stoch_rsi_k",
+    "stoch_rsi_d",
+    "cmf_20",
+    "ema_gap_120",
+    "ema_gap_240",
+    "kang_ema_gap5",
+    "kang_ema_gap20",
+    "kang_ema_gap60"
+  ]
+}

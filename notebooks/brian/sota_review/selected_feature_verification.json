@@ -1,0 +1,7 @@
+{
+  "event_rows_exact_match": 26955,
+  "prefix_rows_exact_match": 15,
+  "taiex_source_sha256": "05dc6d851d959998440c8ecdeea9b4691277c88b1bee026ec4125a65e93ec18f",
+  "stock_quotes_sha256": "a113ede90cff0036e3b06c7df9062e4dbb23433aba2277fcfece566bdcc40b5d",
+  "calculated_stock_days": 146370
+}
