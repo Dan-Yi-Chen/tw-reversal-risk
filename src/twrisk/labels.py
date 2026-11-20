@@ -58,6 +58,10 @@ import pandas as pd
 HOLDOUT_START = pd.Timestamp("2024-01-01")
 EVENT_WINDOW = 5          # 幾個交易日內
 EVENT_RISE = 0.15         # 漲了至少多少
+# 「漲 ≥ 15%」「碰到 ±10%」都包含剛好等於。台股漲跌停常常剛好 ±10.000%(620 → 558),
+# 用還原價相除會有浮點誤差,同一個剛好 −10% 有時算碰到、有時不算,而且只要多一筆除息(還原因子變了)
+# 就可能翻(2026-11-17 換十年資料包時 3563 2026-03-06 的標籤就這樣翻了)。比較時放 1e-9 的容許誤差。
+TIE_TOL = 1e-9
 
 
 @dataclass(frozen=True)
@@ -91,13 +95,17 @@ def _prepare(px: pd.DataFrame, need_high_low: bool = False) -> pd.DataFrame:
     return d
 
 
-def find_events(px: pd.DataFrame) -> pd.DataFrame:
-    """急漲後第一根下跌的事件。每列一個事件,`date` 是做預測的那一天(t+1)。"""
+def find_events(px: pd.DataFrame, rise: float = EVENT_RISE) -> pd.DataFrame:
+    """急漲後第一根下跌的事件。每列一個事件,`date` 是做預測的那一天(t+1)。
+
+    rise = 5 天內至少漲多少,預設 15%(主標籤)。改它只是做敏感度分析(docs/LABEL_SENSITIVITY.md),主標籤不改。
+    """
     d = _prepare(px)
     c = d["adj_close"].to_numpy(float)
     pos, left = d["_pos"].to_numpy(), d["_left"].to_numpy()
     n = EVENT_WINDOW
-    rmax = pd.Series(c).rolling(n + 1, min_periods=n + 1).max().to_numpy()
+    # copy=True:pandas 3 的 to_numpy() 拿到的是唯讀陣列,下一行要改它
+    rmax = pd.Series(c).rolling(n + 1, min_periods=n + 1).max().to_numpy(copy=True)
     rmax[pos < n] = np.nan                       # 視窗不能跨到上一檔股票
     lag = np.full_like(c, np.nan)
     lag[n:] = c[:-n]
@@ -106,7 +114,7 @@ def find_events(px: pd.DataFrame) -> pd.DataFrame:
     nxt[:-1] = c[1:]
     nxt[left < 1] = np.nan
     with np.errstate(invalid="ignore", divide="ignore"):
-        t = np.flatnonzero(np.isclose(c, rmax) & (c / lag - 1 >= EVENT_RISE) & (nxt < c))
+        t = np.flatnonzero(np.isclose(c, rmax) & (c / lag - 1 >= rise - TIE_TOL) & (nxt < c))
     return pd.DataFrame({
         "code": d["code"].to_numpy()[t + 1],
         "date": d["date"].to_numpy()[t + 1],          # 預測日 t+1
@@ -154,8 +162,8 @@ def make_labels(px: pd.DataFrame, rule: LabelRule = MAIN, *, at: pd.DataFrame | 
     for k in range(1, H + 1):
         j = np.minimum(idx + k, len(c) - 1)      # 湊不滿的樣本最後會被 ok 遮掉
         with np.errstate(invalid="ignore"):
-            hit_up = up_px[j] / base >= 1 + rule.up       # 用比值比較,和 EDA 的算法逐位一致
-            hit_dn = dn_px[j] / base <= 1 - rule.down
+            hit_up = up_px[j] / base >= 1 + rule.up - TIE_TOL     # 剛好 +10% 算碰到(見 TIE_TOL)
+            hit_dn = dn_px[j] / base <= 1 - rule.down + TIE_TOL   # 剛好 −10% 算碰到
         first_up[(first_up == 0) & hit_up] = k
         first_dn[(first_dn == 0) & hit_dn] = k
     up_first = (first_up > 0) & ((first_dn == 0) | (first_up < first_dn))

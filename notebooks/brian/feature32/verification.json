@@ -1,0 +1,52 @@
+{
+  "checked_date": "2026-11-02",
+  "status": "passed",
+  "config": "faa47d6003b90ba",
+  "feature_count": 32,
+  "environment": {
+    "python": "3.12.14",
+    "pandas": "3.0.1",
+    "numpy": "2.3.5",
+    "pyarrow": "26.0.0"
+  },
+  "loader": {
+    "quote_rows": 3345260,
+    "stocks": 2070,
+    "range": [
+      "2019-01-02 00:00:00",
+      "2026-09-22 00:00:00"
+    ],
+    "all_columns_exactly_equal_to_frozen_cache": true,
+    "frozen_reference_sha256": "a113ede90cff0036e3b06c7df9062e4dbb23433aba2277fcfece566bdcc40b5d"
+  },
+  "feature_values": {
+    "events": 12154,
+    "counts_by_year": {
+      "2024": 3567,
+      "2025": 3478,
+      "2026": 5109
+    },
+    "feature_cells": 388928,
+    "exact_equality_no_tolerance": true,
+    "nan_masks_identical": true,
+    "frozen_reference_sha256": "aa0e0e504ef3df6f778967ab98f8dcb5c700488f71cb2112c244e2bea852a80b"
+  },
+  "checks": {
+    "schema_fixed32_and_order": true,
+    "NaN_preserved": true,
+    "missing_column_and_infinity_rejected": true,
+    "causal_daily_weekly_margin_path_amount_prefix_3stocks": true,
+    "same_date_market_reduction_order_and_minimum30": true,
+    "cli_end_to_end_parquet_and_metadata": true
+  },
+  "new_research_or_retraining": false,
+  "frozen_w_mfi_numerical_limitation_preserved": true,
+  "duration_seconds": 62.0,
+  "cli_smoke": {
+    "quote_end": "2019-02-28",
+    "event_start": "2019-02-01",
+    "events": 148,
+    "output_keys_and_fixed32": true,
+    "output_is_git_ignored": true
+  }
+}

@@ -1,11 +1,11 @@
-"""最終測試 2024–2026:重現 docs/FINAL_TEST.md 的數字(2026-10-27 已經跑過一次,測試期已經看過)。
+"""最終測試 2024–2026:重現 docs/FINAL_TEST.md 的數字(2026-10-27 寫好凍結規格才跑;測試期只拿來評估)。
 
     pip install -e ".[models]"
     python notebooks/danny/final_test.py
 
 模型、特徵、切法都照凍結規格(見 docs/FINAL_TEST.md),不調參:
 twrisk.splits.final_split,2024 年以前訓練一次、2024 年以後測試。
-🔴 這支只是重現已經公布的結果。改了特徵或模型再跑,數字要註明「測試期已經看過」,不能當成沒看過的成績。
+🔴 這支只是重現已經公布的結果。不要拿測試期的結果回頭改特徵或模型(要改只能用開發期)。
 """
 from __future__ import annotations
 

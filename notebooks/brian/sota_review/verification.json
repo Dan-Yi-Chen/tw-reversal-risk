@@ -1,0 +1,9 @@
+{
+  "independent_label_paths_recomputed": 400,
+  "matched_LSTM_and_tabular_sample_keys": true,
+  "train_labels_mature_before_cutoff": true,
+  "selected34_order_verified": true,
+  "candidate_AUROC_and_AP_recomputed": 24,
+  "protected_sources_byte_exact": 14,
+  "same_event_added_features_exact": 26955
+}

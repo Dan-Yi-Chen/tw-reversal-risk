@@ -22,16 +22,29 @@
   上櫃  https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date=YYYY/MM/DD&type=EW&response=json
 
 ⚠️ 非交易日會回 `stat != OK` 或空表 —— 那不是錯誤,是「這天沒開市」,要當正常情況處理。
+🔴 但**被暫時擋掉時也會回空表**(2026-11-17 抓 2016 起的資料:證交所 2017-12-28 ~ 2018-06-01 連續 100 個交易日
+   都回空,被當成休市,而且「失敗 0」)。所以只要手上有加權指數的交易日曆(`twdata market` 抓過),
+   日曆上有收盤的日子回空表就算**失敗**,等一下再試;沒有日曆時照舊當休市,`twdata doctor` 的
+   「上市櫃狀態」會列出缺快照的日子。
+🔴 週六也可能開市:補行交易日(`SATURDAY_SESSIONS`)。舊版一律跳過週末,8 天的快照從來沒抓過。
 """
 from __future__ import annotations
 
 import datetime as dt
 import re
+import time
 from pathlib import Path
 
 from . import config as C
 from .net import FetchError, get_json, load_gz_json, polite_sleep, save_gz_json
 from .parse import clean_field_name, rows_to_records
+
+# 週六補行交易日。來源:加權指數歷史(證交所 MI_5MINS_HIST 與 FinMind TAIEX 兩邊一致,2026-11-17 查)。
+# 只列 2016 以後;2019 起沒有週六開市。要抓 2016 以前的資料,先把那幾年的補行交易日加進來。
+SATURDAY_SESSIONS = frozenset(dt.date.fromisoformat(d) for d in (
+    "2016-01-30", "2016-06-04", "2016-09-10", "2017-02-18", "2017-06-03", "2017-09-30",
+    "2018-03-31", "2018-12-22"))
+BLOCKED_WAIT = 60        # 交易日卻回空表(多半是被擋):等幾秒再繼續
 
 TWSE_URL = "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={d}&type=ALL&response=json"
 TPEX_URL = "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={d}&type=EW&response=json"
@@ -99,14 +112,26 @@ def fetch_day(market: str, day: dt.date, *, keep_all: bool = False, force: bool 
     return len(recs)
 
 
+def known_trading_days() -> set[dt.date]:
+    """加權指數有收盤的日子(`twdata market` 抓過才有,沒有就回空集合)。只用來判斷「回空表是不是被擋」。"""
+    try:
+        from .market import _parse, _raw_path
+        p = _raw_path("TAIEX")
+        return set(_parse(load_gz_json(p))["date"].dt.date) if p.exists() else set()
+    except Exception:                                    # 外部資料壞了不擋抓價格,只是少一道檢查
+        return set()
+
+
 def fetch_range(start: dt.date, end: dt.date, markets=("TWSE", "TPEX"),
                 *, keep_all: bool = False, force: bool = False, log=print) -> dict:
-    """抓一段日期。週末直接跳過(省請求),國定假日靠端點回空表判斷。"""
+    """抓一段日期。週末跳過(補行交易日除外),國定假日靠端點回空表判斷 ——
+    但加權指數那天有收盤的話,回空表算失敗(被擋),不算休市。"""
     C.ensure_dirs()
     stats = {"fetched": 0, "skipped": 0, "holiday": 0, "rows": 0, "failed": []}
+    cal = known_trading_days()
     day = start
     while day <= end:
-        if day.weekday() >= 5:                            # 週六日不開市
+        if day.weekday() >= 5 and day not in SATURDAY_SESSIONS and day not in cal:
             day += dt.timedelta(days=1)
             continue
         for mkt in markets:
@@ -120,7 +145,12 @@ def fetch_range(start: dt.date, end: dt.date, markets=("TWSE", "TPEX"),
                 stats["skipped"] += 1
                 continue
             polite_sleep()
-            if n == 0:
+            if n == 0 and day in cal:
+                msg = "加權指數那天有收盤,端點卻回空表 —— 多半是被暫時擋掉,晚點重跑同一段(已抓到的會跳過)"
+                stats["failed"].append({"market": mkt, "date": day.isoformat(), "error": msg})
+                log(f"  [{day}] {mkt} 失敗: {msg}")
+                time.sleep(BLOCKED_WAIT)
+            elif n == 0:
                 stats["holiday"] += 1
             else:
                 stats["fetched"] += 1

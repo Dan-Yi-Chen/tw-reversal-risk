@@ -68,7 +68,7 @@
 | `disp_end_is_scheduled`(選填) | bool | — | 結束日是排程值不是實際值 |
 | `reason`(選填) | object | — | 處置條件 |
 
-### `margin` — 融資融券餘額。本專題的核心假說變數:上漲後融資高 → 斷頭賣壓 → 急殺
+### `margin` — 融資融券餘額。候選假說之一(未驗證):上漲後融資高 → 斷頭賣壓 → 急殺
 
 鍵:`code` + `date`
 
@@ -77,10 +77,26 @@
 | `code` | object | — | 證券代號 |
 | `date` | datetime64[ns] | — | 日期。⚠️ 盤後公布 —— 不可用同日融資解釋同日報酬(前視) |
 | `margin_balance` | float64 | 張 | 融資餘額 |
-| `margin_limit`(選填) | float64 | 張 | 融資限額 |
+| `margin_limit`(選填) | float64 | 張 | 融資限額。停止融資(來源註記 O)那天記 0 —— 來源 2017-08-11 以前照樣給限額,整理時統一(見 DATA_HAZARDS 第 14 條) |
 | `margin_buy`(選填) | float64 | 張 | 融資買進 |
 | `margin_sell`(選填) | float64 | 張 | 融資賣出 |
 | `short_balance`(選填) | float64 | 張 | 融券餘額 |
 | `short_buy`(選填) | float64 | 張 | 融券買進 |
 | `short_sell`(選填) | float64 | 張 | 融券賣出 |
 | `margin_util`(選填) | float64 | 比例 | 融資使用率 = 餘額 ÷ 限額。已對股本正規化,比絕對餘額好用 |
+
+### `market` — 外部市場資料(指數、VIX、黃金、油價、匯率、美債殖利率),每個序列每天一列。說明見 market.py
+
+鍵:`series` + `date`
+
+| 欄位 | 型別 | 單位 | 說明 |
+|---|---|---|---|
+| `series` | object | — | 序列代號:TAIEX、TPEX、KOSPI、KOSDAQ、SP500、NASDAQ、SOX、VIX、GOLD、WTI、BRENT、USDTWD、UST10Y |
+| `date` | datetime64[ns] | — | 該市場當地的交易日 |
+| `open`(選填) | float64 | 見 unit | 開盤(只有收盤的序列是空值) |
+| `high`(選填) | float64 | 見 unit | 最高 |
+| `low`(選填) | float64 | 見 unit | 最低 |
+| `close` | float64 | 見 unit | 收盤 / 當天的值。WTI 2020-04-20 是負的,是真的 |
+| `usable_from` | datetime64[ns] | — | 台股哪一天收盤後可以用:台股、韓股 = date;美國收盤的序列 = date + 1 天。**合併一律用這欄**,不要用 date |
+| `unit` | object | — | 單位(長表各序列不同,所以放這裡):點、美元/盎司、美元/桶、新台幣/美元、% |
+| `source` | object | — | 來源:finmind、naver、cboe、fred |

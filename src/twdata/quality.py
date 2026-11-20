@@ -431,6 +431,51 @@ def check_freshness(px: pd.DataFrame, as_of=None) -> dict:
     return _r("新鮮度", OK, msg)
 
 
+def check_market(px: pd.DataFrame, mk: pd.DataFrame | None) -> dict:
+    """外部市場資料(`market.parquet`):鍵不重複、收盤沒有空值或 ≤ 0、`usable_from` 照規則、
+    台股指數的交易日跟價格表**一天不差**、序列的最後一天跟價格資料差不多。
+
+    台股指數跟價格表的交易日對不上,代表兩邊用的是不同的日曆(例如有一邊多了颱風假那天)——
+    接到事件上會整排錯一天,而且不會報錯。
+    """
+    name = "外部市場資料"
+    if mk is None or mk.empty:
+        return _r(name, OK, "這份資料包沒有外部市場資料(舊版資料包)")
+    from .market import BY_NAME, NEGATIVE_OK
+    probs = []
+    dup = int(mk.duplicated(["series", "date"]).sum())
+    if dup:
+        probs.append(f"同一序列同一天 {dup} 筆")
+    if mk["close"].isna().any():
+        probs.append(f"收盤空值 {int(mk['close'].isna().sum())} 筆")
+    nonpos = mk["close"].le(0) & ~mk["series"].isin(NEGATIVE_OK)
+    if nonpos.any():
+        probs.append(f"收盤 ≤ 0 的 {int(nonpos.sum())} 筆")
+    lag = mk["series"].map(lambda s: 0 if BY_NAME[s].session in ("TW", "KR") else 1)
+    wrong = (mk["usable_from"] - mk["date"]).dt.days != lag
+    if wrong.any():
+        probs.append(f"usable_from 不符合規則 {int(wrong.sum())} 筆")
+    tw_days = pd.DatetimeIndex(px["date"].unique())
+    lo, hi = tw_days.min(), tw_days.max()
+    for s in ("TAIEX", "TPEX"):
+        d = pd.DatetimeIndex(mk.loc[mk["series"] == s, "date"])
+        d = d[(d >= lo) & (d <= hi)]
+        extra, miss = d.difference(tw_days), tw_days.difference(d)
+        if len(extra) or len(miss):
+            probs.append(f"{s} 跟價格表的交易日不一樣(多 {len(extra)} 天、少 {len(miss)} 天,"
+                         f"例 {[str(x.date()) for x in list(extra[:2]) + list(miss[:2])]})")
+    g = mk.groupby("series")
+    detail = pd.DataFrame({"第一天": g["date"].min().dt.date, "最後一天": g["date"].max().dt.date,
+                           "天數": g.size(), "單位": g["unit"].first()}).reset_index()
+    late = detail.loc[pd.to_datetime(detail["最後一天"]) < hi - pd.Timedelta(10, unit="D"), "series"].tolist()
+    msg = f"{len(detail)} 個序列 · {len(mk):,} 列"
+    if probs:
+        return _r(name, FAIL, msg + " —— " + ";".join(probs), detail)
+    if late:
+        return _r(name, WARN, msg + f" —— {late} 比價格資料早結束超過 10 天", detail)
+    return _r(name, OK, msg + " · 鍵不重複、收盤都有值、usable_from 照規則、台股指數交易日跟價格表一致")
+
+
 def check_coverage(px: pd.DataFrame, uni: pd.DataFrame) -> dict:
     n_days = px["date"].nunique()
     n_codes = px["code"].nunique()
@@ -508,6 +553,7 @@ def doctor(log=print, as_of=None) -> int:
         check_unexplained_gaps(px_adj, ev),
         check_source_mixing(px),
         check_freshness(px, research_cutoff(as_of, log)),
+        check_market(px, load_table("market")),
     ]
     icon = {OK: "✅", WARN: "⚠️ ", FAIL: "❌"}
     log("\n" + "=" * 78)

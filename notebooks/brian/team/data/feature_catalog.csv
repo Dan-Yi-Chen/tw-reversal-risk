@@ -1,0 +1,91 @@
+﻿feature,family,family_zh,label_zh,formula,original66,legacy32,selected20,exploratory32,stability_union69
+ret_1,daily_state,日線狀態,當日報酬率,close / close[1 天前] − 1,True,True,True,True,True
+ret_5,daily_state,日線狀態,5期報酬率,close / close[5 天前] − 1,True,False,False,False,True
+ret_10,daily_state,日線狀態,10期報酬率,close / close[10 天前] − 1,True,False,False,False,True
+ret_20,daily_state,日線狀態,20期報酬率,close / close[20 天前] − 1,True,True,True,True,True
+ma_gap_5,daily_state,日線狀態,5期均線乖離,close / MA5 − 1,True,False,False,False,True
+rsi_14,daily_state,日線狀態,14期RSI,"Wilder 平滑:100 − 100 / (1 + 平均漲幅 / 平均跌幅),14 天",True,False,False,False,True
+macd_hist,daily_state,日線狀態,MACD柱狀值,macd − macd_signal,True,False,False,False,True
+kd_d,daily_state,日線狀態,KD的D值,D = 2/3 × 前一天 D + 1/3 × K,True,True,True,True,True
+williams_r_14,daily_state,日線狀態,14期威廉指標,(14 天最高 − close) / (14 天最高 − 14 天最低) × (−100),True,False,False,False,True
+bb_pct_b,daily_state,日線狀態,布林通道位置,"(close − 下軌) / (上軌 − 下軌),20 天、2 倍標準差",True,True,False,False,True
+bb_width,daily_state,日線狀態,布林通道寬度,(上軌 − 下軌) / 中軌,True,False,False,False,True
+atr_14,daily_state,日線狀態,ATR／收盤價,真實區間的 Wilder 平均(14 天)/ close,True,False,False,False,True
+volatility_20,daily_state,日線狀態,20期報酬波動,近 20 天日對數報酬的標準差,True,False,False,False,True
+turnover_ratio_5,daily_candle_amount,日K棒／量能,當日成交金額／前5期均額,成交金額 / 前 5 天平均成交金額,True,False,False,False,False
+turnover_ratio_20,daily_candle_amount,日K棒／量能,當日成交金額／前20期均額,成交金額 / 前 20 天平均成交金額,True,False,False,False,False
+adx_14,daily_state,日線狀態,ADX趨勢強度,DX = |+DI − −DI| / (+DI + −DI) × 100;ADX = DX 的 Wilder 平滑(14 天),True,False,False,False,True
+di_plus_14,daily_state,日線狀態,+DI方向指標,+DI = +DM 的 Wilder 平滑 / 真實區間的 Wilder 平滑 × 100;+DM = 今天最高 − 昨天最高(比 −DM 大且 > 0 才算),True,False,False,False,True
+di_minus_14,daily_state,日線狀態,−DI方向指標,−DI 同上;−DM = 昨天最低 − 今天最低(比 +DM 大且 > 0 才算),True,False,False,False,True
+mfi_14,daily_state,日線狀態,MFI資金流量指標,14 天裡典型價上漲日的成交金額 / (上漲日 + 下跌日的成交金額) × 100;都沒漲跌記 50,True,False,False,True,True
+psy_12,daily_state,日線狀態,12期上漲比例,近 12 天上漲的天數 / 12 × 100,True,True,True,True,True
+ar_26,daily_state,日線狀態,26期AR人氣指標,26 天 Σ(high − open) / Σ(open − low) × 100,True,False,True,True,True
+br_26,daily_state,日線狀態,26期BR意願指標,"26 天 Σ max(high − 昨收, 0) / Σ max(昨收 − low, 0) × 100",True,False,False,False,True
+flow_ratio_20,daily_candle_amount,日K棒／量能,20期漲跌日成交金額差比,"近 20 天 (上漲日成交金額 − 下跌日成交金額) / 總成交金額,−1 ~ 1",True,True,True,True,True
+k_body,daily_candle_amount,日K棒／量能,日K實體比例,實體 (close − open) / (high − low);紅 K 為正、黑 K 為負;一字線記 0,True,False,False,False,False
+k_upper,daily_candle_amount,日K棒／量能,日K上影線比例,"上影線 (high − max(open, close)) / (high − low);一字線記 0",True,False,True,True,False
+k_lower,daily_candle_amount,日K棒／量能,日K下影線比例,"下影線 (min(open, close) − low) / (high − low);一字線記 0",True,False,False,False,False
+gap_1,daily_candle_amount,日K棒／量能,開盤跳空幅度,open / 昨天收盤 − 1,True,False,False,True,False
+price_hh_20,divergence,背離,近期高點相對前高幅度,最近高點的收盤 / 前一個高點的收盤 − 1;> 0 表示價格創新高,True,False,False,False,True
+div_rsi_20,divergence,背離,RSI高點差（背離）,rsi_14 在最近高點那天 − 在前一個高點那天;價格創高而這個 < 0 = RSI 頂背離,True,True,True,True,True
+div_macd_20,divergence,背離,MACD高點差（背離）,macd 在最近高點那天 − 在前一個高點那天;價格創高而這個 < 0 = MACD 頂背離,True,True,True,True,True
+div_kd_20,divergence,背離,KD高點差（背離）,kd_k 在最近高點那天 − 在前一個高點那天;價格創高而這個 < 0 = KD 頂背離,True,False,False,False,True
+div_turnover_20,divergence,背離,近期與前期成交金額差異,log(最近 5 天平均成交金額 / 前 20 天平均成交金額);價格創高而這個 < 0 = 價漲量縮,True,False,False,False,True
+bear_div_count,divergence,背離,價格創高時的指標背離數,"價格創高時,RSI、MACD、K、成交金額有幾個沒跟著變高(0~4);價格沒創高記 0",True,False,False,False,True
+w_ret_1,weekly,週線,本週報酬率,close / 上週收盤 − 1(本週到今天的漲跌),True,True,False,False,True
+w_macd,weekly,週線,週MACD值,週收盤的 (EMA12 − EMA26) / close,True,False,False,False,True
+w_macd_hist,weekly,週線,週MACD柱狀值,w_macd − 它的 EMA9(同樣除以 close),True,True,False,False,True
+w_kd_k,weekly,週線,週KD的K值,"9 週的 RSV,K = 2/3 × 上週 K + 1/3 × RSV",True,False,False,False,True
+w_bb_pct_b,weekly,週線,週布林通道位置,"(close − 下軌) / (上軌 − 下軌),20 週、2 倍標準差",True,True,False,False,True
+w_turnover_ratio_4,weekly,週線,本週均額／前4週均額,本週平均每天成交金額 / 前 4 週平均每天成交金額,True,False,True,True,True
+w_high_gap_52,weekly,週線,距52週高點幅度,close / 52 週最高價 − 1,True,True,True,True,True
+w_williams_r_14,weekly,週線,週威廉指標,"同 williams_r_14,14 週",True,False,False,True,True
+w_atr_14,weekly,週線,週ATR／收盤價,"同 atr_14,14 週",True,True,False,False,True
+w_bb_width,weekly,週線,週布林通道寬度,"同 bb_width,20 週",True,True,True,True,True
+w_volatility_20,weekly,週線,20週報酬波動,近 20 週週對數報酬的標準差,True,True,False,False,True
+w_adx_14,weekly,週線,週ADX趨勢強度,"同 adx_14,14 週",True,False,False,False,True
+w_di_plus_14,weekly,週線,週+DI方向指標,"同 di_plus_14,14 週",True,True,False,False,True
+w_di_minus_14,weekly,週線,週−DI方向指標,"同 di_minus_14,14 週",True,True,False,False,True
+w_mfi_14,weekly,週線,週MFI資金流量指標,"同 mfi_14,14 週",True,True,False,True,True
+w_psy_12,weekly,週線,12週上漲比例,近 12 週上漲的週數 / 12 × 100,True,False,False,True,True
+w_ar_26,weekly,週線,週AR人氣指標,"同 ar_26,26 週",True,False,False,False,True
+w_br_26,weekly,週線,週BR意願指標,"同 br_26,26 週",True,True,False,True,True
+w_flow_ratio_20,weekly,週線,週漲跌成交金額差比,"同 flow_ratio_20,20 週",True,False,False,False,True
+w_k_body,weekly,週線,週K實體比例,本週到今天這根週 K 的實體,True,True,False,False,True
+w_k_upper,weekly,週線,週K上影線比例,本週到今天這根週 K 的上影線,True,True,True,True,True
+w_k_lower,weekly,週線,週K下影線比例,本週到今天這根週 K 的下影線,True,False,False,False,True
+w_gap_1,weekly,週線,本週開盤跳空幅度,本週開盤 / 上週收盤 − 1,True,False,False,False,True
+m_eligible,margin,融資融券,可融資資格,"可以融資(融資限額 > 0)記 1,不行記 0",True,False,False,False,True
+m_util,margin,融資融券,融資使用率,融資使用率 = 融資餘額 / 融資限額 × 100,True,True,True,True,True
+m_util_chg_5,margin,融資融券,融資使用率5期變化,融資使用率 − 5 天前的融資使用率(百分點),True,True,True,True,True
+m_util_chg_20,margin,融資融券,融資使用率20期變化,融資使用率 − 20 天前的融資使用率(百分點),True,True,False,False,True
+m_buy_ratio,margin,融資融券,融資買進／當日成交量,當天融資買進 / 當天成交量,True,True,False,False,True
+m_net_buy_5,margin,融資融券,5期融資淨買進／成交量,近 5 天 (融資買進 − 融資賣出) / 近 5 天成交量,True,False,False,True,True
+m_net_buy_20,margin,融資融券,20期融資淨買進／成交量,近 20 天 (融資買進 − 融資賣出) / 近 20 天成交量,True,False,False,False,True
+s_ratio,margin,融資融券,券資比,券資比 = 融券餘額 / 融資餘額 × 100,True,True,False,False,True
+s_ratio_chg_5,margin,融資融券,券資比5期變化,券資比 − 5 天前的券資比(百分點),True,False,True,False,True
+s_net_sell_5,margin,融資融券,5期融券淨賣出／成交量,近 5 天 (融券賣出 − 融券買進) / 近 5 天成交量,True,False,False,True,True
+rally_gain_concentration_5,path,急漲路徑,急漲正報酬集中度,"max(positive daily log return)/sum(positive daily log returns), five rally returns",False,False,False,True,True
+rally_up_days_5,path,急漲路徑,急漲5期上漲天數,count of positive returns in five rally returns,False,False,False,False,True
+rally_acceleration_2v3,path,急漲路徑,急漲後2期相對前3期加速,mean(last two rally log returns)-mean(earlier three),False,True,False,False,True
+rally_efficiency_5,path,急漲路徑,急漲路徑效率,sum(rally log returns)/sum(abs(rally log returns)),False,True,True,True,True
+rally_max_drawdown_5,path,急漲路徑,急漲期間最大回撤,minimum(C/running_max(C)-1) over six closes defining the five-return rally,False,False,False,True,True
+amount_concentration5,allocation,急漲金額配置,急漲最大單日金額占比,max five rally daily amounts / sum amounts,False,True,False,True,True
+amount_late_share2of5,allocation,急漲金額配置,急漲後2期成交金額占比,last two rally daily amounts / five-day sum,False,False,False,False,False
+amount_return_alignment5,allocation,急漲金額配置,金額加權與均勻報酬差,amount-weighted mean rally log return minus equal-weight mean,False,False,False,False,False
+amount_high_close_share5,allocation,急漲金額配置,高收盤位置日的金額占比,amount share of rally days closing in upper half of five closing-price range; daily proxy,False,False,False,False,False
+amount_signed_balance5,allocation,急漲金額配置,成交金額與漲跌方向平衡,sum(amount*sign(rally log return))/sum(amount); not investor money flow,False,False,False,False,False
+drop_amount_vs_up_days,allocation,急漲金額配置,下跌日金額／前漲日均額,D amount / mean amount of positive-return days in prior five rally sessions,False,False,False,False,False
+market_median_ret1,context,市場情境,市場當日報酬中位數,"same-day median valid stock one-observed-session return, all common stocks",False,False,False,False,False
+market_median_ret5,context,市場情境,市場5期報酬中位數,same-day median valid stock five-observed-session return,False,True,True,True,True
+market_up_breadth,context,市場情境,市場當日上漲股票比例,fraction of valid one-session stock returns >0 on D,False,False,False,False,False
+market_return_iqr1,context,市場情境,市場當日報酬四分位距,75th minus 25th percentile stock one-session return on D,False,True,False,False,True
+market_surge_share5,context,市場情境,市場5期漲≥15%股票比例,fraction of valid stock five-session returns >=15% on D,False,True,True,True,True
+stock_excess_ret5,context,市場情境,個股5期報酬減市場中位數,stock ret5 minus same-date cross-sectional median,False,False,True,True,False
+stock_ret5_rank,context,市場情境,個股5期報酬的市場排名,same-date stock ret5 percentile rank (average ties),False,False,False,True,False
+stock_amount_ratio_rank20,context,市場情境,成交金額量比的市場排名,same-date stock turnover_ratio_20 percentile rank (average ties),False,False,False,False,False
+history_event_count20,history,事件歷史,前20期急漲事件次數,"count of prior event dates in previous 20 observed sessions, excluding D; warmup26",False,False,False,False,False
+history_event_count60,history,事件歷史,前60期急漲事件次數,"count of prior event dates in previous 60 observed sessions, excluding D; warmup66",False,False,False,False,False
+history_event_recency60,history,事件歷史,距上次事件期數（上限60）,"observed sessions since prior event, capped60; no prior event=60 after66-session warmup",False,False,False,False,False
+history_big_up_count20,history,事件歷史,前20期漲≥9.5%次數,"number of returns >=9.5% in previous20 observed sessions, excluding D; not an actual limit-up flag",False,False,False,False,False
+rally_start_ma_gap20,history,事件歷史,急漲起點的20期均線乖離,adjusted close D-6 / its trailing20-session mean -1,False,False,False,True,False

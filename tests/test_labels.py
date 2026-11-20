@@ -54,6 +54,16 @@ def test_no_event_when_next_day_is_up():
     assert find_events(_px(_rally([117.0] * 30, first=117.0))).empty
 
 
+def test_rise_threshold_option_for_sensitivity_analysis():
+    px = _px(_rally([113.0] * 30, peak=114.0, first=113.0))         # 漲 14%
+    assert find_events(px).empty                                     # 主標籤的門檻 15%:不算
+    ev = find_events(px, rise=0.10)
+    assert len(ev) == 1 and ev["rise_5d"].iloc[0] == pytest.approx(0.14)
+    assert find_events(_px(_rally([115.0] * 30)), rise=0.20).empty   # 漲 16% 不到 20%
+    pd.testing.assert_frame_equal(find_events(_px(_rally([115.0] * 30)), rise=0.15),
+                                  find_events(_px(_rally([115.0] * 30))))
+
+
 def test_event_window_does_not_cross_stocks():
     a = _px([200.0] * 20, code="1111")
     b = _px([100.0, 116.0, 115.0] + [115.0] * 30, code="2222")   # 前面不到 5 天,不能拿上一檔來湊
@@ -155,3 +165,42 @@ def test_final_split_requires_holdout_labels():
         final_split(make_labels(px, MAIN))
     tr, te = final_split(make_labels(px, MAIN, include_holdout=True))
     assert te.any() and tr.any()
+
+
+# ---------------------------------------------------------------- pandas 3
+@pytest.fixture
+def copy_on_write():
+    """pandas 3 一律 copy-on-write:`to_numpy()` 拿到的是唯讀陣列。CI 裝的是 pandas 2,這裡打開它來模擬。"""
+    if int(pd.__version__.split(".")[0]) >= 3:
+        yield
+    else:
+        with pd.option_context("mode.copy_on_write", True):
+            yield
+
+
+def test_works_with_pandas3_copy_on_write(copy_on_write):
+    assert len(find_events(_px(_rally([115.0] * 30)))) == 1
+    lab = make_labels(_px([100.0] * 1200, start="2020-06-01"), MAIN, include_holdout=True)
+    masks = [m for _, tr, va in walk_forward(lab) for m in (tr, va)] + list(final_split(lab))
+    assert all(m.flags.writeable for m in masks)          # 拿到的 mask 可以直接改,例如 tr &= ...
+
+
+@pytest.mark.parametrize("factor", [1.0, 0.998544, 0.9074033149171271,
+                                    0.32868146675533627, 0.5722449967853727,     # 舊的比法會漏掉跌停
+                                    0.4888506996347092, 0.9389289040944051])     # 舊的比法會漏掉漲停
+def test_exact_ten_percent_moves_count_as_touching_whatever_the_adjustment(factor):
+    """跌停剛好 −10%(620 → 558)、漲停剛好 +10%(620 → 682)都算碰到線 —— 還原因子是多少都一樣。
+    (3563 2026-03-06:多一筆除息、因子變 0.998544,浮點誤差讓同一個跌停從「沒碰到」變「碰到」)"""
+    rally = [500.0] * 6 + list(np.linspace(500.0, 650.0, 6)[1:])      # 第 t 天 650,第一根收跌 620 = 起點
+    for nxt, outcome in ((558.0, "fell_first"), (682.0, "rose_first")):  # 620 × 0.9、620 × 1.1
+        px = _px(np.asarray(rally + [620.0, nxt] + [600.0] * 25) * factor)
+        ev = find_events(px).iloc[:1]                                  # 漲停那條之後會再形成一個事件,只看第一個
+        lab = make_labels(px, MAIN, at=ev).iloc[0]
+        assert lab["outcome"] == outcome and lab["hit_day"] == 1, (factor, nxt, lab.to_dict())
+
+
+@pytest.mark.parametrize("factor", [1.0, 0.998544, 0.9074033149171271, 0.37])
+def test_exact_fifteen_percent_rise_is_an_event_whatever_the_adjustment(factor):
+    """5 天剛好漲 15.000%(100 → 115)也是事件(1449 2025-07-18 就是這種,換資料包後因子一變就消失或冒出來)。"""
+    closes = np.asarray([100.0] * 6 + [103.0, 106.0, 109.0, 112.0, 115.0, 114.0] + [114.0] * 25) * factor
+    assert len(find_events(_px(closes))) == 1

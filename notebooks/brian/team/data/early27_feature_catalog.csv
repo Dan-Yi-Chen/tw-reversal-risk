@@ -1,0 +1,28 @@
+﻿feature,family,formula,cohort
+ret_1d,price,C[D]/C[D-1]-1,early13700
+ret_5d,price,C[D]/C[D-5]-1,early13700
+ret_10d,price,C[D]/C[D-10]-1,early13700
+ret_20d,price,C[D]/C[D-20]-1,early13700
+ma_deviation_5d,price,C[D]/mean(C[D-4:D])-1,early13700
+ma_deviation_20d,price,C[D]/mean(C[D-19:D])-1,early13700
+rsi_14,momentum,"Wilder RSI, 14 changes, SMA seed; flat=50",early13700
+macd_hist_norm,momentum,(EMA12(C)-EMA26(C)-EMA9(MACD))/C; SMA seeds,early13700
+realized_vol_20d,volatility,sample std of 20 daily log returns; not annualized,early13700
+atr_14_norm,volatility,"Wilder ATR14/C; SMA seed, first TR=H-L",early13700
+bollinger_width_20d,volatility,"4*population_std(C,20)/mean(C,20)",early13700
+volume_log_change_1d,volume,log1p(V[D])-log1p(V[D-1]),early13700
+volume_ratio_5d,volume,V[D]/mean(V[D-5:D-1]); prior days only,early13700
+volume_ratio_20d,volume,V[D]/mean(V[D-20:D-1]); prior days only,early13700
+margin_log_change_1d_lag1,margin,log1p(M[D-1])-log1p(M[D-2]),early13700
+margin_log_change_5d_lag1,margin,log1p(M[D-1])-log1p(M[D-6]),early13700
+short_log_change_1d_lag1,margin,log1p(S[D-1])-log1p(S[D-2]),early13700
+short_log_change_5d_lag1,margin,log1p(S[D-1])-log1p(S[D-6]),early13700
+margin_util_lag1,margin,"utilization[D-1], valid interval [0,1]",early13700
+margin_balance_missing_lag1,margin,"1 if usable M[D-1] absent, otherwise 0",early13700
+short_balance_missing_lag1,margin,"1 if usable S[D-1] absent, otherwise 0",early13700
+margin_util_missing_lag1,margin,"1 if usable utilization[D-1] absent, otherwise 0",early13700
+prior_return_5d,event_context,ret_5d[D-1]; rise preceding prediction day,early13700
+drop_over_atr14,event_context,(C[D-1]-C[D])/ATR14[D-1]; signed,early13700
+close_location,event_context,(C-L)/(H-L); flat range undefined,early13700
+upper_wick_ratio,event_context,"(H-max(O,C))/(H-L); invalid open undefined",early13700
+drawdown_close_20d,event_context,C[D]/max(C[D-19:D])-1,early13700

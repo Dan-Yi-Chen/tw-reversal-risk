@@ -1,0 +1,10 @@
+﻿family,family_zh,universe90,original66,legacy32,selected20
+daily_state,日線狀態,20,20,5,5
+daily_candle_amount,日K棒／量能,7,7,1,2
+divergence,背離,6,6,2,2
+weekly,週線,23,23,13,4
+margin,融資融券,10,10,5,3
+path,急漲路徑,5,0,2,1
+allocation,急漲金額配置,6,0,1,0
+context,市場情境,8,0,3,3
+history,事件歷史,5,0,0,0

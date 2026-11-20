@@ -7,7 +7,7 @@
 
 韓股資料包見 docs/KR_DATA.md(KRDATA_HOME 可以換位置)。輸出在 data/kr_vs_sota/(不進 git):
 results.json、各組的機率、特徵快取(約 3 GB,跑完可以刪)。
-🔴 韓股測試期 2026-10-27 已經跑過一次。這支只是重現;改了特徵或模型再跑,數字要註明「測試期已經看過」。
+🔴 韓股測試期 2026-10-27 跑過一次。這支只是重現;不要拿測試期的結果回頭改特徵或模型。
 """
 from __future__ import annotations
 

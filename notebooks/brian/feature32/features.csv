@@ -1,0 +1,33 @@
+﻿position,feature,label_zh,family_zh,formula
+1,ret_1,當日報酬率,日線狀態,close / close[1 天前] − 1
+2,ret_20,20期報酬率,日線狀態,close / close[20 天前] − 1
+3,kd_d,KD的D值,日線狀態,D = 2/3 × 前一天 D + 1/3 × K
+4,bb_pct_b,布林通道位置,日線狀態,"(close − 下軌) / (上軌 − 下軌),20 天、2 倍標準差"
+5,psy_12,12期上漲比例,日線狀態,近 12 天上漲的天數 / 12 × 100
+6,flow_ratio_20,20期漲跌日成交金額差比,日K棒／量能,"近 20 天 (上漲日成交金額 − 下跌日成交金額) / 總成交金額,−1 ~ 1"
+7,div_rsi_20,RSI高點差（背離）,背離,rsi_14 在最近高點那天 − 在前一個高點那天;價格創高而這個 < 0 = RSI 頂背離
+8,div_macd_20,MACD高點差（背離）,背離,macd 在最近高點那天 − 在前一個高點那天;價格創高而這個 < 0 = MACD 頂背離
+9,w_ret_1,本週報酬率,週線,close / 上週收盤 − 1(本週到今天的漲跌)
+10,w_macd_hist,週MACD柱狀值,週線,w_macd − 它的 EMA9(同樣除以 close)
+11,w_bb_pct_b,週布林通道位置,週線,"(close − 下軌) / (上軌 − 下軌),20 週、2 倍標準差"
+12,w_high_gap_52,距52週高點幅度,週線,close / 52 週最高價 − 1
+13,w_atr_14,週ATR／收盤價,週線,"同 atr_14,14 週"
+14,w_bb_width,週布林通道寬度,週線,"同 bb_width,20 週"
+15,w_volatility_20,20週報酬波動,週線,近 20 週週對數報酬的標準差
+16,w_di_plus_14,週+DI方向指標,週線,"同 di_plus_14,14 週"
+17,w_di_minus_14,週−DI方向指標,週線,"同 di_minus_14,14 週"
+18,w_mfi_14,週MFI資金流量指標,週線,"同 mfi_14,14 週"
+19,w_br_26,週BR意願指標,週線,"同 br_26,26 週"
+20,w_k_body,週K實體比例,週線,本週到今天這根週 K 的實體
+21,w_k_upper,週K上影線比例,週線,本週到今天這根週 K 的上影線
+22,m_util,融資使用率,融資融券,融資使用率 = 融資餘額 / 融資限額 × 100
+23,m_util_chg_5,融資使用率5期變化,融資融券,融資使用率 − 5 天前的融資使用率(百分點)
+24,m_util_chg_20,融資使用率20期變化,融資融券,融資使用率 − 20 天前的融資使用率(百分點)
+25,m_buy_ratio,融資買進／當日成交量,融資融券,當天融資買進 / 當天成交量
+26,s_ratio,券資比,融資融券,券資比 = 融券餘額 / 融資餘額 × 100
+27,rally_acceleration_2v3,急漲後2期相對前3期加速,急漲路徑,mean(last two rally log returns)-mean(earlier three)
+28,rally_efficiency_5,急漲路徑效率,急漲路徑,sum(rally log returns)/sum(abs(rally log returns))
+29,amount_concentration5,急漲最大單日金額占比,急漲金額配置,max five rally daily amounts / sum amounts
+30,market_median_ret5,市場5期報酬中位數,市場情境,same-day median valid stock five-observed-session return
+31,market_return_iqr1,市場當日報酬四分位距,市場情境,75th minus 25th percentile stock one-session return on D
+32,market_surge_share5,市場5期漲≥15%股票比例,市場情境,fraction of valid stock five-session returns >=15% on D

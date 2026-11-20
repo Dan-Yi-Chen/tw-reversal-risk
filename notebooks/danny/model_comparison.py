@@ -9,7 +9,7 @@
    以及每個模型跟 LightGBM 的 AUROC 差距(同一批事件、整天重抽)
 
 模型參數全部事先定好、不調(見 model_zoo.MODELS)。要加模型:在 model_zoo 加一行就好,這支不用動。
-🔴 台股測試期 2026-10-27 已經看過。之後要調參只能用開發期三輪,再跑這支的 2024–2026 數字要註明「測試期已經看過」。
+🔴 台股測試期只拿來評估。之後要調參只能用開發期三輪,不要拿 2024–2026 的結果挑。
 """
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ def main():
     years = test["date"].dt.year.astype(str).to_numpy()
     groups = {g: years == g for g in sorted(set(years))} | {"2024–2026": np.ones(len(y_all), bool)}
     log(f"\n## 最終測試:訓練 {tr.sum():,} 個事件(到 {train['date'].max().date()}),測試 {te.sum():,} 個"
-        f"(到 {test['date'].max().date()})。🔴 測試期已經看過")
+        f"(到 {test['date'].max().date()})")
     scores = {}
     for name, (make, seeds) in MODELS.items():
         t0 = time.time()

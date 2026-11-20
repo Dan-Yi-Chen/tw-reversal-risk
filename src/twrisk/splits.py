@@ -24,7 +24,8 @@ import pandas as pd
 
 from .labels import HOLDOUT_START
 
-DEV_START = pd.Timestamp("2019-01-01")
+# 訓練從資料第一天開始用。2026-11 資料包往前補到 2016-01(原本 2019-01);驗證年不變。
+DEV_START = pd.Timestamp("2016-01-01")
 DEV_VALID_YEARS = (2021, 2022, 2023)
 
 
@@ -33,7 +34,7 @@ def _masks(labels: pd.DataFrame, cut: pd.Timestamp, stop: pd.Timestamp, start=DE
     has_y = labels["y"].notna()
     train = (date >= start) & (date < cut) & (end < cut) & has_y      # NaT 的 label_end 比較結果是 False
     test = (date >= cut) & (date < stop) & end.notna()
-    return train.to_numpy(), test.to_numpy()
+    return train.to_numpy(copy=True), test.to_numpy(copy=True)   # 複製一份才能改(pandas 3 是唯讀的)
 
 
 def walk_forward(labels: pd.DataFrame, valid_years=DEV_VALID_YEARS, start=DEV_START):

@@ -31,7 +31,7 @@ from typing import Callable
 
 import pandas as pd
 
-from . import corporate_actions, disposition, finmind_source, prices, schema, universe
+from . import corporate_actions, disposition, finmind_source, market, prices, schema, universe
 
 
 @dataclass(frozen=True)
@@ -66,6 +66,8 @@ SOURCES: tuple[Source, ...] = (
            schema.DISPOSITION, disposition.build_flags, disposition.fetch_range, order=50),
     Source("universe", "證券名冊 / 上市日 / 創新板",
            schema.UNIVERSE, lambda: universe.build_universe(common_only=False), None, order=5),
+    Source("market", "外部市場(台股/韓股/美股指數、VIX、黃金、油價、匯率、美債)",
+           schema.MARKET, market.build_market, market.fetch_range, order=60, needs_token=True),
 )
 
 BY_NAME: dict[str, Source] = {s.name: s for s in SOURCES}
