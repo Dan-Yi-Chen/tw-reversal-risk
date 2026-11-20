@@ -24,3 +24,16 @@ feature32/.venv/
 *.parquet
 *.joblib
 *.pkl
+
+# Superseded PowerPoint exports stay local; keep their research code/results.
+/sota_review/presentation225/deliverables/
+
+# Local slide authoring and duplicate figure exports are not publication inputs.
+/sota_review/presentation_xgb225/figures/
+/sota_review/presentation_xgb225/*.mjs
+/sota_review/presentation_xgb225/PUSH_FILES.md
+/sota_review/presentation_xgb225/merge_source_audit.py
+/sota_review/presentation_xgb225/plot_manifest.json
+/sota_review/presentation_xgb225/prepare_deck_edits.py
+/sota_review/presentation_xgb225/preserve_audio.py
+/sota_review/presentation_xgb225/paper_comparison/*_training.json

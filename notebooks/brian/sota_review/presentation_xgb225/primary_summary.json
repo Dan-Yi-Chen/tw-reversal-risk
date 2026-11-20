@@ -1,0 +1,13 @@
+{
+  "model": "XGBoost225",
+  "feature_source": "7ccd418",
+  "data_fingerprint": "e0d7b104ee98",
+  "train_n": 21259,
+  "test_n": 12501,
+  "development_n": 9244,
+  "test_auroc": 0.5781696580124469,
+  "test_last_prediction_date": "2026-10-15",
+  "shap_method": "XGBoost3.1.1 exact native TreeSHAP, mean3seed contributions to mean logodds",
+  "shap_events": 9244,
+  "source_v7_sha256": "9d7b7a3d3e7dd953348d3207eebef67a25c0df24f0a04b1a68a036f133c19e3a"
+}

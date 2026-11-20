@@ -1,3 +1,15 @@
 # Keep source and checksum files portable across Windows/Linux checkouts.
 * text=auto eol=lf
 *.png -text
+
+# Frozen experiment SHA256 values include original line endings.
+/sota_review/presentation_xgb225/*.py -text diff
+/sota_review/presentation_xgb225/paper_comparison/*.py -text diff
+*.pptx -text
+
+# Legacy frozen research checksums also retain original script bytes.
+/sota_review/presentation225/*.py -text diff
+/sota_review/original225/*.py -text diff
+
+# Source indexes bind exact bytes of every published evidence file.
+/sota_review/presentation_xgb225/** -text

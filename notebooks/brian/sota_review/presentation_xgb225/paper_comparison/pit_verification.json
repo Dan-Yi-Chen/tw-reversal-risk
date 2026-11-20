@@ -1,0 +1,91 @@
+{
+  "verified_asof_wavelet_windows": 60,
+  "method": "Independently start from raw past closes, apply ONLY corporate actions with historical_date < ex_date <= prediction_date, then recompute all16 wavelet statistics. Compare against frozen corrected feature panel.",
+  "unchanged_keys": 172529,
+  "unchanged_other_P22_features": [
+    "chung_high52",
+    "chung_low52",
+    "chung_month",
+    "chung_turnover",
+    "chung_mkt_ret60",
+    "chung_mkt_rvol20",
+    "chung_cA3_skew",
+    "chung_cA3_kurt",
+    "chung_cD3_skew",
+    "chung_cD3_kurt",
+    "chung_cD2_skew",
+    "chung_cD2_kurt",
+    "chung_cD1_skew",
+    "chung_cD1_kurt"
+  ],
+  "historical_scale_sensitivity": [
+    {
+      "code": "1110",
+      "function": "technical_features",
+      "columns": 71,
+      "rows": 1819,
+      "material_differences": {
+        "adx_14": 1287,
+        "di_plus_14": 1018,
+        "di_minus_14": 582,
+        "mfi_14": 430,
+        "w_adx_14": 708,
+        "w_di_plus_14": 530,
+        "w_mfi_14": 273
+      }
+    },
+    {
+      "code": "1110",
+      "function": "paper_features",
+      "columns": 9,
+      "rows": 1819,
+      "material_differences": {}
+    },
+    {
+      "code": "1236",
+      "function": "technical_features",
+      "columns": 71,
+      "rows": 1825,
+      "material_differences": {
+        "adx_14": 973,
+        "di_plus_14": 720,
+        "di_minus_14": 396,
+        "mfi_14": 394,
+        "w_mfi_14": 157
+      }
+    },
+    {
+      "code": "1236",
+      "function": "paper_features",
+      "columns": 9,
+      "rows": 1825,
+      "material_differences": {}
+    },
+    {
+      "code": "1319",
+      "function": "technical_features",
+      "columns": 71,
+      "rows": 1827,
+      "material_differences": {
+        "adx_14": 325,
+        "di_plus_14": 174,
+        "di_minus_14": 115,
+        "mfi_14": 185,
+        "w_adx_14": 1,
+        "w_di_minus_14": 1,
+        "w_mfi_14": 134
+      }
+    },
+    {
+      "code": "1319",
+      "function": "paper_features",
+      "columns": 9,
+      "rows": 1827,
+      "material_differences": {}
+    }
+  ],
+  "scale_audit_note": "The expected mathematical scale invariance is not exact numerically: strict comparisons of equal price changes can flip under non-binary floating multiplication (DMI/ADX and possibly other tied-price indicators). Frozen225 and Kang results retain source feature snapshots; this report does NOT certify full point-in-time invariance of that legacy implementation. Raw wavelet PIT reconstruction above is separately verified.",
+  "no_fitting": true,
+  "pit_data_sha": "e363e0149c916cd9d42a2dd5fc5559f4fd824b3b1f58b91629161c895f1ea609",
+  "pit_script_sha": "534a95afc8c62616d4236af3c65ee0208a33c5daf2f5a4838b823b1ed2cf4666"
+}

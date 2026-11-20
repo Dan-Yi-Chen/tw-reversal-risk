@@ -1,0 +1,226 @@
+﻿order,feature,group,construction
+1,ret_1,Daily K,level
+2,ret_5,Daily K,level
+3,ret_10,Daily K,level
+4,ret_20,Daily K,level
+5,ma_gap_5,Daily K,level
+6,rsi_14,Daily K,level
+7,macd_hist,Daily K,level
+8,kd_d,Daily K,level
+9,williams_r_14,Daily K,level
+10,bb_pct_b,Daily K,level
+11,bb_width,Daily K,level
+12,atr_14,Daily K,level
+13,volatility_20,Daily K,level
+14,turnover_ratio_5,Daily K,level
+15,turnover_ratio_20,Daily K,level
+16,adx_14,Daily K,level
+17,di_plus_14,Daily K,level
+18,di_minus_14,Daily K,level
+19,mfi_14,Daily K,level
+20,psy_12,Daily K,level
+21,ar_26,Daily K,level
+22,br_26,Daily K,level
+23,flow_ratio_20,Daily K,level
+24,k_body,Daily K,level
+25,k_upper,Daily K,level
+26,k_lower,Daily K,level
+27,gap_1,Daily K,level
+28,price_hh_20,Divergence,level
+29,div_rsi_20,Divergence,level
+30,div_macd_20,Divergence,level
+31,div_kd_20,Divergence,level
+32,div_turnover_20,Divergence,level
+33,bear_div_count,Divergence,level
+34,w_ret_1,Weekly K,level
+35,w_macd,Weekly K,level
+36,w_macd_hist,Weekly K,level
+37,w_kd_k,Weekly K,level
+38,w_bb_pct_b,Weekly K,level
+39,w_turnover_ratio_4,Weekly K,level
+40,w_high_gap_52,Weekly K,level
+41,w_williams_r_14,Weekly K,level
+42,w_atr_14,Weekly K,level
+43,w_bb_width,Weekly K,level
+44,w_volatility_20,Weekly K,level
+45,w_adx_14,Weekly K,level
+46,w_di_plus_14,Weekly K,level
+47,w_di_minus_14,Weekly K,level
+48,w_mfi_14,Weekly K,level
+49,w_psy_12,Weekly K,level
+50,w_ar_26,Weekly K,level
+51,w_br_26,Weekly K,level
+52,w_flow_ratio_20,Weekly K,level
+53,w_k_body,Weekly K,level
+54,w_k_upper,Weekly K,level
+55,w_k_lower,Weekly K,level
+56,w_gap_1,Weekly K,level
+57,m_eligible,Margin,level
+58,m_util,Margin,level
+59,m_util_chg_5,Margin,level
+60,m_util_chg_20,Margin,level
+61,m_buy_ratio,Margin,level
+62,m_net_buy_5,Margin,level
+63,m_net_buy_20,Margin,level
+64,s_ratio,Margin,level
+65,s_ratio_chg_5,Margin,level
+66,s_net_sell_5,Margin,level
+67,ret_1_d5,Daily K,five-session change
+68,ret_5_d5,Daily K,five-session change
+69,ret_10_d5,Daily K,five-session change
+70,ret_20_d5,Daily K,five-session change
+71,ma_gap_5_d5,Daily K,five-session change
+72,rsi_14_d5,Daily K,five-session change
+73,macd_hist_d5,Daily K,five-session change
+74,kd_d_d5,Daily K,five-session change
+75,williams_r_14_d5,Daily K,five-session change
+76,bb_pct_b_d5,Daily K,five-session change
+77,bb_width_d5,Daily K,five-session change
+78,atr_14_d5,Daily K,five-session change
+79,volatility_20_d5,Daily K,five-session change
+80,turnover_ratio_5_d5,Daily K,five-session change
+81,turnover_ratio_20_d5,Daily K,five-session change
+82,adx_14_d5,Daily K,five-session change
+83,di_plus_14_d5,Daily K,five-session change
+84,di_minus_14_d5,Daily K,five-session change
+85,mfi_14_d5,Daily K,five-session change
+86,psy_12_d5,Daily K,five-session change
+87,ar_26_d5,Daily K,five-session change
+88,br_26_d5,Daily K,five-session change
+89,flow_ratio_20_d5,Daily K,five-session change
+90,k_body_d5,Daily K,five-session change
+91,k_upper_d5,Daily K,five-session change
+92,k_lower_d5,Daily K,five-session change
+93,gap_1_d5,Daily K,five-session change
+94,price_hh_20_d5,Divergence,five-session change
+95,div_rsi_20_d5,Divergence,five-session change
+96,div_macd_20_d5,Divergence,five-session change
+97,div_kd_20_d5,Divergence,five-session change
+98,div_turnover_20_d5,Divergence,five-session change
+99,bear_div_count_d5,Divergence,five-session change
+100,w_ret_1_d5,Weekly K,five-session change
+101,w_macd_d5,Weekly K,five-session change
+102,w_macd_hist_d5,Weekly K,five-session change
+103,w_kd_k_d5,Weekly K,five-session change
+104,w_bb_pct_b_d5,Weekly K,five-session change
+105,w_turnover_ratio_4_d5,Weekly K,five-session change
+106,w_high_gap_52_d5,Weekly K,five-session change
+107,w_williams_r_14_d5,Weekly K,five-session change
+108,w_atr_14_d5,Weekly K,five-session change
+109,w_bb_width_d5,Weekly K,five-session change
+110,w_volatility_20_d5,Weekly K,five-session change
+111,w_adx_14_d5,Weekly K,five-session change
+112,w_di_plus_14_d5,Weekly K,five-session change
+113,w_di_minus_14_d5,Weekly K,five-session change
+114,w_mfi_14_d5,Weekly K,five-session change
+115,w_psy_12_d5,Weekly K,five-session change
+116,w_ar_26_d5,Weekly K,five-session change
+117,w_br_26_d5,Weekly K,five-session change
+118,w_flow_ratio_20_d5,Weekly K,five-session change
+119,w_k_body_d5,Weekly K,five-session change
+120,w_k_upper_d5,Weekly K,five-session change
+121,w_k_lower_d5,Weekly K,five-session change
+122,w_gap_1_d5,Weekly K,five-session change
+123,m_eligible_d5,Margin,five-session change
+124,m_util_d5,Margin,five-session change
+125,m_util_chg_5_d5,Margin,five-session change
+126,m_util_chg_20_d5,Margin,five-session change
+127,m_buy_ratio_d5,Margin,five-session change
+128,m_net_buy_5_d5,Margin,five-session change
+129,m_net_buy_20_d5,Margin,five-session change
+130,s_ratio_d5,Margin,five-session change
+131,s_ratio_chg_5_d5,Margin,five-session change
+132,s_net_sell_5_d5,Margin,five-session change
+133,ret_1_a5,Daily K,five-session acceleration
+134,ret_5_a5,Daily K,five-session acceleration
+135,ret_10_a5,Daily K,five-session acceleration
+136,ret_20_a5,Daily K,five-session acceleration
+137,ma_gap_5_a5,Daily K,five-session acceleration
+138,rsi_14_a5,Daily K,five-session acceleration
+139,macd_hist_a5,Daily K,five-session acceleration
+140,kd_d_a5,Daily K,five-session acceleration
+141,williams_r_14_a5,Daily K,five-session acceleration
+142,bb_pct_b_a5,Daily K,five-session acceleration
+143,bb_width_a5,Daily K,five-session acceleration
+144,atr_14_a5,Daily K,five-session acceleration
+145,volatility_20_a5,Daily K,five-session acceleration
+146,turnover_ratio_5_a5,Daily K,five-session acceleration
+147,turnover_ratio_20_a5,Daily K,five-session acceleration
+148,adx_14_a5,Daily K,five-session acceleration
+149,di_plus_14_a5,Daily K,five-session acceleration
+150,di_minus_14_a5,Daily K,five-session acceleration
+151,mfi_14_a5,Daily K,five-session acceleration
+152,psy_12_a5,Daily K,five-session acceleration
+153,ar_26_a5,Daily K,five-session acceleration
+154,br_26_a5,Daily K,five-session acceleration
+155,flow_ratio_20_a5,Daily K,five-session acceleration
+156,k_body_a5,Daily K,five-session acceleration
+157,k_upper_a5,Daily K,five-session acceleration
+158,k_lower_a5,Daily K,five-session acceleration
+159,gap_1_a5,Daily K,five-session acceleration
+160,price_hh_20_a5,Divergence,five-session acceleration
+161,div_rsi_20_a5,Divergence,five-session acceleration
+162,div_macd_20_a5,Divergence,five-session acceleration
+163,div_kd_20_a5,Divergence,five-session acceleration
+164,div_turnover_20_a5,Divergence,five-session acceleration
+165,bear_div_count_a5,Divergence,five-session acceleration
+166,w_ret_1_a5,Weekly K,five-session acceleration
+167,w_macd_a5,Weekly K,five-session acceleration
+168,w_macd_hist_a5,Weekly K,five-session acceleration
+169,w_kd_k_a5,Weekly K,five-session acceleration
+170,w_bb_pct_b_a5,Weekly K,five-session acceleration
+171,w_turnover_ratio_4_a5,Weekly K,five-session acceleration
+172,w_high_gap_52_a5,Weekly K,five-session acceleration
+173,w_williams_r_14_a5,Weekly K,five-session acceleration
+174,w_atr_14_a5,Weekly K,five-session acceleration
+175,w_bb_width_a5,Weekly K,five-session acceleration
+176,w_volatility_20_a5,Weekly K,five-session acceleration
+177,w_adx_14_a5,Weekly K,five-session acceleration
+178,w_di_plus_14_a5,Weekly K,five-session acceleration
+179,w_di_minus_14_a5,Weekly K,five-session acceleration
+180,w_mfi_14_a5,Weekly K,five-session acceleration
+181,w_psy_12_a5,Weekly K,five-session acceleration
+182,w_ar_26_a5,Weekly K,five-session acceleration
+183,w_br_26_a5,Weekly K,five-session acceleration
+184,w_flow_ratio_20_a5,Weekly K,five-session acceleration
+185,w_k_body_a5,Weekly K,five-session acceleration
+186,w_k_upper_a5,Weekly K,five-session acceleration
+187,w_k_lower_a5,Weekly K,five-session acceleration
+188,w_gap_1_a5,Weekly K,five-session acceleration
+189,m_eligible_a5,Margin,five-session acceleration
+190,m_util_a5,Margin,five-session acceleration
+191,m_util_chg_5_a5,Margin,five-session acceleration
+192,m_util_chg_20_a5,Margin,five-session acceleration
+193,m_buy_ratio_a5,Margin,five-session acceleration
+194,m_net_buy_5_a5,Margin,five-session acceleration
+195,m_net_buy_20_a5,Margin,five-session acceleration
+196,s_ratio_a5,Margin,five-session acceleration
+197,s_ratio_chg_5_a5,Margin,five-session acceleration
+198,s_net_sell_5_a5,Margin,five-session acceleration
+199,mkt_taiex_ret5,Market breadth,level
+200,mkt_taiex_gap20,Market breadth,level
+201,mkt_adl_chg20,Market breadth,level
+202,mkt_adl_gap20,Market breadth,level
+203,mkt_adr10,Market breadth,level
+204,mkt_above_ma20,Market breadth,level
+205,mkt_nh_nl60,Market breadth,level
+206,mkt_dec_ratio5,Market breadth,level
+207,mkt_dec_amt5,Market breadth,level
+208,mkt_taiex_ret5_d5,Market breadth,five-session change
+209,mkt_taiex_ret5_a5,Market breadth,five-session acceleration
+210,mkt_taiex_gap20_d5,Market breadth,five-session change
+211,mkt_taiex_gap20_a5,Market breadth,five-session acceleration
+212,mkt_adl_chg20_d5,Market breadth,five-session change
+213,mkt_adl_chg20_a5,Market breadth,five-session acceleration
+214,mkt_adl_gap20_d5,Market breadth,five-session change
+215,mkt_adl_gap20_a5,Market breadth,five-session acceleration
+216,mkt_adr10_d5,Market breadth,five-session change
+217,mkt_adr10_a5,Market breadth,five-session acceleration
+218,mkt_above_ma20_d5,Market breadth,five-session change
+219,mkt_above_ma20_a5,Market breadth,five-session acceleration
+220,mkt_nh_nl60_d5,Market breadth,five-session change
+221,mkt_nh_nl60_a5,Market breadth,five-session acceleration
+222,mkt_dec_ratio5_d5,Market breadth,five-session change
+223,mkt_dec_ratio5_a5,Market breadth,five-session acceleration
+224,mkt_dec_amt5_d5,Market breadth,five-session change
+225,mkt_dec_amt5_a5,Market breadth,five-session acceleration

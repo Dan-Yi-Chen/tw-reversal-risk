@@ -1,0 +1,28 @@
+{
+  "verified_at": "2026-11-20T17:57:40+08:00",
+  "protected_python_sources_unchanged": 61,
+  "grid_main_matches_original225": true,
+  "same225_main_scores_reproduced": true,
+  "shap_additivity_and_group_counts": true,
+  "outputs_sha256": {
+    "ablation_intervals.csv": "923c60aede0d463d82c5863c9552e0c9758bef4c892e4da2952251ec4f55922c",
+    "ablation_metrics.csv": "e1f392a7caad36cfcac404d627bb8e8f33fce94a7ff422d47443ce89a3ea314f",
+    "annual_metrics.csv": "75743fde9838239f2aaae22876fb6210f67550b984648fa0a01f85c855982579",
+    "calibration.csv": "a98b88a7d0470b82da62b27a6321a86746200b24dced1687931702c8387833e3",
+    "classification.csv": "df483b0582926daea9f6993ae8cf168d2e8c7e5407eefaf1e3d19f51d89d155f",
+    "comparison_intervals.csv": "79ea3f70df8b7df9fc874f944d8ae5798ef3f8b354176841bfe3eacb3f1e86bd",
+    "deciles.csv": "77de3de110b630db047894a2b7c7baec1eef49b82027e8877eae95ffdffd65c3",
+    "development_intervals.csv": "d370d3f8ff74a4a426cb21de9405a2bb4a27960697cbc6ba96fce410b1f69f66",
+    "earlier_year_validation.csv": "c3d6c1dbe872a10790c13047b61eca464c10e518e1083a66e0d8288489607263",
+    "label_sensitivity.csv": "fb115e635a6f8c7eb9a778a53aaf2efed9865bd0f37ed783fed467bcbedd7a69",
+    "market_inventory.csv": "6c153961241ac1b16d5ffc7890bd279362182507c73d22adcb2ca7e7070731a3",
+    "model_metrics.csv": "38fc3aa3948b3974b435bfc44abc5b26326b5b2f70184637ae42afc8a6c67292",
+    "seed_metrics.csv": "ca0ab3c05624be46e94fa04825c3eda3e17c5a5c7c6c5f635ab502b94ada3ae3",
+    "shap_direction.csv": "e3c778fec9072da0eac85422424b15a0733e3b6e381c22b9b501cfc9adf12523",
+    "shap_groups.csv": "098eef9eaa20dcefc562fa4164a7527a57e29b549d646cb20a830ac42bcaf3be",
+    "shap_importance.csv": "48432c1fa10ef6f31a4ebf863a7ba7651e7abc1310dd83302653f07b7d0443e2",
+    "shap_stability.csv": "1fece796f246f69fd4d31881ca5c33e421294d2f19c0752a7f97a10dcf83036d",
+    "thresholds.csv": "29b338e02e973adf02aea60560bf690d4f448773e57afff425ac3284692f027b",
+    "threshold_decile_intervals.csv": "5feddc9c9f445dac3750245ea3d26c5689943694bb7343506fa1cb224154f8aa"
+  }
+}

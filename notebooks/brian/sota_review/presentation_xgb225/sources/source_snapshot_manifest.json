@@ -1,0 +1,451 @@
+{
+  "source_commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+  "verification": "Each copied file compared byte-for-byte with local git show COMMIT:PATH; all61 frozen Python SHA256 values match original protocol. Not a live remote-main verification.",
+  "files": [
+    {
+      "path": "sources/feature_source_7ccd418/src/krdata/__init__.py",
+      "git_path": "src/krdata/__init__.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "f8a4ba115a88b3ed4ba1fe92198839cddb13122f96faa72f0aadb70c1901a2b1"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/krdata/__main__.py",
+      "git_path": "src/krdata/__main__.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/krdata/build.py",
+      "git_path": "src/krdata/build.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "79b5a9569e349482427b97cf2d0c0b16e2f0b25a106cc794713e1d2ef52e4df0"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/krdata/cli.py",
+      "git_path": "src/krdata/cli.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "bd10e240a587997576e7f4fabe809a1c3fe262449f931c6da79998f3d2b00ca0"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/krdata/config.py",
+      "git_path": "src/krdata/config.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "7c6ab6925d60e7722bde98b768852b1058bc2750b195ddc3918f35de92925303"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/krdata/crosscheck.py",
+      "git_path": "src/krdata/crosscheck.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "71849985f789fab26bf4ee764def447c00fb8f45e8d17b657d066300564f0651"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/krdata/download.py",
+      "git_path": "src/krdata/download.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "fda83086d497491d579db5ec84422d831e80cf77afd818a79cfa17b5aa00da8f"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/krdata/parse.py",
+      "git_path": "src/krdata/parse.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "13f5edf928b69585bf0289cf6795b5f228870f334aa27dafe70340b4cbb39443"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/krdata/quality.py",
+      "git_path": "src/krdata/quality.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "6931166461245991e053ef86b56b1480dc648f97fcf5269e6611ff8051ae8f42"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/krdata/share.py",
+      "git_path": "src/krdata/share.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "5ed4e69aede1cddd91e8ce6ebcd5968bc593c6c35c4d21b133f2f9f7610766ed"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/__init__.py",
+      "git_path": "src/twdata/__init__.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "3d489965551d65c341c630c045c0db5e41761b68cf74d51897ad80c03f06a424"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/build.py",
+      "git_path": "src/twdata/build.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "d054c275ac2554ccf892e70669a37a3087f377eaa660d4f6207c18e9d849bdad"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/cli.py",
+      "git_path": "src/twdata/cli.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "5fa6df7022169b4ffb8307f114d047bec5cc878248652c324e8226257b955869"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/config.py",
+      "git_path": "src/twdata/config.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "af88d695d9d85323dff22c69ce2735ae52080f8fe1658f09b6f03838b3466ec5"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/corporate_actions.py",
+      "git_path": "src/twdata/corporate_actions.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "ff136b45d6c87e3fe19295f8a916221eebaa8d80642a2fd7befd1d5638e8a809"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/disposition.py",
+      "git_path": "src/twdata/disposition.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "ca6a9328a2627655d24c51ccc42c9680375236131efabea2aa8dc6c3656c95e0"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/finmind_source.py",
+      "git_path": "src/twdata/finmind_source.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "aa62c85266adffe5570f03e7164fbf3af8b7f66ccf0fb7881c9c4882fecff26d"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/load.py",
+      "git_path": "src/twdata/load.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "7fe98436f9478ba44bad5b110f4204c7184f9b9c59d0b9cd0bb57e428c0edbf0"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/market.py",
+      "git_path": "src/twdata/market.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "0dffc40798d56366acec34fbdaab3c03c47096ea3c8dc75a8d46e7b26e94e49c"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/net.py",
+      "git_path": "src/twdata/net.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "322b94c278c114c36a9cd88e4ed2e08e15a9eb2cb257ab15a9862db2b628a721"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/parse.py",
+      "git_path": "src/twdata/parse.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "f0a2814f30c6783a1e8a55525869cc85627943142a0b9ac641be6cd6b564dc58"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/prices.py",
+      "git_path": "src/twdata/prices.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "7103e1fe7d72f381433cedb80cfda916dc31338c737645517420774177e1073c"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/quality.py",
+      "git_path": "src/twdata/quality.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "2aae0c61bc6ca6026f7a51e22834940c9e3382e8f4eda5d80069035699c89277"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/registry.py",
+      "git_path": "src/twdata/registry.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "cf081a448a975e9c7e4cda189cbfb1cf2013be335124f13c76ff69241834d133"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/schema.py",
+      "git_path": "src/twdata/schema.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "19c8e54df05d778fb3430ad8ec577bd12e9c02cebf224d2540b7db6eb9ad9c14"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/share.py",
+      "git_path": "src/twdata/share.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "94e91edbf29ffd57cd4d44cc01d7dcfa67d9e000052d9adfc69b8f70c7deacfa"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twdata/universe.py",
+      "git_path": "src/twdata/universe.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "a73ef56e30bea8f8ba4982d3c945970ed2e532a7a7807d3dc0d1f7ee97693f0b"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twrisk/__init__.py",
+      "git_path": "src/twrisk/__init__.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "e2728c5d60f28f50f581c1c8a6fc596599a2bf851f69035a1103955b01f8687a"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twrisk/evaluate.py",
+      "git_path": "src/twrisk/evaluate.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "b151ea570005c98dec822e719c8cc048082ec888d33e88a50067a0a732384454"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twrisk/features/__init__.py",
+      "git_path": "src/twrisk/features/__init__.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "0f9a49500cb2f6e0b60395a80da41f004b87bf878952e891a17df807b9aefcfc"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twrisk/features/candle.py",
+      "git_path": "src/twrisk/features/candle.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "329c6bc7772aa0745f345ac5c25d42bc803b7d236d202cb7125e964613b8ace5"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twrisk/features/dynamics.py",
+      "git_path": "src/twrisk/features/dynamics.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "862788951bbf0222df91a2aaae5a7cb9570911c1223b20952a93695b52915220"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twrisk/features/margin.py",
+      "git_path": "src/twrisk/features/margin.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "46ea707d0a31dab3cbdfeab5067eda02aabf3dc8287d042c60b50bbab7669637"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twrisk/features/market.py",
+      "git_path": "src/twrisk/features/market.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "258238ca49f636fc55ff9516f24dfcaae47bbfc5847dc8a7b7a5cfc7923286e8"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twrisk/features/paper.py",
+      "git_path": "src/twrisk/features/paper.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "a8cf688147c3ca1c76fe489cad4e22cf7ea4640d2004ef146beed266d12dab64"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twrisk/features/technical.py",
+      "git_path": "src/twrisk/features/technical.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "39ae176cd110b0c9c28055cf472361e4adba93b7a32fc4cb2c225a304ff4084c"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twrisk/labels.py",
+      "git_path": "src/twrisk/labels.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "d1236e32d90dae36b1880257ffd674b49acfe0f19d92f9eab63322e67d52447f"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twrisk/models/__init__.py",
+      "git_path": "src/twrisk/models/__init__.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "11b8425d3eea6c5c053731209c9ba08edc7b343d43eca78026e62d622220515a"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twrisk/sequences.py",
+      "git_path": "src/twrisk/sequences.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "eb068c69ce03512ba5438c6c209a56819b3ea20dba0b4494b59d3118001c1ccf"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/src/twrisk/splits.py",
+      "git_path": "src/twrisk/splits.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "df51712cd5d095e6709ff8b24e281712ba00c18153a1791c17e51a9621efe94f"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/candle_patterns.py",
+      "git_path": "notebooks/danny/candle_patterns.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "a9022d810946294a4bbb76a452a3d5f5d4ba8e2ffcc0f96fc24acdbcdc280e5d"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/dynamics_check.py",
+      "git_path": "notebooks/danny/dynamics_check.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "12e8a7903cc98a0e4951ec73391fe684613e7590eb3dafc6d46005cc1cfe7241"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/feature_selection.py",
+      "git_path": "notebooks/danny/feature_selection.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "0475baf73cb52d451beaa20becf6c31395787c27b7d8ed46cf1a1b949d50117c"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/final_test.py",
+      "git_path": "notebooks/danny/final_test.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "2a219e1e9981ee82ea2b699778ca75a3c072ef1559db9a161684998133385b90"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/kr_chung_crash.py",
+      "git_path": "notebooks/danny/kr_chung_crash.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "773fa5dee45a50fc41a88d9f67ba654a7f3111b61acfd26f2f1ed6dbcd63de5d"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/kr_chung_experiments.py",
+      "git_path": "notebooks/danny/kr_chung_experiments.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "af70646ba10d508d7e4415216c32f6803a1e97ee60bfec975761e8edcf6252cf"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/kr_paper_label_check.py",
+      "git_path": "notebooks/danny/kr_paper_label_check.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "f7887b2c12e395aa67edf13a9faac3b0d5ca24d8ab3c2c572100e028a4a7f162"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/kr_vs_sota.py",
+      "git_path": "notebooks/danny/kr_vs_sota.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "f00d5e6739cbad08b04a64284f3edd5f4f2c78fdfdc04580de73e992533f8b26"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/kr_vs_sota_direction.py",
+      "git_path": "notebooks/danny/kr_vs_sota_direction.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "e063a8e158fa0dc467f0a1898e0c6ad8db5909a780847dfb522d13710ea1f097"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/label_sensitivity.py",
+      "git_path": "notebooks/danny/label_sensitivity.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "0cd93574bec85ba49b1ea557e969b0b4af9cdc8968867b818944bf94e96a6dde"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/make_report_figures.py",
+      "git_path": "notebooks/danny/make_report_figures.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "a51d65708092ca8f771a63c14f72d240179b2693c00d60c7b34b3a34558263bd"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/margin_and_mars.py",
+      "git_path": "notebooks/danny/margin_and_mars.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "dcfc8f302d3e947bc032d4e792b281a7197029443fe19bbff61723e3123f2a90"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/market_check.py",
+      "git_path": "notebooks/danny/market_check.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "d91c4b6c68ea9205970730e867db504a8cfb523def33f56c60160b1354c93d87"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/model_comparison.py",
+      "git_path": "notebooks/danny/model_comparison.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "b8c84af2e40b47f84be120851f9e4ebae4c27a6abb66ffe56e76469b9cf61079"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/model_zoo.py",
+      "git_path": "notebooks/danny/model_zoo.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "4cc390e6d786dcfba425cfdd901bfb37991a4db6005fa7d8ab1949b9c64db876"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/paper_indicators.py",
+      "git_path": "notebooks/danny/paper_indicators.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "3587d3b2bb1f0d7de417939dc8b90020b72d4930a3ebcfc69370f276fd70dcd7"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/settings_check.py",
+      "git_path": "notebooks/danny/settings_check.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "54499faecf3b8e86ea44668789e68aa11b14e90d57c2d455e821e1e205570c0b"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/shap_frozen.py",
+      "git_path": "notebooks/danny/shap_frozen.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "b66c564429bcde7a1ed186454f53299b4ebbc158b0e32e05e01dacbd6cd2d3ec"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/sota_label_breakdown.py",
+      "git_path": "notebooks/danny/sota_label_breakdown.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "20137adda645400e1888c60fa31eadab70e539807c985d9f4c9676b5c375aa28"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/training_years.py",
+      "git_path": "notebooks/danny/training_years.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "ebe96531378c61c6bf9ff6c9d7fe42641bafac7468788ea164b071103f703177"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/notebooks/danny/try_features.py",
+      "git_path": "notebooks/danny/try_features.py",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "434555c7e82e16580948abbe3aa5cc8e141c2f61b14615ce6907503531281d8d"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/pyproject.toml",
+      "git_path": "pyproject.toml",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "c32c7df11cbc5484908421ed2c6d185faa0bccbebd12f83c1b12360011bd732e"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/docs/REPORT_KIT.md",
+      "git_path": "docs/REPORT_KIT.md",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "f1c3c6cca0bde21815a7a2d1198e75f00e5eaf568f45091864a59f053cf0e344"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/docs/DATA_LAYER.md",
+      "git_path": "docs/DATA_LAYER.md",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "8bf177f05a3ac074e4ba5709dddd34ba956aa0d77bb175fb3ac5b3cd4f61f685"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/docs/LABELS.md",
+      "git_path": "docs/LABELS.md",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "62e1953bc2afb3c6bd47dd60524f2d7534ee91f20b98f69fee5303289f0f8d3d"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/docs/LABEL_SENSITIVITY.md",
+      "git_path": "docs/LABEL_SENSITIVITY.md",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "2837c2d21a0cb7ab05b6530693863a405882495af1f0e0a92396ecd0b9e77926"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/docs/DYNAMICS_CHECK.md",
+      "git_path": "docs/DYNAMICS_CHECK.md",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "fed79c3e01e62645162510ba23b2d8333e535a3166f5da40432aebfb2c3cb350"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/docs/SETTINGS_CHECK.md",
+      "git_path": "docs/SETTINGS_CHECK.md",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "d718d823bae6e936530fdaef38c99d54305c85c4ee8b33e6ee64f52aa7c51fdc"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/docs/MARKET_CHECK.md",
+      "git_path": "docs/MARKET_CHECK.md",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "c0ef74ae3f1ffc4b3506bf4ced2e9583ee5d78dfa241eb7616e1cc53b599edfb"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/docs/KR_CHUNG_COMPARISON.md",
+      "git_path": "docs/KR_CHUNG_COMPARISON.md",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "6f9c698e693c13297e0462b030ca2607306d1c312447c638da5f802c136bcc39"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/docs/KR_SOTA_COMPARISON.md",
+      "git_path": "docs/KR_SOTA_COMPARISON.md",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "0841881b1e046a8f3b822b3c3dc747fed0ceeba87b8111781707e46bd010990e"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/docs/FINAL_TEST.md",
+      "git_path": "docs/FINAL_TEST.md",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "8ae87105c55cd640db5e7b738a5c03c3e389d97c3bcfa70a96c11b43b2802843"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/docs/EVALUATION.md",
+      "git_path": "docs/EVALUATION.md",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "cffa29fe4cd36e9c5ff400286400a5174f09e26ccb3c2fb163baeb2a4b693c50"
+    },
+    {
+      "path": "sources/feature_source_7ccd418/docs/MARKET_DATA.md",
+      "git_path": "docs/MARKET_DATA.md",
+      "commit": "7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2",
+      "sha256": "bdd541a8c6c6dd2f7b055d3a884731491951a621148ffcda9f1677f130516634"
+    }
+  ],
+  "reviewer_checklist_sha256": "1271777b39b06785f919a870d880ffc24a1965d6c19537b17f29b5e55c4fe5d3"
+}

@@ -1,0 +1,5 @@
+﻿period,n,high_minus_low_pp,lo_pp,hi_pp,source_commit,source_document,analysis_type
+Exploration2019-2023,15096,-15.1,-24.9,-5.2,7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2,docs/MARKET_CHECK.md,descriptive; classifier-independent; original20-session1000bootstrap
+Confirmation2016-2018,6334,-3.2,-11.1,5.0,7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2,docs/MARKET_CHECK.md,descriptive; classifier-independent; original20-session1000bootstrap
+Development2016-2023,21430,-13.6,-21.1,-5.7,7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2,docs/MARKET_CHECK.md,descriptive; classifier-independent; original20-session1000bootstrap
+Market-adjusted2016-2023,21430,-7.2,-11.6,-2.9,7ccd4183a3389250d1ac8f0377aae7d7eaf37cd2,docs/MARKET_CHECK.md,descriptive; classifier-independent; original20-session1000bootstrap

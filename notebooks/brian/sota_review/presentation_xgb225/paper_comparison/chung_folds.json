@@ -1,0 +1,142 @@
+[
+  {
+    "fold": 0,
+    "train": [
+      0,
+      15
+    ],
+    "valid": [
+      16,
+      17
+    ],
+    "test": 19,
+    "validation_start": "2021-03-31",
+    "test_date": "2021-12-30"
+  },
+  {
+    "fold": 1,
+    "train": [
+      2,
+      17
+    ],
+    "valid": [
+      18,
+      19
+    ],
+    "test": 21,
+    "validation_start": "2021-09-30",
+    "test_date": "2022-06-30"
+  },
+  {
+    "fold": 2,
+    "train": [
+      4,
+      19
+    ],
+    "valid": [
+      20,
+      21
+    ],
+    "test": 23,
+    "validation_start": "2022-03-31",
+    "test_date": "2022-12-30"
+  },
+  {
+    "fold": 3,
+    "train": [
+      6,
+      21
+    ],
+    "valid": [
+      22,
+      23
+    ],
+    "test": 25,
+    "validation_start": "2022-09-30",
+    "test_date": "2023-06-30"
+  },
+  {
+    "fold": 4,
+    "train": [
+      8,
+      23
+    ],
+    "valid": [
+      24,
+      25
+    ],
+    "test": 27,
+    "validation_start": "2023-03-31",
+    "test_date": "2023-12-29"
+  },
+  {
+    "fold": 5,
+    "train": [
+      10,
+      25
+    ],
+    "valid": [
+      26,
+      27
+    ],
+    "test": 29,
+    "validation_start": "2023-09-28",
+    "test_date": "2024-06-28"
+  },
+  {
+    "fold": 6,
+    "train": [
+      12,
+      27
+    ],
+    "valid": [
+      28,
+      29
+    ],
+    "test": 31,
+    "validation_start": "2024-03-29",
+    "test_date": "2024-12-31"
+  },
+  {
+    "fold": 7,
+    "train": [
+      14,
+      29
+    ],
+    "valid": [
+      30,
+      31
+    ],
+    "test": 33,
+    "validation_start": "2024-09-30",
+    "test_date": "2025-06-30"
+  },
+  {
+    "fold": 8,
+    "train": [
+      16,
+      31
+    ],
+    "valid": [
+      32,
+      33
+    ],
+    "test": 35,
+    "validation_start": "2025-03-31",
+    "test_date": "2025-12-31"
+  },
+  {
+    "fold": 9,
+    "train": [
+      18,
+      33
+    ],
+    "valid": [
+      34,
+      35
+    ],
+    "test": 37,
+    "validation_start": "2025-09-30",
+    "test_date": "2026-06-30"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "task": "Chung Taiwan transfer",
+  "n": 18018,
+  "counted_horizon": "60 valid stock quotes, not a shared-calendar 60-session bound",
+  "market_session_span_median": 60.0,
+  "market_session_span_p95": 62.0,
+  "market_session_span_max": 311,
+  "more_than60_market_sessions": 1675,
+  "more_than70_market_sessions": 258,
+  "more_than120_market_sessions": 16
+}

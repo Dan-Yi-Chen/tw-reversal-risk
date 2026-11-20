@@ -1,0 +1,154 @@
+{
+  "main_LightGBM225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\main_LightGBM225_predictions.parquet",
+    "sha256": "d75a012e32560b68266630591ef1d8dab9defc2fdc90a9db9e2bea6521ef9dd4"
+  },
+  "main_Kang_XGBoost12_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\main_Kang_XGBoost12_predictions.parquet",
+    "sha256": "567c0f582ee8370544d71679c9be7535b6ea211e5e989c9e523e43ddacf88be9"
+  },
+  "main_Kang_LSTM100_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\main_Kang_LSTM100_predictions.parquet",
+    "sha256": "4e409e04267bcb14c69dfef8d9bf7a2d027bdd081e8324a93a4f29311f2fb8cd"
+  },
+  "main_Chung_CatBoost225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\main_Chung_CatBoost225_predictions.parquet",
+    "sha256": "af8bc882eec558ad8603fc8562267902d70b7c22be225cd9a85ca889c26e2a8f"
+  },
+  "main_Chung_CatBoostP22_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\pit_main_Chung_CatBoostP22_predictions.parquet",
+    "sha256": "c1414b24e4ab833e5416df03d60cc7dfc3d64484f7c640bbf877d8387269627e"
+  },
+  "kang_LightGBM225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\kang_LightGBM225_predictions.parquet",
+    "sha256": "39ffb6bc78bb7a7ca87947f67f5e1017344fee7fd9b3fde1effbb9b3c93670b4"
+  },
+  "kang_Kang_XGBoost12_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\kang_Kang_XGBoost12_predictions.parquet",
+    "sha256": "4faeccc3145c58b3959556e450b366419b65d6e98159e0fc1adb7e66d75ca39e"
+  },
+  "kang_Kang_LSTM100_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\kang_Kang_LSTM100_predictions.parquet",
+    "sha256": "f21ee9ccf4dfd7eb2e51ac3b0f7b3ccaef653e0698639e4cae40a31242afe111"
+  },
+  "chung_0_LightGBM225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_0_LightGBM225_predictions.parquet",
+    "sha256": "2884c41e749fdd62294eba9fd9f5bcbb1f3642d95446e0bdaf7050290b6e5b36"
+  },
+  "chung_0_Chung_CatBoost225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_0_Chung_CatBoost225_predictions.parquet",
+    "sha256": "a234a2ccd6af2cbc1244e038cb3c512c4bc56b0eb13a54614e41b5e3904aafa3"
+  },
+  "chung_0_Chung_CatBoostP22_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\pit_chung_0_Chung_CatBoostP22_predictions.parquet",
+    "sha256": "28d70d58aab7745e2e28bf56abaee5efd13d89f10f9f0fa936005d3ccd541102"
+  },
+  "chung_1_LightGBM225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_1_LightGBM225_predictions.parquet",
+    "sha256": "9765279381d4dcab808bac9f97d5f9a6dccaa90d0a88f3a354038ef63a22922b"
+  },
+  "chung_1_Chung_CatBoost225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_1_Chung_CatBoost225_predictions.parquet",
+    "sha256": "d91547e13df6611f8cc1a3a44b42ed4a1c099475f19184ac6bb06a97dd460de0"
+  },
+  "chung_1_Chung_CatBoostP22_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\pit_chung_1_Chung_CatBoostP22_predictions.parquet",
+    "sha256": "8841263bbc625af0e85d5971dd23fad1d83e2cf442a300a585398960f8c2f8ac"
+  },
+  "chung_2_LightGBM225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_2_LightGBM225_predictions.parquet",
+    "sha256": "36728330a8af83c6dfd429276beaf3df33f5e7d955a195081ab78e082e5c1732"
+  },
+  "chung_2_Chung_CatBoost225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_2_Chung_CatBoost225_predictions.parquet",
+    "sha256": "356c91eb251425768b357d0613543165bbaddc7d62e295364e3a80f30c06ba3a"
+  },
+  "chung_2_Chung_CatBoostP22_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\pit_chung_2_Chung_CatBoostP22_predictions.parquet",
+    "sha256": "f4f92d491e2314c796f01ea8f757f3cca575ead0ab8009cd3f67421fda33da19"
+  },
+  "chung_3_LightGBM225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_3_LightGBM225_predictions.parquet",
+    "sha256": "392f600e950449a5f834429e4065926165de8d2b0724f724ed939e0e834ed187"
+  },
+  "chung_3_Chung_CatBoost225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_3_Chung_CatBoost225_predictions.parquet",
+    "sha256": "05389aca735c0f2866f3fc8d6602af7a46199d465456c22c6cbec1ad745a0384"
+  },
+  "chung_3_Chung_CatBoostP22_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\pit_chung_3_Chung_CatBoostP22_predictions.parquet",
+    "sha256": "aa943683c309b6f0551cdc459a6fa8a1ffd80a7e2fcb8999f56c997b0fabb922"
+  },
+  "chung_4_LightGBM225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_4_LightGBM225_predictions.parquet",
+    "sha256": "ebc2cecc37b334a069b1d7ca2d227d82df800537aaa08287aec8c96d961a9f0e"
+  },
+  "chung_4_Chung_CatBoost225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_4_Chung_CatBoost225_predictions.parquet",
+    "sha256": "85e7759fd679f6cda39874ad46f4e47cb88bd2f0e0c397c5bb2728c8f8dae5d0"
+  },
+  "chung_4_Chung_CatBoostP22_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\pit_chung_4_Chung_CatBoostP22_predictions.parquet",
+    "sha256": "8666c0604e26b083a0f9cb0252191d30f952b84e97dc4fcf2dfc224b7c10b388"
+  },
+  "chung_5_LightGBM225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_5_LightGBM225_predictions.parquet",
+    "sha256": "8b85b69114649e5359ded211e66b0e70d05b5220db7d46e77db4092c694a62bc"
+  },
+  "chung_5_Chung_CatBoost225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_5_Chung_CatBoost225_predictions.parquet",
+    "sha256": "25a39b1eb03341716312ba2d51ccdf3b47bde01e88b839aeaec9e31590fc104d"
+  },
+  "chung_5_Chung_CatBoostP22_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\pit_chung_5_Chung_CatBoostP22_predictions.parquet",
+    "sha256": "46cc2245606c0ae635f4ecaa03aae186d6b3009b365d067740bd58795ab63687"
+  },
+  "chung_6_LightGBM225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_6_LightGBM225_predictions.parquet",
+    "sha256": "c1237dbeb2a5b6e58bce1c9d17ff5fac92da7e5987fc808ca7b193d889197440"
+  },
+  "chung_6_Chung_CatBoost225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_6_Chung_CatBoost225_predictions.parquet",
+    "sha256": "bec5b80325babee426058e4750396c138ea3170311193e7dd51e1b1403720966"
+  },
+  "chung_6_Chung_CatBoostP22_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\pit_chung_6_Chung_CatBoostP22_predictions.parquet",
+    "sha256": "9dbe7538f854f1f68a1826193454d56df56dce13ede598c2c74d5db8bebe32f6"
+  },
+  "chung_7_LightGBM225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_7_LightGBM225_predictions.parquet",
+    "sha256": "40311a5c54e453f7ef5007db2fff344a353951db5a00a4c1331860ddfbbcc314"
+  },
+  "chung_7_Chung_CatBoost225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_7_Chung_CatBoost225_predictions.parquet",
+    "sha256": "44f18f9c590bf69d0b97a1ca41fc369161b56944dc4c1636054426f379a2093b"
+  },
+  "chung_7_Chung_CatBoostP22_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\pit_chung_7_Chung_CatBoostP22_predictions.parquet",
+    "sha256": "679fe190ad07b18eb725a786e8a6c0084a97572f29b2f796962b2a5b61f74625"
+  },
+  "chung_8_LightGBM225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_8_LightGBM225_predictions.parquet",
+    "sha256": "af117e6435bfd4a51a0ed2b91cf1a5b4d4f5b2da9b0588de9f30b9c545139d7f"
+  },
+  "chung_8_Chung_CatBoost225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_8_Chung_CatBoost225_predictions.parquet",
+    "sha256": "4664dc6d707d93492ed19a9a5b3e5bb93f030cfb76c0f6b1a6f9a40e2ed2581e"
+  },
+  "chung_8_Chung_CatBoostP22_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\pit_chung_8_Chung_CatBoostP22_predictions.parquet",
+    "sha256": "7575f91cd670fa769adf767c0b833e5a6ebd0d55f33e3a176e0ab5d00dcb0190"
+  },
+  "chung_9_LightGBM225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_9_LightGBM225_predictions.parquet",
+    "sha256": "5f67d7571b45de0537ef23777ba59a785f0a19d9e6512f039cd9415525c45273"
+  },
+  "chung_9_Chung_CatBoost225_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\chung_9_Chung_CatBoost225_predictions.parquet",
+    "sha256": "7b9b6bc01bf3aea12866b39d75f59ffd233a39652f1147000883cf918a70dda4"
+  },
+  "chung_9_Chung_CatBoostP22_predictions.parquet": {
+    "source": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\reference225\\pit_chung_9_Chung_CatBoostP22_predictions.parquet",
+    "sha256": "cf592ca03b05451da70fe0871e2511450ace19284d916ab6ac8c3d46475f9f51"
+  }
+}
