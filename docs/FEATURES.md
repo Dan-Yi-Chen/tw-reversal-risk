@@ -10,6 +10,7 @@
 - 融資融券是唯一三年都有幫助的一組(開發期 +0.011、+0.012、+0.014,三年的區間都不含 0;測試期 +0.009)。
 - 論文的指標 9 個、K 線型態 15 個加進去,開發期都沒有幫助(三年的區間都含 0;K 線型態也跟「多 15 欄亂數」的對照組分不出來)。
 - 外部市場狀態 9 個(`market_features`:VIX、加權指數波動、美股、費半、韓股、黃金、油價、匯率、美債)加進去也沒有幫助(−0.000、−0.017、+0.006);大盤狀態的描述性發現見 [`MARKET_CHECK.md`](MARKET_CHECK.md)。
+- 特徵的方向和加速度 159 個(`dynamics_features`:66 個特徵和大盤 9 個指標各自的近 5 天變化、變化的變化)加進去,開發期 +0.005、−0.002、+0.000,2017–2018 往回測也沒有重現 → 不採用,見 [`DYNAMICS_CHECK.md`](DYNAMICS_CHECK.md)。
 - 單一特徵幾乎看不出方向;挑「重要」的特徵也挑不出比較好的組合。
 
 ![各種特徵加進去之後 AUROC 多多少](figures/zh/06_feature_gains.png)
@@ -195,6 +196,21 @@ ext = market_features(px)          # code、date + 9 欄;美國的序列隔一�
 ```
 
 跟凍結的 66 個比:`python notebooks/danny/try_features.py twrisk.features:market_features`。開發期沒有幫助,結果和大盤狀態的研究在 [`MARKET_CHECK.md`](MARKET_CHECK.md)。
+
+## 方向與加速度(另一個函式)
+
+159 個新特徵放在 `dynamics_features`:凍結的 66 個特徵各自的「近 5 天變化」`_d5`(方向)和「變化的變化」`_a5`(加速度)132 個,
+加上大盤 9 個指標(加權指數、騰落線、漲跌家數比、站上均線比例、新高減新低、下跌家數與金額)的水準、方向、加速度 27 個。
+加上原本的 66 個 = 225 個。欄位和算法寫在 `src/twrisk/features/dynamics.py` 最上面:
+
+```python
+from twrisk.features import dynamics_features
+
+new = dynamics_features(px)        # code、date + 159 欄;預設只算急漲事件那幾天
+```
+
+跟凍結的 66 個比:`python notebooks/danny/try_features.py twrisk.features:dynamics_features`;四組、三級判準、2017–2018 往回測用
+`python notebooks/danny/dynamics_check.py`(`--confirm`)。結果在 [`DYNAMICS_CHECK.md`](DYNAMICS_CHECK.md):沒有確認,不進主模型。
 
 ## K 線型態(另一個函式)
 

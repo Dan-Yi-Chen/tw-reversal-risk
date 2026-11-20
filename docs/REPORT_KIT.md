@@ -130,6 +130,7 @@ AUROC（ROC 曲線下面積）：隨便挑一個「反轉」事件和一個「�
 | 論文的指標 9 個（66 → 75） | −0.002／+0.002／+0.001，區間都含 0 | 沒有幫助 |
 | K 線型態 15 個（66 → 81） | −0.003／+0.002／+0.005，跟對照組分不出來 | 沒有幫助 |
 | 外部資料 9 個（66 → 75；VIX、加權指數波動、美股、費半、韓股、黃金、油價、匯率、美債） | −0.000／−0.017／+0.006，區間都含 0 | 沒有幫助（第 6.3 節） |
+| 方向和加速度 159 個（66 → 225；66 個特徵和大盤 9 個指標各自的近 5 天變化、變化的變化） | +0.005／−0.002／+0.000，區間都含 0；2017–2018 往回測 −0.0005（−0.013～+0.013）；測試期（舊資料包，只看一次）+0.019，大多來自大盤時機 | 沒有確認（[`DYNAMICS_CHECK.md`](DYNAMICS_CHECK.md)） |
 | 對照組：15 欄亂數 | −0.001／−0.002／+0.004 | （用來比較） |
 | 背離 6 個（梯度提升樹，22 → 28；舊資料包的初步檢查） | +0.008／+0.002／+0.010，區間都含 0 | 改善不大 |
 | 挑「重要」的 25 個特徵 | 2023 年 0.542，比全部 71 個低 0.016；隨機挑 25 個平均 0.545 | 沒有幫助 |
@@ -498,6 +499,8 @@ python notebooks/danny/make_report_figures.py
 | SHAP 前 15 名、各組合計、三年排名相關 | `python notebooks/danny/shap_frozen.py` |
 
 第 6.3 節外部資料的數字寫在 [`MARKET_CHECK.md`](MARKET_CHECK.md)，用 `python notebooks/danny/try_features.py twrisk.features:market_features`（加進模型）和 `python notebooks/danny/market_check.py`（大盤波動三等分、扣掉大盤）重現，都只用開發期。
+
+「方向和加速度」那一列（225 個）的數字寫在 [`DYNAMICS_CHECK.md`](DYNAMICS_CHECK.md)，用 `python notebooks/danny/dynamics_check.py`（開發期）和 `--confirm`（2017–2018 往回測）重現；測試期那一次是 11-17 用舊資料包的紀錄，程式不跑測試期。
 
 第 6.1 節「設定再檢查」的數字（調參、樣本權重、門檻與機率、十等分、2019–2020 驗證年）都寫在 [`SETTINGS_CHECK.md`](SETTINGS_CHECK.md)，
 用 `python notebooks/danny/settings_check.py` 重現（約 5 分鐘，只用開發期）。
