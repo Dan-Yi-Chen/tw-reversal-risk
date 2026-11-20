@@ -1,0 +1,18 @@
+{
+  "events": 9244,
+  "feature_count": 225,
+  "logodds_additivity_verified": true,
+  "probability_vs_mean_logodds_spearman": 0.9999994382932753,
+  "top3": [
+    "mkt_taiex_gap20_d5",
+    "w_high_gap_52",
+    "mkt_nh_nl60"
+  ],
+  "group_counts": {
+    "Daily K": 81,
+    "Weekly K": 69,
+    "Divergence": 18,
+    "Margin": 30,
+    "Market breadth": 27
+  }
+}

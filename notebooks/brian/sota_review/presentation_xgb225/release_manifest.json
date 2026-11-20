@@ -1,0 +1,22 @@
+{
+  "presentation": "group_A_team_03_final_report_v8_XGBoost225.pptx",
+  "sha256": "66f37b536a8fff9d2cbd87807973e6d206d8a54e3071c5a001dbd2ed1c3da3a4",
+  "slides": 52,
+  "hidden": [
+    33,
+    40
+  ],
+  "recordings_preserved": 13,
+  "protected_source_files_unchanged": 61,
+  "independent_prediction_metrics": "passed",
+  "native_tables_and_chart": "passed",
+  "source_v7_unchanged": true,
+  "full_project_pytest": "not run; no production-source changes",
+  "no_data_checks": "CSV verifier, CLI help and fresh-run plan-only passed",
+  "native_powerpoint_playback": "not performed",
+  "source_audit": "source_audit.json",
+  "direct_source_references": 96,
+  "source_snapshot_python_files": 61,
+  "remote_latest_main_verified": false,
+  "push_and_pr_done": false
+}

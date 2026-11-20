@@ -1,0 +1,32 @@
+{
+  "catboost_preprocessing": "Public author code fills raw missing values with zero before StandardScaler. This fixed transfer fits StandardScaler ignoring NaN, then replaces transformed NaN with zero (mean imputation). It is not identical to author preprocessing. Fits are retained unchanged, and both CatBoost transfers are labelled partial/predefined-preset implementations.",
+  "population": "Author Korean sample requires some ROE history and filters consecutive zero-volatility quarters using next-quarter information. Taiwan sample instead requires current trailing60 volatility>0 and complete label horizon; no future suspension filter and no ROE availability filter.",
+  "wavelet": "Author public code consumes precomputed wavelets; exact preprocessing routine is absent. Taiwan db4,J3,symmetric,bias=True,past60 adjusted closes is explicit, not asserted identical to unpublished preprocessing.",
+  "225_missing_training": {
+    "main": {
+      "rows": 20027,
+      "missing_cells": 125316,
+      "total_cells": 4506075
+    },
+    "kang": {
+      "rows": 53770,
+      "missing_cells": 216104,
+      "total_cells": 12098250
+    }
+  },
+  "no_feedback": "No test-score-driven feature, hyperparameter, threshold or sample search. An independently identified time-availability error required refitting P22 with prediction-time price scaling. The corrected version replaces all original P22 results regardless of score; all other models remain frozen. See pit_correction.json.",
+  "point_in_time_wavelet": "P22 energy/SD originally used whole-snapshot backward adjustment. Final P22 uses division by adj_factor at prediction date, algebraically removing future corporate actions; 60 windows independently rebuilt from raw closes and actions with ex_date<=prediction date. Old P22 results are superseded regardless of score. See pit_correction.json and pit_verification.json.",
+  "legacy_scale_sensitivity": "A .637 common-price rescaling test on three stock prefixes changed DMI/ADX/MFI values in the unchanged source implementation, due to strict equality/sign comparisons and floating ties. Paper-feature extra9 were unchanged. No protected source edits or extra model feedback fits were made. Historical comparisons use the same frozen source snapshot; they are not a certification that the legacy feature pipeline is exactly invariant to future adjustment factors. Full PIT indicator validation and tie-tolerant calculations remain an implementation issue.",
+  "lstm_training_details": "Source Table II reports architecture,2235parameters,and size0.01MB. The 0.01 in that table is NOT a learning rate. This transfer fixes Adam lr0.01,batch512,max30epochs,patience5; those optimization details are not fully specified by the paper. Architecture matches, full training implementation is approximate.",
+  "horizon_counting": {
+    "task": "Chung Taiwan transfer",
+    "n": 18018,
+    "counted_horizon": "60 valid stock quotes, not a shared-calendar 60-session bound",
+    "market_session_span_median": 60.0,
+    "market_session_span_p95": 62.0,
+    "market_session_span_max": 311,
+    "more_than60_market_sessions": 1675,
+    "more_than70_market_sessions": 258,
+    "more_than120_market_sessions": 16
+  }
+}

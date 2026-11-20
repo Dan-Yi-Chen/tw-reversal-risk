@@ -1,0 +1,18 @@
+{
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "packages": {
+    "matplotlib": {
+      "version": "3.11.2",
+      "file": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\workspace\\.chart_deps\\matplotlib\\__init__.py"
+    },
+    "pandas": {
+      "version": "3.0.1",
+      "file": "C:\\Users\\User\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\site-packages\\pandas\\__init__.py"
+    },
+    "numpy": {
+      "version": "2.5.4",
+      "file": "D:\\tw-reversal-risk\\notebooks\\brian\\_archive\\workspace\\.chart_deps\\numpy\\__init__.py"
+    }
+  },
+  "purpose": "Scientific figures; model fitting uses environment_models.json"
+}

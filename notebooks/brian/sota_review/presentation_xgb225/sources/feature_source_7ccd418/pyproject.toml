@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "twdata"
+version = "0.1.0"
+description = "台股公開資料(上市/上櫃/創新板)下載與清洗 —— Short-Term Reversal Risk 專題用"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0",
+    "pyarrow>=14.0",
+    "numpy>=1.24",
+    "FinMind>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+models = ["scikit-learn>=1.4", "lightgbm>=4.0", "xgboost>=2.0", "catboost>=1.2"]   # 模型實驗用(notebooks/),共用程式不需要
+
+[project.scripts]
+twdata = "twdata.cli:main"
+krdata = "krdata.cli:main"     # 韓股(跟 SOTA 論文比較用),見 docs/KR_DATA.md
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "data: 讀本機 data/ 的資料檢查(不是程式檢查)。run.sh / run.ps1 第 4 步不跑,資料由第 7 步的 doctor 檢查",
+]
