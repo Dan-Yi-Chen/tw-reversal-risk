@@ -4,7 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 ROOT=Path(__file__).resolve().parent
-DATA=Path('data/shap_frozen') if Path('data/shap_frozen/importance.csv').exists() else Path('/mnt/data')
+DATA=Path('data/shap_dynamics') if Path('data/shap_dynamics/importance.csv').exists() else Path('/mnt/data')
 OUT=ROOT/'charts_v2';OUT.mkdir(exist_ok=True)
 imp=pd.read_csv(DATA/'importance.csv').sort_values('rank')
 group=pd.read_csv(DATA/'group_importance.csv')
