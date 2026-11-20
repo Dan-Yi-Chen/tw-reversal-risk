@@ -100,3 +100,4 @@ for name, tr, va in walk_forward(lab):
 - `settings_check.py`:報告設定再檢查(只用開發期):巢狀調參 40 組、樣本權重(平均獨特性)、門檻與機率、2019–2020 兩個驗證年、模型分數十等分。結果寫在 `docs/SETTINGS_CHECK.md`;`--quick` 約 1 分鐘只測程式。
 - `market_check.py`:外部資料的研究(只用開發期):大盤波動三等分的反轉比例(2019–2023 探索、2016–2018 確認)、扣掉大盤的標籤看效果還在不在。外部特徵加進模型用 `try_features.py twrisk.features:market_features`。結果寫在 `docs/MARKET_CHECK.md`;`--placebo` 只測程式。
 - `training_years.py`:十年資料包多了 2016–2018 年的訓練資料,開發期、測試期的 AUROC 各變多少(同一批事件,只改訓練從哪一年開始)。結果寫在 `docs/FINAL_TEST.md`「跟第一次跑比」。
+- `dynamics_check.py`:特徵的方向和加速度(66 個特徵各自的近 5 天變化、變化的變化,加上大盤 9 個指標,一共 225 個)有沒有比 66 個好:開發期四組、三級判準、拆解(同一天挑股票 vs 挑日子);`--confirm` 是 2017–2018 往回測。特徵在 `twrisk.features.dynamics`,也可以用 `try_features.py twrisk.features:dynamics_features`。結果寫在 `docs/DYNAMICS_CHECK.md`;`--quick` 只測程式。
