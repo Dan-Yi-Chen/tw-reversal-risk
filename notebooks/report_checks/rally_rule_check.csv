@@ -1,0 +1,49 @@
+section,item,report,computed,match
+Table 3.2,5%: events,78561.000000,78561.000000,True
+Table 3.2,5%: fewest in one year,11450.000000,11450.000000,True
+Table 3.2,5%: reversal rate %,49.000000,48.981047,True
+Table 3.2,"5%: excess, points",1.700000,1.730186,True
+Table 3.2,5%: years with positive excess,4.000000,4.000000,True
+Table 3.2,10%: events,31823.000000,31823.000000,True
+Table 3.2,10%: fewest in one year,4026.000000,4026.000000,True
+Table 3.2,10%: reversal rate %,50.900000,50.928574,True
+Table 3.2,"10%: excess, points",3.700000,3.677713,True
+Table 3.2,10%: years with positive excess,4.000000,4.000000,True
+Table 3.2,15%: events,15096.000000,15096.000000,True
+Table 3.2,15%: fewest in one year,1698.000000,1698.000000,True
+Table 3.2,15%: reversal rate %,51.900000,51.914414,True
+Table 3.2,"15%: excess, points",4.700000,4.663554,True
+Table 3.2,15%: years with positive excess,5.000000,5.000000,True
+Table 3.2,20%: events,8153.000000,8153.000000,True
+Table 3.2,20%: fewest in one year,841.000000,841.000000,True
+Table 3.2,20%: reversal rate %,52.500000,52.483748,True
+Table 3.2,"20%: excess, points",5.200000,5.232888,True
+Table 3.2,20%: years with positive excess,5.000000,5.000000,True
+Table 3.2,30%: events,2585.000000,2585.000000,True
+Table 3.2,30%: fewest in one year,210.000000,210.000000,True
+Table 3.2,30%: reversal rate %,53.200000,53.230174,True
+Table 3.2,"30%: excess, points",6.000000,5.979314,True
+Table 3.2,30%: years with positive excess,5.000000,5.000000,True
+Table 3.2,all declines,253352.000000,253352.000000,True
+Table 3.2,"all declines, reversal rate %",47.300000,47.250860,True
+3.1.4,"excess at 15%, 60-day window",2.000000,2.018302,True
+3.1.4,"excess at 15%, 3-day window, 2016-2023",6.900000,6.896474,True
+3.1.4,"events, 3-day window, 2016-2023",13380.000000,13380.000000,True
+3.1.4,"excess at 15%, 5-day window, 2016-2023",5.200000,5.163126,True
+3.1.4,"events, 5-day window, 2016-2023",21498.000000,21498.000000,True
+3.1.4,"excess at 15%, 2016-2018",6.900000,6.945271,True
+3.1.4,"excess at 15%, 2024-2026",0.400000,0.414095,True
+3.1.4,"excess at 15%, 2024",2.400000,2.391580,True
+3.1.4,"excess at 15%, 2025",-1.900000,-1.894735,True
+3.1.4,"excess at 15%, 2026",-0.200000,-0.176324,True
+3.1.4,"neither barrier within 10 days, 2016-2023 %",49.000000,49.125500,True
+3.1.4,"neither barrier within 20 days, 2016-2023 %",26.000000,25.514001,True
+3.1.4,"neither barrier within 30 days, 2016-2023 %",15.000000,15.172382,True
+3.1.4,"excess at 15%, 2019-2023, 95% interval low",0.900000,0.881928,True
+3.1.4,"excess at 15%, 2019-2023, 95% interval high",8.200000,8.240855,True
+3.1.4,"20% minus 15%, 95% interval low",-0.500000,-0.458467,True
+3.1.4,"20% minus 15%, 95% interval high",1.600000,1.626408,True
+3.1.4,"excess at 15%, 2016-2018, 95% interval low",4.300000,4.248847,False
+3.1.4,"excess at 15%, 2016-2018, 95% interval high",9.700000,9.680964,True
+3.1.4,"excess at 15%, 2024-2026, 95% interval low",-2.700000,-2.695293,True
+3.1.4,"excess at 15%, 2024-2026, 95% interval high",3.500000,3.466810,True

@@ -1,0 +1,16 @@
+section,item,report,computed,match
+Q1,back at the start price within 60 days %,47.000000,46.822479,True
+Q2,"neither barrier, development events %",25.500000,25.514001,True
+Q2,"of the validation events, ended within 2% of the start %",6.200000,6.198615,True
+Q2,AUROC on those events,0.513000,0.512943,True
+Q2,AUROC change when training without the neither events,-0.003000,-0.002823,True
+Q3,smallest share removed %,1.000000,0.992053,True
+Q3,largest share removed %,2.500000,2.529786,True
+Q3,events before 2024,21498.000000,21498.000000,True
+Q3,removed in the final round,239.000000,239.000000,True
+Q3,of these from 2020-2021,0.000000,0.000000,True
+Q5-Q7,top 20% of the test events that rise 10% first %,32.000000,32.387045,True
+Q5-Q7,"smallest yearly lift, points",6.000000,6.122559,True
+Q5-Q7,"largest yearly lift, points",11.000000,11.437268,True
+Q5-Q7,"reversal rate, all events 2021-2026 %",54.000000,53.980225,True
+Q5-Q7,"reversal rate, flagged events %",63.800000,63.786242,True
