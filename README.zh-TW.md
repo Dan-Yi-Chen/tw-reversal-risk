@@ -14,39 +14,44 @@
 | 項目 | 內容 |
 |---|---|
 | 資料 | 台股上市、上櫃、創新板普通股，含已下市公司，2016-01-04～2026-11-16；事件 33,999 個；另有外部市場資料 13 個序列 |
-| 開發期 | 2016–2023：選特徵、選模型都只看這段，滾動驗證 2021、2022、2023 三年 |
-| 測試期 | 2024–2026：只拿來評估（模型只用 2016–2023 訓練；2026-10-27 寫好凍結規格才跑） |
-| 主模型 | LightGBM，66 個特徵（技術指標 56 個＋融資融券 10 個），參數事先定好、不調 |
+| 開發期 | 2016–2023：比較特徵和模型用這段，滾動驗證 2021、2022、2023 三年 |
+| 測試期 | 2024–2026：只拿來評估；但 225 個輸入和 XGBoost 是看過較早的測試結果之後才採用的，不算完全沒碰過 |
+| 主模型 | XGBoost，225 個輸入（基礎 66 個＋個股變化 132 個＋大盤 27 個），參數事先定好、不調，三個種子平均 |
+| 資料集 | [33,999 個事件，含標籤、全部輸入、模型分數](docs/DATASET.md)；不用股價資料就能重訓主模型 |
 
 ## 主要結果
 
-![各年 AUROC：主模型對上不用特徵的基準](docs/figures/zh/03_auroc_by_year.png)
+| 期間 | 事件 | 反轉比例 | 不用特徵的基準 AUROC | 主模型 AUROC |
+|---|---:|---:|---:|---:|
+| 2021 | 4,176 | 52.5% | 0.522 | 0.586 |
+| 2022 | 2,319 | 58.4% | 0.496 | 0.568 |
+| 2023 | 2,749 | 52.7% | 0.512 | 0.582 |
+| 2024 | 3,570 | 55.7% | 0.533 | 0.544 |
+| 2025 | 3,485 | 50.6% | 0.525 | 0.593 |
+| 2026（到 10/15） | 5,446 | 55.0% | 0.521 | 0.591 |
+| **測試期 2024–2026** | 12,501 | 54.0% | 0.527 | **0.578**（0.551～0.604） |
 
-每一年的 AUROC（點）和 95% 信賴區間（直線）。藍綠色是主模型，灰色是不用任何特徵的基準（只看第一根跌了多少）。右邊灰底是測試期。
+2021–2023 是驗證年，每一年都用更早的資料訓練。AUROC：隨便挑一個反轉事件和一個延續事件，模型給反轉事件比較高分的機率；0.5 是瞎猜，1 是全對。
 
-| | 開發期（2021–2023 平均） | 測試期 2024–2026 |
-|---|---:|---:|
-| 主模型 AUROC | 0.574 | 0.564（0.546～0.585） |
-| 不用特徵的基準 | 0.510 | 0.527 |
-| 模型分數最高的 20% 事件，實際反轉比例 | — | 63.3%（全部事件 54.0%） |
+- **模型有學到東西，但不多。** 測試期贏基準 0.052（95% 區間 0.026～0.074）；分數最高的 20% 事件有 62.9% 反轉，全部事件是 54.0%。
+- **2024 年比較弱**，只贏 0.011（−0.015～+0.037）。8 月大跌之後模型把分數調低，但那段事件照常反轉；這只解釋了一部分（[`weaker_2024.py`](notebooks/report_checks/weaker_2024.py)）。
+- **換模型差不多。** 同樣 225 個輸入，LightGBM 0.576、CatBoost 和隨機森林 0.573、邏輯迴歸 0.567，跟 XGBoost 的差距都不能確定。
+- **融資融券在開發期有幫助**：拿掉之後 2021–2023 平均少 0.007（0.004～0.011）。
 
-- **模型有學到東西，但不多。** 測試期三年合計確定贏基準（+0.038，區間 +0.016～+0.060），但 2024 年沒贏。
-- **換模型、加特徵，通常只動 0.01 左右。** 四種樹模型分不出高下，邏輯迴歸略差；三年都有幫助的只有融資融券。多了 2016–2018 年的訓練資料，開發期從 0.558 升到 0.574，測試期幾乎沒變。
-- **方向很難猜。** 在韓股照 SOTA 論文的任務重跑，我們的 AUC 比論文高，但高分來自猜「會不會大波動」；「先跌還是先漲」在台股、韓股都只有 0.54～0.59。
-
-AUROC：隨便挑一個反轉事件和一個延續事件，模型給反轉事件比較高分的機率；0.5 是瞎猜，1 是全對。
-完整的結果、每一節的數字和圖：[`docs/REPORT_KIT.md`](docs/REPORT_KIT.md)。
+第一次凍結的模型（LightGBM、66 個特徵）在同一批測試事件是 0.564（0.546～0.585）；`docs/` 裡期末報告之前寫的文件講的是那個模型。
+正式結果表：[`presentation_xgb225`](notebooks/brian/sota_review/presentation_xgb225/README.md)。
 
 ## 怎麼開始
 
 | 你要做什麼 | 看哪裡 |
 |---|---|
-| 整理期末報告、做投影片 | [`docs/REPORT_KIT.md`](docs/REPORT_KIT.md)；圖在 [`docs/figures/`](docs/figures/)（中文 `zh/`、英文 `en/`） |
+| 只想重訓主模型、看結果（約 20 秒，不用股價資料） | [`docs/DATASET.md`](docs/DATASET.md) |
+| 核對期末報告的數字 | [`notebooks/report_checks/README.md`](notebooks/report_checks/README.md) |
 | 第一次用：安裝、匯入資料包（約 10 分鐘） | [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) |
 | 試新特徵、算 SHAP、取 LSTM 的輸入序列 | [`notebooks/danny/README.md`](notebooks/danny/README.md) |
 | 改程式、開 PR | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 
-已經拿到資料包（`twdata_tidy_2016-01-04_2026-11-16_e0d7b104ee98.zip`）的話，在專案資料夾執行下面一行，就會建環境、安裝、測試、匯入、檢查。跑完印出的指紋要是 `e0d7b104ee98`。
+股價原始資料因為來源的使用條款不能公開轉傳，資料包只在組內。已經拿到資料包（`twdata_tidy_2016-01-04_2026-11-16_e0d7b104ee98.zip`）的話，在專案資料夾執行下面一行，就會建環境、安裝、測試、匯入、檢查。跑完印出的指紋要是 `e0d7b104ee98`。
 
 Windows：
 
@@ -64,15 +69,18 @@ IMPORT=~/Downloads/twdata_tidy_2016-01-04_2026-11-16_e0d7b104ee98.zip bash run.s
 
 | 主題 | 文件 |
 |---|---|
-| 期末報告素材：每一節的結論、數字、圖 | [`docs/REPORT_KIT.md`](docs/REPORT_KIT.md) |
+| 主模型：設定、輸入清單、正式結果表 | [`presentation_xgb225`](notebooks/brian/sota_review/presentation_xgb225/README.md) |
+| 事件資料集：下載、欄位、已知錯誤 | [`docs/DATASET.md`](docs/DATASET.md) |
+| 期末報告的數字重算 | [`notebooks/report_checks/README.md`](notebooks/report_checks/README.md) |
+| 第一次凍結模型的完整結果和圖 | [`docs/REPORT_KIT.md`](docs/REPORT_KIT.md) |
 | 題目定義、分工、時程 | [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) |
-| 現在做到哪、每個人的下一步 | [`docs/NEXT_STEPS.md`](docs/NEXT_STEPS.md) |
+| 專案狀態 | [`docs/NEXT_STEPS.md`](docs/NEXT_STEPS.md) |
 | 事件、標籤、怎麼切資料 | [`docs/LABELS.md`](docs/LABELS.md) |
 | 標籤換別的參數，結論變不變 | [`docs/LABEL_SENSITIVITY.md`](docs/LABEL_SENSITIVITY.md) |
 | 特徵的公式，和每一組有沒有幫助 | [`docs/FEATURES.md`](docs/FEATURES.md) |
 | 評估方式、不用特徵的基準線 | [`docs/EVALUATION.md`](docs/EVALUATION.md) |
 | 五種模型比較 | [`docs/MODEL_COMPARISON.md`](docs/MODEL_COMPARISON.md) |
-| 最終測試（2024–2026） | [`docs/FINAL_TEST.md`](docs/FINAL_TEST.md) |
+| 第一次最終測試（LightGBM、66 個特徵） | [`docs/FINAL_TEST.md`](docs/FINAL_TEST.md) |
 | 跟韓股 SOTA 論文比 | [`docs/KR_SOTA_COMPARISON.md`](docs/KR_SOTA_COMPARISON.md)（Kang 2025）、[`docs/KR_CHUNG_COMPARISON.md`](docs/KR_CHUNG_COMPARISON.md)（Chung & Kim 2026） |
 | 韓股資料 | [`docs/KR_DATA.md`](docs/KR_DATA.md) |
 | 資料層：指令、資料夾、資料來源、正式文件的寫法 | [`docs/DATA_LAYER.md`](docs/DATA_LAYER.md) |

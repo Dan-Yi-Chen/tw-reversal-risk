@@ -1,5 +1,7 @@
 # 方向與加速度：225 個特徵 vs 凍結的 66 個
 
+> **2026-12-28 註：期末報告的主模型後來採用這 225 個輸入，配 XGBoost。** 採用的時候已經看過較早的測試結果，開發期的好處仍然沒有確認；結果在 [`presentation_xgb225`](../notebooks/brian/sota_review/presentation_xgb225/README.md)。下面是 11-20 當時的結論。
+
 > 2026-11-20。特徵 [`twrisk.features.dynamics`](../src/twrisk/features/dynamics.py)、程式 [`notebooks/danny/dynamics_check.py`](../notebooks/danny/dynamics_check.py)、
 > 比較工具 [`notebooks/danny/try_features.py`](../notebooks/danny/try_features.py)；資料包 `e0d7b104ee98`。
 > 開發期 2016–2023 和 2017–2018 往回測都可以用這支程式重跑；**測試期的數字是 11-17 用舊資料包看過一次的紀錄，這支程式不跑測試期。**
