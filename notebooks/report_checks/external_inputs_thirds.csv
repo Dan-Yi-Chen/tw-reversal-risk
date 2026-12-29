@@ -1,0 +1,10 @@
+input,name,events,coverage_pct,lowest_third_pct,middle_third_pct,highest_third_pct,high_minus_low_pp,ci_low_pp,ci_high_pp,max_abs_rank_corr,with_market_input
+ext_vix,VIX level,21498,100.000000,58.624058,53.530561,48.534747,-10.089311,-19.084031,-2.015417,0.165783,mkt_dec_amt5
+ext_taiex_vol20,TAIEX 20-session volatility,21430,99.683692,58.630827,57.062859,45.072788,-13.558039,-21.113796,-5.721784,0.150527,mkt_above_ma20_d5
+ext_sp500_ret20,"S&P 500, 20-session return",21400,99.544144,51.058461,55.082013,54.681805,3.623345,-4.630195,12.315263,0.594121,mkt_taiex_gap20
+ext_sox_ret20,"Philadelphia Semiconductor, 20-session return",21400,99.544144,51.016403,56.077387,53.728623,2.712221,-4.857593,11.166200,0.694230,mkt_taiex_gap20
+ext_kospi_ret20,"KOSPI, 20-session return",21425,99.660434,50.070008,56.658731,54.032484,3.962475,-3.978429,12.198219,0.622731,mkt_taiex_gap20
+ext_gold_ret20,"Gold, 20-session return",21400,99.544144,52.979111,55.376419,52.467059,-0.512052,-6.690352,5.392101,0.202487,mkt_adl_chg20
+ext_wti_ret20,"WTI crude oil, 20-session return",21400,99.544144,52.123931,53.245479,55.452761,3.328830,-4.962584,12.394998,0.106065,mkt_taiex_gap20
+ext_usdtwd_chg20,"USD/TWD, 20-session change",21400,99.544144,56.904528,51.969718,51.948416,-4.956112,-11.068298,0.719604,0.424311,mkt_taiex_gap20
+ext_ust10y_chg20,"U.S. 10-year yield, 20-session change",21400,99.544144,52.670686,53.315575,54.835997,2.165311,-5.664262,10.818337,0.163296,mkt_adl_gap20

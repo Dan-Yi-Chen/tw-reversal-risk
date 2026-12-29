@@ -1,0 +1,73 @@
+section,item,report,computed,match
+Table 5.3,VIX level: coverage %,100.000000,100.000000,True
+Table 5.3,VIX level: lowest third %,58.600000,58.624058,True
+Table 5.3,VIX level: middle third %,53.500000,53.530561,True
+Table 5.3,VIX level: highest third %,48.500000,48.534747,True
+Table 5.3,VIX level: high minus low (pp),-10.100000,-10.089311,True
+Table 5.3,VIX level: interval low (pp),-19.100000,-19.084031,True
+Table 5.3,VIX level: interval high (pp),-2.000000,-2.015417,True
+Table 5.3,VIX level: max |rho|,0.170000,0.165783,True
+Table 5.3,TAIEX 20-session volatility: coverage %,99.700000,99.683692,True
+Table 5.3,TAIEX 20-session volatility: lowest third %,58.600000,58.630827,True
+Table 5.3,TAIEX 20-session volatility: middle third %,57.100000,57.062859,True
+Table 5.3,TAIEX 20-session volatility: highest third %,45.100000,45.072788,True
+Table 5.3,TAIEX 20-session volatility: high minus low (pp),-13.600000,-13.558039,True
+Table 5.3,TAIEX 20-session volatility: interval low (pp),-21.100000,-21.113796,True
+Table 5.3,TAIEX 20-session volatility: interval high (pp),-5.700000,-5.721784,True
+Table 5.3,TAIEX 20-session volatility: max |rho|,0.150000,0.150527,True
+Table 5.3,"S&P 500, 20-session return: coverage %",99.500000,99.544144,True
+Table 5.3,"S&P 500, 20-session return: lowest third %",51.100000,51.058461,True
+Table 5.3,"S&P 500, 20-session return: middle third %",55.100000,55.082013,True
+Table 5.3,"S&P 500, 20-session return: highest third %",54.700000,54.681805,True
+Table 5.3,"S&P 500, 20-session return: high minus low (pp)",3.600000,3.623345,True
+Table 5.3,"S&P 500, 20-session return: interval low (pp)",-4.600000,-4.630195,True
+Table 5.3,"S&P 500, 20-session return: interval high (pp)",12.300000,12.315263,True
+Table 5.3,"S&P 500, 20-session return: max |rho|",0.590000,0.594121,True
+Table 5.3,"Philadelphia Semiconductor, 20-session return: coverage %",99.500000,99.544144,True
+Table 5.3,"Philadelphia Semiconductor, 20-session return: lowest third %",51.000000,51.016403,True
+Table 5.3,"Philadelphia Semiconductor, 20-session return: middle third %",56.100000,56.077387,True
+Table 5.3,"Philadelphia Semiconductor, 20-session return: highest third %",53.700000,53.728623,True
+Table 5.3,"Philadelphia Semiconductor, 20-session return: high minus low (pp)",2.700000,2.712221,True
+Table 5.3,"Philadelphia Semiconductor, 20-session return: interval low (pp)",-4.900000,-4.857593,True
+Table 5.3,"Philadelphia Semiconductor, 20-session return: interval high (pp)",11.200000,11.166200,True
+Table 5.3,"Philadelphia Semiconductor, 20-session return: max |rho|",0.690000,0.694230,True
+Table 5.3,"KOSPI, 20-session return: coverage %",99.700000,99.660434,True
+Table 5.3,"KOSPI, 20-session return: lowest third %",50.100000,50.070008,True
+Table 5.3,"KOSPI, 20-session return: middle third %",56.700000,56.658731,True
+Table 5.3,"KOSPI, 20-session return: highest third %",54.000000,54.032484,True
+Table 5.3,"KOSPI, 20-session return: high minus low (pp)",4.000000,3.962475,True
+Table 5.3,"KOSPI, 20-session return: interval low (pp)",-4.000000,-3.978429,True
+Table 5.3,"KOSPI, 20-session return: interval high (pp)",12.200000,12.198219,True
+Table 5.3,"KOSPI, 20-session return: max |rho|",0.620000,0.622731,True
+Table 5.3,"Gold, 20-session return: coverage %",99.500000,99.544144,True
+Table 5.3,"Gold, 20-session return: lowest third %",53.000000,52.979111,True
+Table 5.3,"Gold, 20-session return: middle third %",55.400000,55.376419,True
+Table 5.3,"Gold, 20-session return: highest third %",52.500000,52.467059,True
+Table 5.3,"Gold, 20-session return: high minus low (pp)",-0.500000,-0.512052,True
+Table 5.3,"Gold, 20-session return: interval low (pp)",-6.700000,-6.690352,True
+Table 5.3,"Gold, 20-session return: interval high (pp)",5.400000,5.392101,True
+Table 5.3,"Gold, 20-session return: max |rho|",0.200000,0.202487,True
+Table 5.3,"WTI crude oil, 20-session return: coverage %",99.500000,99.544144,True
+Table 5.3,"WTI crude oil, 20-session return: lowest third %",52.100000,52.123931,True
+Table 5.3,"WTI crude oil, 20-session return: middle third %",53.200000,53.245479,True
+Table 5.3,"WTI crude oil, 20-session return: highest third %",55.500000,55.452761,True
+Table 5.3,"WTI crude oil, 20-session return: high minus low (pp)",3.300000,3.328830,True
+Table 5.3,"WTI crude oil, 20-session return: interval low (pp)",-5.000000,-4.962584,True
+Table 5.3,"WTI crude oil, 20-session return: interval high (pp)",12.400000,12.394998,True
+Table 5.3,"WTI crude oil, 20-session return: max |rho|",0.110000,0.106065,True
+Table 5.3,"USD/TWD, 20-session change: coverage %",99.500000,99.544144,True
+Table 5.3,"USD/TWD, 20-session change: lowest third %",56.900000,56.904528,True
+Table 5.3,"USD/TWD, 20-session change: middle third %",52.000000,51.969718,True
+Table 5.3,"USD/TWD, 20-session change: highest third %",51.900000,51.948416,True
+Table 5.3,"USD/TWD, 20-session change: high minus low (pp)",-5.000000,-4.956112,True
+Table 5.3,"USD/TWD, 20-session change: interval low (pp)",-11.100000,-11.068298,True
+Table 5.3,"USD/TWD, 20-session change: interval high (pp)",0.700000,0.719604,True
+Table 5.3,"USD/TWD, 20-session change: max |rho|",0.420000,0.424311,True
+Table 5.3,"U.S. 10-year yield, 20-session change: coverage %",99.500000,99.544144,True
+Table 5.3,"U.S. 10-year yield, 20-session change: lowest third %",52.700000,52.670686,True
+Table 5.3,"U.S. 10-year yield, 20-session change: middle third %",53.300000,53.315575,True
+Table 5.3,"U.S. 10-year yield, 20-session change: highest third %",54.800000,54.835997,True
+Table 5.3,"U.S. 10-year yield, 20-session change: high minus low (pp)",2.200000,2.165311,True
+Table 5.3,"U.S. 10-year yield, 20-session change: interval low (pp)",-5.700000,-5.664262,True
+Table 5.3,"U.S. 10-year yield, 20-session change: interval high (pp)",10.800000,10.818337,True
+Table 5.3,"U.S. 10-year yield, 20-session change: max |rho|",0.160000,0.163296,True

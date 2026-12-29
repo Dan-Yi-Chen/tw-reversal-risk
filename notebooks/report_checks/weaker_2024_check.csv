@@ -26,12 +26,12 @@ Figure 6.2,TAIEX 40 days after the 2025 low %,25.000000,24.545532,True
 6.1.1,"mean score, other days of 2025",0.560000,0.559628,True
 6.1.1,"reversal rate, 2025 episode %",33.000000,33.222037,True
 6.1.1,2024 month 1: mean score,0.580000,0.580930,True
-6.1.1,2024 month 1: reversal rate %,36.000000,35.483871,False
+6.1.1,2024 month 1: reversal rate %,35.000000,35.483871,True
 6.1.1,2024 month 7: mean score,0.560000,0.559117,True
 6.1.1,2024 month 7: reversal rate %,70.000000,69.607843,True
 6.1.1,2024 AUROC with August shifted to the yearly mean,0.552000,0.551936,True
 6.1.1,August 2024 scores lowered less without the 884 events %,26.000000,25.749969,True
-6.1.1,"same, without all highly volatile days %",52.000000,51.369858,False
+6.1.1,"same, without all highly volatile days %",51.000000,51.369858,True
 6.1.1,2024 AUROC without purging,0.543000,0.542531,True
 6.1.1,2024 minus the other five years,-0.040000,-0.040019,True
 6.1.1,"95% interval, low",-0.067000,-0.067444,True

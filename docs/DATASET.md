@@ -3,7 +3,7 @@
 One row for each of the 33,999 labelled events of the final report, with the 225 model inputs, the label and the score of the main model.
 It is enough to retrain the main model and to recompute its test result without any price data.
 
-Download: the files are attached to the [`dataset-v1` release](https://github.com/Dan-Yi-Chen/tw-reversal-risk/releases/tag/dataset-v1).
+The files are not stored in this repository. Build them with `build_event_dataset.py` ([How it is built](#how-it-is-built)); it writes them to `data/event_dataset/`.
 
 | File | Content |
 |---|---|

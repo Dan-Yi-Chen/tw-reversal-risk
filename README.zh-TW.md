@@ -70,7 +70,7 @@ IMPORT=~/Downloads/twdata_tidy_2016-01-04_2026-11-16_e0d7b104ee98.zip bash run.s
 | 主題 | 文件 |
 |---|---|
 | 主模型：設定、輸入清單、正式結果表 | [`presentation_xgb225`](notebooks/brian/sota_review/presentation_xgb225/README.md) |
-| 事件資料集：下載、欄位、已知錯誤 | [`docs/DATASET.md`](docs/DATASET.md) |
+| 事件資料集：怎麼產生、欄位、已知錯誤 | [`docs/DATASET.md`](docs/DATASET.md) |
 | 期末報告的數字重算 | [`notebooks/report_checks/README.md`](notebooks/report_checks/README.md) |
 | 第一次凍結模型的完整結果和圖 | [`docs/REPORT_KIT.md`](docs/REPORT_KIT.md) |
 | 題目定義、分工、時程 | [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) |

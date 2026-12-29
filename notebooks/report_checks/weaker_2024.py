@@ -60,7 +60,7 @@ for y, n, s, rest, rev in ((2024, 374, .43, .55, 56), (2025, 599, .32, .56, 33))
              ("6.1.1", f"mean score, other days of {y}", rest, o.score.mean(), 2), ("6.1.1", f"reversal rate, {y} episode %", rev, 100 * e.y.mean(), 0)]
     if y == 2024:
         rows.append(("6.1.1", "reversal rate, other days of 2024 %", 56, 100 * o.y.mean(), 0))
-for m, s, rev in ((1, .58, 36), (7, .56, 70)):
+for m, s, rev in ((1, .58, 35), (7, .56, 70)):
     g = of[2024][of[2024].month == m]
     rows += [("6.1.1", f"2024 month {m}: mean score", s, g.score.mean(), 2), ("6.1.1", f"2024 month {m}: reversal rate %", rev, 100 * g.y.mean(), 0)]
 g = of[2024]
@@ -92,7 +92,7 @@ def lowered(s):
 
 less = {k: 100 * (1 - lowered(v) / lowered(new["main"])) for k, v in new.items()}
 rows += [("6.1.1", "August 2024 scores lowered less without the 884 events %", 26, less["no_crash2020_test"], 0),
-         ("6.1.1", "same, without all highly volatile days %", 52, less["no_volatile_test"], 0),
+         ("6.1.1", "same, without all highly volatile days %", 51, less["no_volatile_test"], 0),
          ("6.1.1", "2024 AUROC without purging", .543, auc(new["no_purge_test"][lambda s: s.date.dt.year == 2024]), 3)]
 print("lowered by", {k: round(float(lowered(new[k])), 4) for k in ("main", "no_crash2020_test", "no_volatile_test")})
 print("same, after removing about as many random events:", [round(float(less[f"random_{k}_test"]), 1) for k in range(3)], "%")

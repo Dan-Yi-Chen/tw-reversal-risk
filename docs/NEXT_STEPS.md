@@ -8,7 +8,7 @@
 | 第一次凍結的模型 | LightGBM、66 個特徵，測試期 0.564；期末報告不當主模型 | [`FINAL_TEST.md`](FINAL_TEST.md)、[`REPORT_KIT.md`](REPORT_KIT.md) |
 | 模型比較、論文方法移植 | 五種模型、Kang 和 Chung 兩篇的方法 | [`presentation_xgb225`](../notebooks/brian/sota_review/presentation_xgb225/README.md) |
 | SHAP、錯誤分析 | 開發期 | [`notebooks/linda`](../notebooks/linda/README.md) |
-| 報告數字核對 | 表 1.2、§3.1.4、§6.1.1、§6.6、§6.9、§7.3 都能重跑 | [`notebooks/report_checks`](../notebooks/report_checks/README.md) |
+| 報告數字核對 | 表 1.2、§3.1.4、§5.1.1、§6.1.1、§6.6、§6.9、§7.3 都能重跑 | [`notebooks/report_checks`](../notebooks/report_checks/README.md) |
 | 事件資料集 | 33,999 個事件，不用股價資料就能重訓主模型 | [`DATASET.md`](DATASET.md) |
 
 ## 還沒做的

@@ -154,7 +154,7 @@ The transfers of both papers' methods to the Taiwan events, with XGBoost and 225
 
 ### Quick start
 
-**From the event dataset**, without any price data (about 20 seconds). Download the files listed in [`docs/DATASET.md`](docs/DATASET.md), then:
+**From the event dataset**, without any price data (about 20 seconds). Build the files listed in [`docs/DATASET.md`](docs/DATASET.md) once, then:
 
 ```bash
 pip install pandas pyarrow scikit-learn xgboost==3.1.1
@@ -207,7 +207,7 @@ The documents under `docs/` are in Traditional Chinese, except `DATASET.md`. Eve
 | Topic | Document |
 |---|---|
 | Final model: settings, inputs, result tables | [`presentation_xgb225`](notebooks/brian/sota_review/presentation_xgb225/README.md) |
-| Event dataset: download, columns, known errors | [`DATASET.md`](docs/DATASET.md) |
+| Event dataset: how to build it, columns, known errors | [`DATASET.md`](docs/DATASET.md) |
 | Report numbers recomputed | [`report_checks`](notebooks/report_checks/README.md) |
 | Results of the first frozen model, with figures | [`REPORT_KIT.md`](docs/REPORT_KIT.md) |
 | Events, labels and data splits | [`LABELS.md`](docs/LABELS.md) |
