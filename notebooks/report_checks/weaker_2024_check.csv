@@ -1,0 +1,39 @@
+section,item,report,computed,match
+6.1.1,2024 AUROC,0.544000,0.544205,True
+6.1.1,"other five years, mean AUROC",0.584000,0.584224,True
+6.1.1,2024 within-month AUROC,0.556000,0.555566,True
+6.1.1,"other five years, mean within-month AUROC",0.551000,0.551414,True
+6.1.1,TAIEX over 2 and 5 August 2024 %,-12.000000,-12.415898,True
+6.1.1,TAIEX 7-9 April 2025 %,-18.000000,-18.341721,True
+6.1.1,TAIEX to the low of 19 March 2020 %,-29.000000,-28.723519,True
+6.1.1,trading days of that fall,39.000000,39.000000,True
+Figure 6.2,TAIEX 10 days after the 2020 low %,13.000000,13.101664,True
+Figure 6.2,TAIEX 40 days after the 2020 low %,25.000000,25.100964,True
+Figure 6.2,TAIEX 10 days after the 2024 low %,13.000000,13.003709,True
+Figure 6.2,TAIEX 40 days after the 2024 low %,13.000000,12.906689,True
+Figure 6.2,TAIEX 10 days after the 2025 low %,13.000000,12.922096,True
+Figure 6.2,TAIEX 40 days after the 2025 low %,25.000000,24.545532,True
+6.1.1,events 19 March to 21 April 2020,884.000000,884.000000,True
+6.1.1,their reversal rate %,13.000000,12.782805,True
+6.1.1,reversal rate on calmer days of 2016-2023 %,56.000000,55.660424,True
+6.1.1,events of the 2024 episode,374.000000,374.000000,True
+6.1.1,"mean score, 2024 episode",0.430000,0.434048,True
+6.1.1,"mean score, other days of 2024",0.550000,0.551735,True
+6.1.1,"reversal rate, 2024 episode %",56.000000,56.149733,True
+6.1.1,"reversal rate, other days of 2024 %",56.000000,55.600751,True
+6.1.1,events of the 2025 episode,599.000000,599.000000,True
+6.1.1,"mean score, 2025 episode",0.320000,0.323794,True
+6.1.1,"mean score, other days of 2025",0.560000,0.559628,True
+6.1.1,"reversal rate, 2025 episode %",33.000000,33.222037,True
+6.1.1,2024 month 1: mean score,0.580000,0.580930,True
+6.1.1,2024 month 1: reversal rate %,35.000000,35.483871,True
+6.1.1,2024 month 7: mean score,0.560000,0.559117,True
+6.1.1,2024 month 7: reversal rate %,70.000000,69.607843,True
+6.1.1,2024 AUROC with August shifted to the yearly mean,0.552000,0.551936,True
+6.1.1,August 2024 scores lowered less without the 884 events %,26.000000,25.749969,True
+6.1.1,"same, without all highly volatile days %",51.000000,51.369858,True
+6.1.1,2024 AUROC without purging,0.543000,0.542531,True
+6.1.1,2024 minus the other five years,-0.040000,-0.040019,True
+6.1.1,"95% interval, low",-0.067000,-0.067444,True
+6.1.1,"95% interval, high",-0.002000,-0.001497,False
+6.1.1,chance of such a gap with equally good years %,21.000000,21.033500,True

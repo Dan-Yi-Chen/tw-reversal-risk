@@ -1,5 +1,7 @@
 # 期末報告素材
 
+> **2026-12-28 註：這份講的是第一次凍結的模型（LightGBM、66 個特徵）。** 期末報告的主模型後來改成 XGBoost、225 個輸入，結果在 [`presentation_xgb225`](../notebooks/brian/sota_review/presentation_xgb225/README.md)。
+
 給整理期末報告、做投影片的組員。章節照報告的順序排，每一節都是：**一句結論 → 關鍵數字（表）和圖 → 細節在哪份文件**。
 
 - 圖在 [`figures/zh/`](figures/zh/)（中文）和 [`figures/en/`](figures/en/)（英文），檔名一樣，都是 16:9，可以直接貼進投影片。全部縮圖：[`figures/overview.png`](figures/overview.png)。

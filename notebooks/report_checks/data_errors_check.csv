@@ -1,0 +1,11 @@
+section,item,report,computed,match
+7.3,events with a known error,130.000000,130.000000,True
+7.3,of these in the final training data %,0.600000,0.611506,True
+7.3,of these in the validation years,3.000000,3.000000,True
+7.3,of these in the test period,0.000000,0.000000,True
+7.3,"test AUROC, published data",0.578200,0.578170,True
+7.3,"test AUROC, without the 32 events",0.577000,0.576976,True
+7.3,"test top 20% reversal rate, published data %",62.900000,62.854858,True
+7.3,"test top 20% reversal rate, without the 32 events %",62.300000,62.335066,True
+7.3,"mean validation AUROC, published data",0.578800,0.578756,True
+7.3,"mean validation AUROC, without the 32 events",0.578000,0.578040,True

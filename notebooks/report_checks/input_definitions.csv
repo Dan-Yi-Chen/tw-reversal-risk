@@ -1,0 +1,76 @@
+input,definition
+ret_1,close / close 1 day earlier - 1
+ret_5,close / close 5 days earlier - 1
+ret_10,close / close 10 days earlier - 1
+ret_20,close / close 20 days earlier - 1
+ma_gap_5,close / 5-day mean close - 1
+rsi_14,"Wilder RSI, 14 days: 100 - 100 / (1 + mean gain / mean loss)"
+macd_hist,"MACD - its 9-day EMA, with MACD = (EMA12 - EMA26) / close"
+kd_d,Stochastic D = 2/3 x previous D + 1/3 x K; K = 2/3 x previous K + 1/3 x RSV; RSV = position of the close in the 9-day range x 100
+williams_r_14,(14-day high - close) / (14-day high - 14-day low) x (-100)
+bb_pct_b,"(close - lower band) / (upper band - lower band), Bollinger bands of 20 days and 2 standard deviations"
+bb_width,(upper band - lower band) / middle band
+atr_14,Wilder mean of the true range over 14 days / close
+volatility_20,Standard deviation of the daily log returns over 20 days
+turnover_ratio_5,Turnover value / mean turnover value of the previous 5 days
+turnover_ratio_20,Turnover value / mean turnover value of the previous 20 days
+adx_14,Wilder mean (14 days) of DX = abs(+DI - -DI) / (+DI + -DI) x 100
+di_plus_14,+DI: Wilder mean of +DM / Wilder mean of the true range x 100; +DM = rise of the daily high when larger than -DM and positive
+di_minus_14,-DI: as +DI with -DM = fall of the daily low when larger than +DM and positive
+mfi_14,"Turnover value on days with a rising typical price / turnover value on rising and falling days x 100, 14 days; 50 if neither"
+psy_12,Share of rising days over 12 days x 100
+ar_26,26-day sum of (high - open) / sum of (open - low) x 100
+br_26,"26-day sum of max(high - previous close, 0) / sum of max(previous close - low, 0) x 100"
+flow_ratio_20,"(turnover value on rising days - on falling days) / total turnover value, 20 days"
+k_body,(close - open) / (high - low); 0 when high = low
+k_upper,"Upper shadow: (high - max(open, close)) / (high - low); 0 when high = low"
+k_lower,"Lower shadow: (min(open, close) - low) / (high - low); 0 when high = low"
+gap_1,open / previous close - 1
+price_hh_20,Close of the latest peak / close of the previous peak - 1; latest peak = highest close of the last 5 days; previous peak = highest close of the 20 days before them
+div_rsi_20,rsi_14 at the latest peak - at the previous peak
+div_macd_20,MACD at the latest peak - at the previous peak
+div_kd_20,Stochastic K at the latest peak - at the previous peak
+div_turnover_20,log(mean turnover value of the last 5 days / mean of the 20 days before)
+bear_div_count,"When the price makes a higher peak: how many of RSI, MACD, K and turnover value do not (0-4); otherwise 0"
+w_ret_1,close / close of last week - 1 (week to date)
+w_macd,(EMA12 - EMA26) of weekly closes / close
+w_macd_hist,w_macd - its 9-week EMA
+w_kd_k,"Weekly stochastic K = 2/3 x previous K + 1/3 x RSV, 9 weeks"
+w_bb_pct_b,"As bb_pct_b, 20 weeks"
+w_turnover_ratio_4,Mean daily turnover value this week / mean daily turnover value of the previous 4 weeks
+w_high_gap_52,close / 52-week high - 1
+w_williams_r_14,"As williams_r_14, 14 weeks"
+w_atr_14,"As atr_14, 14 weeks"
+w_bb_width,"As bb_width, 20 weeks"
+w_volatility_20,Standard deviation of the weekly log returns over 20 weeks
+w_adx_14,"As adx_14, 14 weeks"
+w_di_plus_14,"As di_plus_14, 14 weeks"
+w_di_minus_14,"As di_minus_14, 14 weeks"
+w_mfi_14,"As mfi_14, 14 weeks"
+w_psy_12,Share of rising weeks over 12 weeks x 100
+w_ar_26,"As ar_26, 26 weeks"
+w_br_26,"As br_26, 26 weeks"
+w_flow_ratio_20,"As flow_ratio_20, 20 weeks"
+w_k_body,"Body of the weekly bar, week to date"
+w_k_upper,"Upper shadow of the weekly bar, week to date"
+w_k_lower,"Lower shadow of the weekly bar, week to date"
+w_gap_1,Open of this week / close of last week - 1
+m_eligible,"1 when margin buying is allowed (margin limit above 0), otherwise 0"
+m_util,Margin balance / margin limit x 100
+m_util_chg_5,"m_util - m_util 5 days earlier, percentage points"
+m_util_chg_20,"m_util - m_util 20 days earlier, percentage points"
+m_buy_ratio,Margin buying of the day / trading volume of the day
+m_net_buy_5,"(margin buying - margin selling) / trading volume, 5 days"
+m_net_buy_20,"(margin buying - margin selling) / trading volume, 20 days"
+s_ratio,Short balance / margin balance x 100
+s_ratio_chg_5,"s_ratio - s_ratio 5 days earlier, percentage points"
+s_net_sell_5,"(short selling - short covering) / trading volume, 5 days"
+mkt_taiex_ret5,5-day return of the TAIEX
+mkt_taiex_gap20,TAIEX / its 20-day mean - 1
+mkt_adl_chg20,20-day sum of (rising - falling stocks) / 20-day sum of stocks with a return
+mkt_adl_gap20,(advance-decline line - its 20-day mean) / stocks with a return on the day
+mkt_adr10,"Rising stocks / falling stocks, summed over 10 days"
+mkt_above_ma20,Share of stocks closing above their 20-day mean
+mkt_nh_nl60,Share of stocks at a 60-day closing high - share at a 60-day closing low
+mkt_dec_ratio5,5-day mean of the share of falling stocks
+mkt_dec_amt5,"Turnover value of falling stocks / total turnover value, 5 days"
